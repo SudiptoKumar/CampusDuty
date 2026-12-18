@@ -1,6 +1,31 @@
-# Campus Duty
+<div align="center">
 
-Campus Duty is a Vite + React + TypeScript student productivity application. It combines academic planning, attendance and grades tracking, classroom collaboration, notes, notifications, study tools, and administrative features in a single responsive web app.
+<img src=".github/assets/logo.png" alt="CampusDuty logo" width="112" height="112" />
+
+# CampusDuty
+
+**Student life in one app.**
+
+Academic planning, attendance and grades, classroom collaboration, notes, notifications and study tools in one responsive PWA. Note: the previous public deployment is currently offline; run it locally below.
+
+[![Live](https://img.shields.io/badge/Live-GitHub-111111?style=for-the-badge&logo=vercel&logoColor=white)](https://github.com/SudiptoKumar/CampusDuty)
+[![React%20%2B%20Supabase](https://img.shields.io/badge/React%20%2B%20Supabase-111111?style=for-the-badge)](#tech-stack)
+
+**[Open CampusDuty](https://github.com/SudiptoKumar/CampusDuty)**
+
+</div>
+
+## Screenshots
+
+<div align="center">
+
+<img src=".github/assets/screenshot-desktop.png" alt="CampusDuty desktop screenshot" width="820" />
+
+| Phone |
+| :---: |
+| <img src=".github/assets/screenshot-phone.png" alt="CampusDuty phone screenshot" width="300" /> |
+
+</div>
 
 ## Features
 
@@ -233,3 +258,24 @@ Set these environment variables in the deployment platform before building:
 - `VITE_SUPABASE_URL`
 
 Use `.env.example` as the variable-name template. Do not commit the local `.env` file.
+
+## Privacy and safety
+
+- Accounts use Supabase Auth; protected routes check the signed-in user first.
+- Server data lives in Supabase Postgres and Storage.
+- Local planner and theme settings persist in browser storage on your device.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Vite, React, TypeScript |
+| Routing and state | React Router, React Query, Zustand |
+| Backend | Supabase Auth, Postgres, Storage, Edge Functions |
+| App type | Installable PWA with offline-aware caching |
+
+## Author
+
+**Sudipto Kumar (Karn)**
+
+[Portfolio](https://sudiptokumar.vercel.app) · [GitHub](https://github.com/SudiptoKumar) · [LinkedIn](https://www.linkedin.com/in/sudipto-kumar) · [Support](https://buymeacoffee.com/sudiptokumar)
