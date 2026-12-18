@@ -17,16 +17,9 @@ Academic planning, attendance and grades, classroom collaboration, notes, notifi
 
 ## Screenshots
 
-<div align="center">
-
-<img src=".github/assets/screenshot-desktop.png" alt="CampusDuty desktop screenshot" width="820" />
-
-<div align="center">
-<img src=".github/assets/screenshot-phone.png" alt="CampusDuty phone screenshot" width="300" />
-</div>
-
-
-</div>
+| CampusDuty desktop | CampusDuty phone |
+| :---: | :---: |
+| <img src=".github/assets/screenshot-desktop.png" alt="CampusDuty desktop screenshot" width="820" /> | <img src=".github/assets/screenshot-phone.png" alt="CampusDuty phone screenshot" width="300" /> |
 
 ## Features
 
