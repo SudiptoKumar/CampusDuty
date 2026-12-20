@@ -4,6 +4,7 @@ import { Sidebar } from './Sidebar';
 import { MobileHeader } from './MobileHeader';
 import { MobileDrawer } from './MobileDrawer';
 import { FAB } from './FAB';
+import { BottomNav } from './BottomNav';
 import { OfflineBanner } from '@/components/shared/OfflineBanner';
 import { useAppStore } from '@/store/appStore';
 import { useIsMobile } from '@/hooks/useMediaQuery';
@@ -61,7 +62,7 @@ export function AppShell({ children }: AppShellProps) {
   const fabConfig = getFabConfig();
 
   return (
-    <div className="flex min-h-screen bg-background flex-col">
+    <div className="flex min-h-dvh flex-col bg-background">
       {/* Offline Banner */}
       <OfflineBanner />
       
@@ -83,15 +84,21 @@ export function AppShell({ children }: AppShellProps) {
         
         {/* Page Content */}
         <main className="flex-1 overflow-auto" id="main-content">
-          <div className="animate-fade-in">
+          <div className="animate-fade-in pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-0">
             {children}
           </div>
         </main>
       </div>
       
-      {/* Floating Action Button */}
-      {fabConfig.show && (
+      {/* Desktop floating action; mobile uses the bottom-nav centre Add */}
+      {!isMobile && fabConfig.show && (
         <FAB action={fabConfig.action} label={fabConfig.label} />
+      )}
+      {isMobile && (
+        <BottomNav
+          fabAction={fabConfig.show ? fabConfig.action : 'task'}
+          fabLabel={fabConfig.show ? fabConfig.label : 'Add Task'}
+        />
       )}
       </div>
     </div>

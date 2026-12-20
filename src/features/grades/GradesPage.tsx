@@ -5,6 +5,7 @@ import { useTerms } from '@/hooks/useTerms';
 import { useGrades, useDeleteGrade } from '@/hooks/useGrades';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { PageHeader, pageCardClassName } from '@/components/shared/PageHeader';
 import { EditGradeForm } from './components/EditGradeForm';
 import { GPASimulator } from './components/GPASimulator';
 import { cn } from '@/lib/utils';
@@ -85,11 +86,10 @@ export function GradesPage() {
   };
   
   const getGradeColor = (percentage: number) => {
-    if (percentage >= 90) return 'text-green-500';
-    if (percentage >= 80) return 'text-blue-500';
-    if (percentage >= 70) return 'text-yellow-500';
-    if (percentage >= 60) return 'text-orange-500';
-    return 'text-red-500';
+    if (percentage >= 90) return 'text-primary';
+    if (percentage >= 80) return 'text-[var(--cd-info)]';
+    if (percentage >= 60) return 'text-[var(--cd-warning)]';
+    return 'text-destructive';
   };
   
   const handleDelete = async () => {
@@ -101,7 +101,7 @@ export function GradesPage() {
 
   const GradeChip = ({ grade }: { grade: Grade }) => {
     return (
-      <div className="px-3 py-2 rounded-xl bg-muted text-sm flex items-center gap-2 group">
+      <div className="flex min-h-10 items-center gap-2 rounded-xl border border-border bg-muted/60 px-3 py-2 text-sm group">
         <div>
           <span className="font-medium">{Number(grade.value)}</span>
           <span className="text-muted-foreground">/{Number(grade.max_score)}</span>
@@ -140,17 +140,17 @@ export function GradesPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 pb-24">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Grades</h1>
-        <p className="text-muted-foreground text-sm">
-          {grades?.length ?? 0} grade{(grades?.length ?? 0) !== 1 ? 's' : ''} recorded
-        </p>
-      </header>
+      <PageHeader
+        icon={GraduationCap}
+        title="Grades"
+        description={`${grades?.length ?? 0} grade${(grades?.length ?? 0) !== 1 ? 's' : ''} recorded`}
+        className="mb-6"
+      />
 
       <Tabs defaultValue="grades" className="w-full">
-        <TabsList className="w-full mb-4">
-          <TabsTrigger value="grades" className="flex-1">Grades</TabsTrigger>
-          <TabsTrigger value="whatif" className="flex-1">What-If Simulator</TabsTrigger>
+        <TabsList className="mb-4 grid h-11 w-full grid-cols-2 rounded-xl p-1">
+          <TabsTrigger value="grades" className="rounded-lg">Grades</TabsTrigger>
+          <TabsTrigger value="whatif" className="rounded-lg">What-If Simulator</TabsTrigger>
         </TabsList>
 
         <TabsContent value="grades">
@@ -165,7 +165,7 @@ export function GradesPage() {
             return (
               <section key={term.id} className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold">{term.name}</h2>
+                  <h2 className="text-lg font-semibold tracking-tight">{term.name}</h2>
                   {overallAvg !== null && (
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-muted-foreground">Average:</span>
@@ -176,7 +176,7 @@ export function GradesPage() {
                   )}
                 </div>
                 
-                <div className="surface-card overflow-hidden">
+                <div className={`${pageCardClassName} overflow-hidden`}>
                   {subjects?.map((subject) => {
                     const subjectGrades = grades.filter(
                       (g) => g.subject_id === subject.id && g.term_id === term.id
@@ -188,7 +188,7 @@ export function GradesPage() {
                     return (
                       <div 
                         key={subject.id}
-                        className="p-4 border-b border-border last:border-b-0"
+                        className="border-b border-border p-4 last:border-b-0 sm:p-5"
                       >
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-3">

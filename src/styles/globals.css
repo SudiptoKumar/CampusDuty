@@ -1,0 +1,32 @@
+/* Stage 1 conventions for new work. Imported once in src/main.tsx.
+   Icons: Lucide only, imported individually, sizes 16/20/24, one stroke.
+   Motion: transform/opacity only, max 250ms, never animate every property. */
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Visible focus, instant, never removed (WCAG 2.2 AA). */
+:focus-visible {
+  outline: 2px solid var(--cd-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Inputs at 16px stop iOS zoom. */
+input,
+select,
+textarea {
+  font-size: max(var(--cd-text-16), 1em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

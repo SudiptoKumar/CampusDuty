@@ -116,13 +116,13 @@ export function GPASimulator() {
         <div className="surface-card p-4 rounded-2xl text-center">
           <p className="text-xs text-muted-foreground mb-1">Current Average</p>
           <p className={cn("text-2xl font-bold", currentAverage !== null ? getGradeColor(currentAverage) : '')}>
-            {currentAverage !== null ? `${currentAverage.toFixed(1)}%` : '—'}
+            {currentAverage !== null ? `${currentAverage.toFixed(1)}%` : '-'}
           </p>
         </div>
         <div className="surface-card p-4 rounded-2xl text-center">
           <p className="text-xs text-muted-foreground mb-1">Projected Average</p>
           <p className={cn("text-2xl font-bold", projectedAverage !== null ? getGradeColor(projectedAverage) : '')}>
-            {projectedAverage !== null ? `${projectedAverage.toFixed(1)}%` : '—'}
+            {projectedAverage !== null ? `${projectedAverage.toFixed(1)}%` : '-'}
           </p>
           {diff !== null && diff !== 0 && (
             <p className={cn("text-xs font-medium mt-1", diff > 0 ? 'text-green-500' : 'text-red-500')}>

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { uniqueChannelTopic } from '@/lib/realtime';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
@@ -95,7 +96,7 @@ export function useChatMessages(otherUserId: string | null) {
   useEffect(() => {
     if (!user || !otherUserId) return;
     const channel = supabase
-      .channel(`dm-${otherUserId}`)
+      .channel(uniqueChannelTopic(`dm-${otherUserId}`))
       .on('postgres_changes', {
         event: '*',
         schema: 'public',

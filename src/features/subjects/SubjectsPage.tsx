@@ -7,6 +7,7 @@ import { useTeachers } from '@/hooks/useTeachers';
 import { useClasses } from '@/hooks/useClasses';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { PageHeader, pageCardClassName } from '@/components/shared/PageHeader';
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -96,18 +97,18 @@ export function SubjectsPage() {
     
     const cardContent = (
       <div 
-        className="surface-card p-4 flex gap-3 group cursor-pointer"
+        className={`${pageCardClassName} flex h-full cursor-pointer gap-3 p-4 group sm:p-5`}
         onClick={() => navigate(`/subjects/${subject.id}`)}
       >
         <div 
-          className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl"
           style={{ backgroundColor: `${subject.color}20` }}
         >
           <BookOpen className="w-5 h-5" style={{ color: subject.color }} />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold truncate" style={{ color: subject.color }}>
+            <h3 className="truncate font-semibold text-foreground">
               {subject.name}
             </h3>
             <DropdownMenu>
@@ -155,7 +156,7 @@ export function SubjectsPage() {
       </div>
     );
     
-    return <div className="rounded-xl stagger-item">{cardContent}</div>;
+    return <div className="h-full stagger-item">{cardContent}</div>;
   };
 
   if (isLoading) {
@@ -168,15 +169,15 @@ export function SubjectsPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 pb-24">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Subjects</h1>
-        <p className="text-muted-foreground text-sm">
-          {subjects?.length ?? 0} subject{(subjects?.length ?? 0) !== 1 ? 's' : ''}
-        </p>
-      </header>
+      <PageHeader
+        icon={BookOpen}
+        title="Subjects"
+        description={`${subjects?.length ?? 0} subject${(subjects?.length ?? 0) !== 1 ? 's' : ''}`}
+        className="mb-6"
+      />
       
       {subjects && subjects.length > 0 ? (
-        <div className="flex flex-col gap-3">
+        <div className="grid items-stretch gap-3 sm:grid-cols-2">
           {subjects.map((subject) => (
             <SubjectCard key={subject.id} subject={subject} />
           ))}

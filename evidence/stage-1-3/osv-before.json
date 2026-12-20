@@ -1,0 +1,2095 @@
+{
+  "scanned": 923,
+  "vulnerable": 46,
+  "bySeverity": {
+    "LOW": 3,
+    "MODERATE": 11,
+    "HIGH": 28,
+    "CRITICAL": 4
+  },
+  "results": [
+    {
+      "name": "@babel/core",
+      "version": "7.28.6",
+      "dev": false,
+      "vulns": [
+        "GHSA-4x5r-pxfx-6jf8"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-4x5r-pxfx-6jf8",
+          "severity": "LOW",
+          "fixed": [
+            "8.0.0-rc.6",
+            "7.29.6"
+          ],
+          "summary": "@babel/core: Arbitrary File Read via sourceMappingURL Comment"
+        }
+      ],
+      "maxSeverity": "LOW"
+    },
+    {
+      "name": "semver",
+      "version": "6.3.1",
+      "dev": false,
+      "vulns": [
+        "GHSA-rfgr-cjwv-66j6"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-rfgr-cjwv-66j6",
+          "severity": "MODERATE",
+          "fixed": [
+            "5.7.3",
+            "6.3.2",
+            "7.8.6"
+          ],
+          "summary": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "@babel/plugin-transform-modules-systemjs",
+      "version": "7.28.5",
+      "dev": false,
+      "vulns": [
+        "GHSA-fv7c-fp4j-7gwp"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-fv7c-fp4j-7gwp",
+          "severity": "HIGH",
+          "fixed": [
+            "7.29.4",
+            "8.0.0-alpha.13"
+          ],
+          "summary": "@babel/plugin-transform-modules-systemjs generates arbitrary code when compiling malicious input"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "@humanfs/node",
+      "version": "0.16.6",
+      "dev": true,
+      "vulns": [
+        "GHSA-p498-v437-472g"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-p498-v437-472g",
+          "severity": "MODERATE",
+          "fixed": [
+            "0.16.8"
+          ],
+          "summary": "humanfs: Recursive copy follows symlinked files and copies data from outside the source tree"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "@isaacs/brace-expansion",
+      "version": "5.0.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-7h2j-956f-4vf2"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-7h2j-956f-4vf2",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.1"
+          ],
+          "summary": "@isaacs/brace-expansion has Uncontrolled Resource Consumption"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "@remix-run/router",
+      "version": "1.23.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-2j2x-hqr9-3h42",
+        "GHSA-2w69-qvjg-hvjx"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-2j2x-hqr9-3h42",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.14.1",
+            "6.30.4",
+            "1.23.3"
+          ],
+          "summary": "React Router's same-origin redirect with path starting // causes open redirect via protocol-relative URL reinterpretation"
+        },
+        {
+          "id": "GHSA-2w69-qvjg-hvjx",
+          "severity": "HIGH",
+          "fixed": [
+            "7.12.0",
+            "1.23.2"
+          ],
+          "summary": "React Router vulnerable to XSS via Open Redirects"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "picomatch",
+      "version": "2.3.1",
+      "dev": false,
+      "vulns": [
+        "GHSA-3v7f-55p6-f55p",
+        "GHSA-c2c7-rcm5-vvqj"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-3v7f-55p6-f55p",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.0.4",
+            "3.0.2",
+            "2.3.2"
+          ],
+          "summary": "Picomatch: Method Injection in POSIX Character Classes causes incorrect Glob Matching"
+        },
+        {
+          "id": "GHSA-c2c7-rcm5-vvqj",
+          "severity": "HIGH",
+          "fixed": [
+            "4.0.4",
+            "3.0.2",
+            "2.3.2"
+          ],
+          "summary": "Picomatch has a ReDoS vulnerability via extglob quantifiers"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "postcss-selector-parser",
+      "version": "6.0.10",
+      "dev": true,
+      "vulns": [
+        "GHSA-rj75-hqrm-r3gf"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-rj75-hqrm-r3gf",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.1.6",
+            "6.1.5"
+          ],
+          "summary": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "@tootallnate/once",
+      "version": "2.0.0",
+      "dev": true,
+      "vulns": [
+        "GHSA-vpq2-c234-7xj6"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-vpq2-c234-7xj6",
+          "severity": "LOW",
+          "fixed": [
+            "3.0.1",
+            "2.0.1"
+          ],
+          "summary": "@tootallnate/once vulnerable to Incorrect Control Flow Scoping"
+        }
+      ],
+      "maxSeverity": "LOW"
+    },
+    {
+      "name": "brace-expansion",
+      "version": "2.0.2",
+      "dev": false,
+      "vulns": [
+        "GHSA-3jxr-9vmj-r5cp",
+        "GHSA-6j4f-fj2g-mc7p",
+        "GHSA-f886-m6hf-6m8v",
+        "GHSA-mh99-v99m-4gvg",
+        "GHSA-q2hr-2g5m-vwhr",
+        "GHSA-qhr7-859c-m2p7",
+        "GHSA-rgw5-rvv9-x895"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-3jxr-9vmj-r5cp",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.7",
+            "1.1.16",
+            "2.1.2"
+          ],
+          "summary": "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups"
+        },
+        {
+          "id": "GHSA-6j4f-fj2g-mc7p",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.10",
+            "3.0.7",
+            "2.1.5",
+            "1.1.19"
+          ],
+          "summary": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion"
+        },
+        {
+          "id": "GHSA-f886-m6hf-6m8v",
+          "severity": "MODERATE",
+          "fixed": [
+            "5.0.5",
+            "3.0.2",
+            "2.0.3",
+            "1.1.13"
+          ],
+          "summary": "brace-expansion: Zero-step sequence causes process hang and memory exhaustion"
+        },
+        {
+          "id": "GHSA-mh99-v99m-4gvg",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.8",
+            "3.0.3",
+            "2.1.3",
+            "1.1.17"
+          ],
+          "summary": "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash"
+        },
+        {
+          "id": "GHSA-q2hr-2g5m-vwhr",
+          "severity": "MODERATE",
+          "fixed": [
+            "5.0.12",
+            "3.0.9",
+            "2.1.7",
+            "1.1.21"
+          ],
+          "summary": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service"
+        },
+        {
+          "id": "GHSA-qhr7-859c-m2p7",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.11",
+            "3.0.8",
+            "2.1.6",
+            "1.1.20"
+          ],
+          "summary": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion"
+        },
+        {
+          "id": "GHSA-rgw5-rvv9-x895",
+          "severity": "HIGH",
+          "fixed": [
+            "1.1.18",
+            "2.1.4",
+            "3.0.6",
+            "5.0.9"
+          ],
+          "summary": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "minimatch",
+      "version": "9.0.5",
+      "dev": false,
+      "vulns": [
+        "GHSA-23c5-xmqv-rm74",
+        "GHSA-3ppc-4f35-3m26",
+        "GHSA-7r86-cg39-jmmj",
+        "GHSA-c859-jr93-m5j4",
+        "GHSA-g3hv-75wg-m249"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-23c5-xmqv-rm74",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.3",
+            "9.0.7",
+            "8.0.6",
+            "7.4.8",
+            "6.2.2",
+            "5.1.8",
+            "4.2.5",
+            "3.1.4"
+          ],
+          "summary": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions"
+        },
+        {
+          "id": "GHSA-3ppc-4f35-3m26",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.1",
+            "9.0.6",
+            "8.0.5",
+            "7.4.7",
+            "6.2.1",
+            "5.1.7",
+            "4.2.4",
+            "3.1.3"
+          ],
+          "summary": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern"
+        },
+        {
+          "id": "GHSA-7r86-cg39-jmmj",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.3",
+            "9.0.7",
+            "8.0.6",
+            "7.4.8",
+            "6.2.2",
+            "5.1.8",
+            "4.2.5",
+            "3.1.3"
+          ],
+          "summary": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments"
+        },
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "severity": "MODERATE",
+          "fixed": [
+            "11.0.8"
+          ],
+          "summary": "minimatch: minimatch.escape() output matches more or less than the literal input"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "severity": "MODERATE",
+          "fixed": [
+            "11.0.1"
+          ],
+          "summary": "minimatch has potential denial of service via globparts amplification"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "@vitest/mocker",
+      "version": "3.2.4",
+      "dev": true,
+      "vulns": [
+        "GHSA-82fw-gwwq-j7x9",
+        "GHSA-qxg6-89mg-rqv8"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-82fw-gwwq-j7x9",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.1.11",
+            "5.0.0-rc.2"
+          ],
+          "summary": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+        },
+        {
+          "id": "GHSA-qxg6-89mg-rqv8",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.1.12",
+            "5.0.3"
+          ],
+          "summary": "Vitest: Code injection via unauthenticated manual mock registration"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "baseline-browser-mapping",
+      "version": "2.9.17",
+      "dev": false,
+      "vulns": [
+        "GHSA-w5vr-8v7q-w6rv"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-w5vr-8v7q-w6rv",
+          "severity": "MODERATE",
+          "fixed": [
+            "2.11.0"
+          ],
+          "summary": "baseline-browser-mapping process termination on invalid input causes denial of service"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "brace-expansion",
+      "version": "1.1.12",
+      "dev": true,
+      "vulns": [
+        "GHSA-3jxr-9vmj-r5cp",
+        "GHSA-6j4f-fj2g-mc7p",
+        "GHSA-f886-m6hf-6m8v",
+        "GHSA-mh99-v99m-4gvg",
+        "GHSA-q2hr-2g5m-vwhr",
+        "GHSA-qhr7-859c-m2p7",
+        "GHSA-rgw5-rvv9-x895"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-3jxr-9vmj-r5cp",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.7",
+            "1.1.16",
+            "2.1.2"
+          ],
+          "summary": "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups"
+        },
+        {
+          "id": "GHSA-6j4f-fj2g-mc7p",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.10",
+            "3.0.7",
+            "2.1.5",
+            "1.1.19"
+          ],
+          "summary": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion"
+        },
+        {
+          "id": "GHSA-f886-m6hf-6m8v",
+          "severity": "MODERATE",
+          "fixed": [
+            "5.0.5",
+            "3.0.2",
+            "2.0.3",
+            "1.1.13"
+          ],
+          "summary": "brace-expansion: Zero-step sequence causes process hang and memory exhaustion"
+        },
+        {
+          "id": "GHSA-mh99-v99m-4gvg",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.8",
+            "3.0.3",
+            "2.1.3",
+            "1.1.17"
+          ],
+          "summary": "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash"
+        },
+        {
+          "id": "GHSA-q2hr-2g5m-vwhr",
+          "severity": "MODERATE",
+          "fixed": [
+            "5.0.12",
+            "3.0.9",
+            "2.1.7",
+            "1.1.21"
+          ],
+          "summary": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service"
+        },
+        {
+          "id": "GHSA-qhr7-859c-m2p7",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.11",
+            "3.0.8",
+            "2.1.6",
+            "1.1.20"
+          ],
+          "summary": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion"
+        },
+        {
+          "id": "GHSA-rgw5-rvv9-x895",
+          "severity": "HIGH",
+          "fixed": [
+            "1.1.18",
+            "2.1.4",
+            "3.0.6",
+            "5.0.9"
+          ],
+          "summary": "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "browserslist",
+      "version": "4.28.1",
+      "dev": false,
+      "vulns": [
+        "GHSA-73wf-gq98-2v4g",
+        "GHSA-c83g-rgw3-j3cx"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-73wf-gq98-2v4g",
+          "severity": "HIGH",
+          "fixed": [
+            "4.28.7"
+          ],
+          "summary": "Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats)"
+        },
+        {
+          "id": "GHSA-c83g-rgw3-j3cx",
+          "severity": "HIGH",
+          "fixed": [
+            "4.28.7"
+          ],
+          "summary": "Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "cross-spawn",
+      "version": "7.0.6",
+      "dev": false,
+      "vulns": [
+        "GHSA-ghv9-86vm-4v8m",
+        "GHSA-m6qr-m48x-3xhh",
+        "GHSA-w3gc-668g-rf8f"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-ghv9-86vm-4v8m",
+          "severity": "CRITICAL",
+          "fixed": [
+            "7.1.0",
+            "6.0.7"
+          ],
+          "summary": "cross-spawn: Command injection on Windows when spawning batch files"
+        },
+        {
+          "id": "GHSA-m6qr-m48x-3xhh",
+          "severity": "HIGH",
+          "fixed": [
+            "7.1.0",
+            "6.0.7"
+          ],
+          "summary": "cross-spawn: Argument injection on Windows via backslashes before a double quote"
+        },
+        {
+          "id": "GHSA-w3gc-668g-rf8f",
+          "severity": "HIGH",
+          "fixed": [
+            "7.1.1",
+            "6.0.8"
+          ],
+          "summary": "cross-spawn: Command injection on Windows when the command is not a plain program name or path"
+        }
+      ],
+      "maxSeverity": "CRITICAL"
+    },
+    {
+      "name": "dompurify",
+      "version": "3.3.1",
+      "dev": false,
+      "vulns": [
+        "GHSA-39q2-94rc-95cp",
+        "GHSA-55q2-fjhq-7xh7",
+        "GHSA-6688-9rhm-gjv2",
+        "GHSA-76mc-f452-cxcm",
+        "GHSA-c2j3-45gr-mqc4",
+        "GHSA-c6gr-qvv4-5v3f",
+        "GHSA-cj63-jhhr-wcxv",
+        "GHSA-cjmm-f4jc-qw8r",
+        "GHSA-cmwh-pvxp-8882",
+        "GHSA-crv5-9vww-q3g8",
+        "GHSA-gvmj-g25r-r7wr",
+        "GHSA-h7mw-gpvr-xq4m",
+        "GHSA-h8r8-wccr-v5f2",
+        "GHSA-hpcv-96wg-7vj8",
+        "GHSA-hrxw-jjj6-2g2j",
+        "GHSA-mrv2-3pqr-j5jr",
+        "GHSA-qm7q-q8h9-jg8q",
+        "GHSA-r47g-fvhr-h676",
+        "GHSA-rp9w-3fw7-7cwq",
+        "GHSA-v2wj-7wpq-c8vv",
+        "GHSA-v9jr-rg53-9pgp",
+        "GHSA-vxr8-fq34-vvx9",
+        "GHSA-x4vx-rjvf-j5p4"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-39q2-94rc-95cp",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.0"
+          ],
+          "summary": "DOMPurify's ADD_TAGS function form bypasses FORBID_TAGS due to short-circuit evaluation"
+        },
+        {
+          "id": "GHSA-55q2-fjhq-7xh7",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.13"
+          ],
+          "summary": "DOMPurify: IN_PLACE hook removal leaves a detached subtree executable, causing XSS"
+        },
+        {
+          "id": "GHSA-6688-9rhm-gjv2",
+          "severity": "LOW",
+          "fixed": [
+            "3.4.16"
+          ],
+          "summary": "DOMPurify: IN_PLACE returns a force-removed rawtext root whose text carries attacker markup - pure HTML reparse executes"
+        },
+        {
+          "id": "GHSA-76mc-f452-cxcm",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.7"
+          ],
+          "summary": "DOMPurify: Hook mutation of `data.allowedTags` / `data.allowedAttributes` permanently pollutes `DEFAULT_ALLOWED_TAGS` / `DEFAULT_ALLOWED_ATTR`"
+        },
+        {
+          "id": "GHSA-c2j3-45gr-mqc4",
+          "severity": "LOW",
+          "fixed": [
+            "3.4.12"
+          ],
+          "summary": "DOMPurify: `CUSTOM_ELEMENT_HANDLING` bypasses `afterSanitizeElements` for allowed custom elements."
+        },
+        {
+          "id": "GHSA-c6gr-qvv4-5v3f",
+          "severity": "LOW",
+          "fixed": [
+            "3.4.17"
+          ],
+          "summary": "DOMPurify: SMIL attributeName=href guard is skipped when PARSER_MEDIA_TYPE is application/xhtml+xml"
+        },
+        {
+          "id": "GHSA-cj63-jhhr-wcxv",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.3.2"
+          ],
+          "summary": "DOMPurify USE_PROFILES prototype pollution allows event handlers"
+        },
+        {
+          "id": "GHSA-cjmm-f4jc-qw8r",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.3.2"
+          ],
+          "summary": "DOMPurify ADD_ATTR predicate skips URI validation"
+        },
+        {
+          "id": "GHSA-cmwh-pvxp-8882",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.11"
+          ],
+          "summary": "DOMPurify: Permanent `ALLOWED_ATTR` pollution via `setConfig()` bypassing the hook clone-guard (incomplete fix of the 3.4.7 hook-pollution patch)"
+        },
+        {
+          "id": "GHSA-crv5-9vww-q3g8",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.0"
+          ],
+          "summary": "DOMPurify has a SAFE_FOR_TEMPLATES bypass in RETURN_DOM mode"
+        },
+        {
+          "id": "GHSA-gvmj-g25r-r7wr",
+          "severity": "LOW",
+          "fixed": [
+            "3.4.8"
+          ],
+          "summary": "DOMPurify: SAFE_FOR_TEMPLATES bypass - template expressions survive sanitization inside <template> content when using DOM output modes"
+        },
+        {
+          "id": "GHSA-h7mw-gpvr-xq4m",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.0"
+          ],
+          "summary": "DOMPurify: FORBID_TAGS bypassed by function-based ADD_TAGS predicate (asymmetry with FORBID_ATTR fix)"
+        },
+        {
+          "id": "GHSA-h8r8-wccr-v5f2",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.3.2"
+          ],
+          "summary": "DOMPurify is vulnerable to mutation-XSS via Re-Contextualization "
+        },
+        {
+          "id": "GHSA-hpcv-96wg-7vj8",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.6"
+          ],
+          "summary": "DOMPurify: Cross-realm IN_PLACE sanitization leaves executable markup intact via realm-bound `instanceof` checks"
+        },
+        {
+          "id": "GHSA-hrxw-jjj6-2g2j",
+          "severity": "HIGH",
+          "fixed": [
+            "3.5.0"
+          ],
+          "summary": "DOMPurify SAFE_FOR_TEMPLATES bypass: nested <form> makes a template expression reassemble when sanitized output is reparsed"
+        },
+        {
+          "id": "GHSA-mrv2-3pqr-j5jr",
+          "severity": "LOW",
+          "fixed": [
+            "3.4.17"
+          ],
+          "summary": "DOMPurify IN_PLACE: hook that removes a parent or sibling leaves the detached subtree's event handlers armed (incomplete fix for GHSA-p98j-92pf-mc4p)"
+        },
+        {
+          "id": "GHSA-qm7q-q8h9-jg8q",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.18"
+          ],
+          "summary": "DOMPurify: SAFE_FOR_TEMPLATES bypass: template expressions reassemble when sanitized output is reparsed (nested <form> and orphaned end tags)"
+        },
+        {
+          "id": "GHSA-r47g-fvhr-h676",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.6"
+          ],
+          "summary": "DOMPurify: IN_PLACE mode preserves attributes of a clobbered root element, allowing XSS via attacker-controlled root DOM"
+        },
+        {
+          "id": "GHSA-rp9w-3fw7-7cwq",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.7"
+          ],
+          "summary": "DOMPurify IN_PLACE Sanitization Bypass via Attached Shadow Root Inside <template>.content"
+        },
+        {
+          "id": "GHSA-v2wj-7wpq-c8vv",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.3.2",
+            "2.5.9"
+          ],
+          "summary": "DOMPurify contains a Cross-site Scripting vulnerability"
+        },
+        {
+          "id": "GHSA-v9jr-rg53-9pgp",
+          "severity": "MODERATE",
+          "fixed": [
+            "3.4.0"
+          ],
+          "summary": "DOMPurify: Prototype Pollution to XSS Bypass via CUSTOM_ELEMENT_HANDLING Fallback"
+        },
+        {
+          "id": "GHSA-vxr8-fq34-vvx9",
+          "severity": "LOW",
+          "fixed": [
+            "3.4.9"
+          ],
+          "summary": "DOMPurify: Trusted Types policy survives `clearConfig()` and can poison later `RETURN_TRUSTED_TYPE` output"
+        },
+        {
+          "id": "GHSA-x4vx-rjvf-j5p4",
+          "severity": "LOW",
+          "fixed": [],
+          "summary": "DOMPurify: `IN_PLACE` mode trusts attacker-controlled `nodeName` on live non-form nodes, allowing script retention and XSS via attacker-supplied DOM objects"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "esbuild",
+      "version": "0.21.5",
+      "dev": false,
+      "vulns": [
+        "GHSA-67mh-4wv8-2f99"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-67mh-4wv8-2f99",
+          "severity": "MODERATE",
+          "fixed": [
+            "0.25.0"
+          ],
+          "summary": "esbuild enables any website to send any requests to the development server and read the response"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "fast-uri",
+      "version": "3.1.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-333x-w4r6-6crp",
+        "GHSA-4c8g-83qw-93j6",
+        "GHSA-7p8r-x3mc-p8w7",
+        "GHSA-f65p-4m7j-42xc",
+        "GHSA-hrr3-gc8f-f4qj",
+        "GHSA-jqff-g426-hqxp",
+        "GHSA-q3j6-qgpj-74h6",
+        "GHSA-qw65-cvwx-89v3",
+        "GHSA-v2hh-gcrm-f6hx",
+        "GHSA-v39h-62p7-jpjc",
+        "GHSA-w74x-v6f9-j3xg",
+        "GHSA-xhq7-xmqj-769h"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-333x-w4r6-6crp",
+          "severity": "LOW",
+          "fixed": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "summary": "fast-uri vulnerable to scheme injection via an unescaped first-segment colon in suffix references"
+        },
+        {
+          "id": "GHSA-4c8g-83qw-93j6",
+          "severity": "HIGH",
+          "fixed": [
+            "4.0.1",
+            "3.1.3",
+            "2.4.2"
+          ],
+          "summary": "fast-uri vulnerable to host confusion via failed IDN canonicalization"
+        },
+        {
+          "id": "GHSA-7p8r-x3mc-p8w7",
+          "severity": "HIGH",
+          "fixed": [
+            "2.4.4",
+            "3.1.5",
+            "4.1.2"
+          ],
+          "summary": "fast-uri vulnerable to host confusion via backslash authority introducer"
+        },
+        {
+          "id": "GHSA-f65p-4m7j-42xc",
+          "severity": "HIGH",
+          "fixed": [
+            "2.4.5",
+            "3.1.6",
+            "4.1.3"
+          ],
+          "summary": "fast-uri vulnerable to server-side request forgery via malformed IPv6 normalization"
+        },
+        {
+          "id": "GHSA-hrr3-gc8f-f4qj",
+          "severity": "MODERATE",
+          "fixed": [
+            "2.4.7",
+            "3.1.8",
+            "4.1.5"
+          ],
+          "summary": "fast-uri vulnerable to inconsistent host case normalization via percent-encoded octets"
+        },
+        {
+          "id": "GHSA-jqff-g426-hqxp",
+          "severity": "HIGH",
+          "fixed": [
+            "2.4.5",
+            "3.1.6",
+            "4.1.3"
+          ],
+          "summary": "fast-uri vulnerable to host confusion via percent-encoded scheme normalization"
+        },
+        {
+          "id": "GHSA-q3j6-qgpj-74h6",
+          "severity": "HIGH",
+          "fixed": [
+            "3.1.1",
+            "2.4.1"
+          ],
+          "summary": "fast-uri vulnerable to path traversal via percent-encoded dot segments"
+        },
+        {
+          "id": "GHSA-qw65-cvwx-89v3",
+          "severity": "HIGH",
+          "fixed": [
+            "2.4.6",
+            "3.1.7",
+            "4.1.4"
+          ],
+          "summary": "fast-uri vulnerable to authority injection via an unvalidated port in serialize"
+        },
+        {
+          "id": "GHSA-v2hh-gcrm-f6hx",
+          "severity": "HIGH",
+          "fixed": [
+            "2.4.3",
+            "3.1.4",
+            "4.1.1"
+          ],
+          "summary": "fast-uri vulnerable to host confusion via literal backslash authority delimiter"
+        },
+        {
+          "id": "GHSA-v39h-62p7-jpjc",
+          "severity": "HIGH",
+          "fixed": [
+            "3.1.2",
+            "2.4.1"
+          ],
+          "summary": "fast-uri vulnerable to host confusion via percent-encoded authority delimiters"
+        },
+        {
+          "id": "GHSA-w74x-v6f9-j3xg",
+          "severity": "MODERATE",
+          "fixed": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "summary": "fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding"
+        },
+        {
+          "id": "GHSA-xhq7-xmqj-769h",
+          "severity": "LOW",
+          "fixed": [
+            "2.4.8",
+            "3.1.9",
+            "4.2.3"
+          ],
+          "summary": "fast-uri vulnerable to improper path equivalence in relative reference normalization"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "minimatch",
+      "version": "5.1.6",
+      "dev": false,
+      "vulns": [
+        "GHSA-23c5-xmqv-rm74",
+        "GHSA-3ppc-4f35-3m26",
+        "GHSA-7r86-cg39-jmmj"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-23c5-xmqv-rm74",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.3",
+            "9.0.7",
+            "8.0.6",
+            "7.4.8",
+            "6.2.2",
+            "5.1.8",
+            "4.2.5",
+            "3.1.4"
+          ],
+          "summary": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions"
+        },
+        {
+          "id": "GHSA-3ppc-4f35-3m26",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.1",
+            "9.0.6",
+            "8.0.5",
+            "7.4.7",
+            "6.2.1",
+            "5.1.7",
+            "4.2.4",
+            "3.1.3"
+          ],
+          "summary": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern"
+        },
+        {
+          "id": "GHSA-7r86-cg39-jmmj",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.3",
+            "9.0.7",
+            "8.0.6",
+            "7.4.8",
+            "6.2.2",
+            "5.1.8",
+            "4.2.5",
+            "3.1.3"
+          ],
+          "summary": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "flatted",
+      "version": "3.3.1",
+      "dev": true,
+      "vulns": [
+        "GHSA-25h7-pfq9-p65f",
+        "GHSA-rf6f-7fwh-wjgh"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-25h7-pfq9-p65f",
+          "severity": "HIGH",
+          "fixed": [
+            "3.4.0"
+          ],
+          "summary": "flatted vulnerable to unbounded recursion DoS in parse() revive phase"
+        },
+        {
+          "id": "GHSA-rf6f-7fwh-wjgh",
+          "severity": "HIGH",
+          "fixed": [
+            "3.4.2"
+          ],
+          "summary": "Prototype Pollution via parse() in NodeJS flatted"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "form-data",
+      "version": "4.0.5",
+      "dev": true,
+      "vulns": [
+        "GHSA-hmw2-7cc7-3qxx"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-hmw2-7cc7-3qxx",
+          "severity": "HIGH",
+          "fixed": [
+            "2.5.6",
+            "3.0.5",
+            "4.0.6"
+          ],
+          "summary": "form-data: CRLF injection in form-data via unescaped multipart field names and filenames"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "glob",
+      "version": "10.4.5",
+      "dev": false,
+      "vulns": [
+        "GHSA-3g3m-2fjr-6pw4",
+        "GHSA-5j98-mcp5-4vw2",
+        "GHSA-c6wh-w8c3-cv3g"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-3g3m-2fjr-6pw4",
+          "severity": "MODERATE",
+          "fixed": [
+            "14.0.2",
+            "13.0.7"
+          ],
+          "summary": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal"
+        },
+        {
+          "id": "GHSA-5j98-mcp5-4vw2",
+          "severity": "HIGH",
+          "fixed": [
+            "11.1.0",
+            "10.5.0"
+          ],
+          "summary": "glob CLI: Command injection via -c/--cmd executes matches with shell:true"
+        },
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "severity": "MODERATE",
+          "fixed": [
+            "14.0.6"
+          ],
+          "summary": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "js-yaml",
+      "version": "4.1.0",
+      "dev": true,
+      "vulns": [
+        "GHSA-2883-xcg3-v3hh",
+        "GHSA-52cp-r559-cp3m",
+        "GHSA-5p4m-2wfm-xmqj",
+        "GHSA-h67p-54hq-rp68",
+        "GHSA-mh29-5h37-fv8m"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-2883-xcg3-v3hh",
+          "severity": "HIGH",
+          "fixed": [
+            "4.3.2",
+            "3.15.2"
+          ],
+          "summary": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources"
+        },
+        {
+          "id": "GHSA-52cp-r559-cp3m",
+          "severity": "HIGH",
+          "fixed": [
+            "3.15.0",
+            "4.3.0"
+          ],
+          "summary": "js-yaml: YAML merge-key chains can force quadratic CPU consumption"
+        },
+        {
+          "id": "GHSA-5p4m-2wfm-xmqj",
+          "severity": "HIGH",
+          "fixed": [
+            "4.3.1",
+            "3.15.1"
+          ],
+          "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) - CVE-2026-59870 fix not backported"
+        },
+        {
+          "id": "GHSA-h67p-54hq-rp68",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.2.0",
+            "3.15.0"
+          ],
+          "summary": "JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases"
+        },
+        {
+          "id": "GHSA-mh29-5h37-fv8m",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.1.1",
+            "3.14.2"
+          ],
+          "summary": "js-yaml has prototype pollution in merge (<<)"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "katex",
+      "version": "0.16.32",
+      "dev": false,
+      "vulns": [
+        "GHSA-238p-pmpm-9mq7"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-238p-pmpm-9mq7",
+          "severity": "LOW",
+          "fixed": [
+            "0.18.2"
+          ],
+          "summary": "KaTeX: Existing prototype pollution can bypass trust restrictions"
+        }
+      ],
+      "maxSeverity": "LOW"
+    },
+    {
+      "name": "linkify-it",
+      "version": "5.0.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-22p9-wv53-3rq4",
+        "GHSA-v245-v573-v5vm"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-22p9-wv53-3rq4",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.1"
+          ],
+          "summary": "LinkifyIt#match scan loop has quadratic algorithmic complexity"
+        },
+        {
+          "id": "GHSA-v245-v573-v5vm",
+          "severity": "HIGH",
+          "fixed": [
+            "5.0.2"
+          ],
+          "summary": "linkify-it: Quadratic-complexity DoS via the `mailto:` validator scan-loop on attacker text"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "lodash",
+      "version": "4.17.21",
+      "dev": false,
+      "vulns": [
+        "GHSA-r5fr-rjxr-66jc",
+        "GHSA-xxjr-mmjv-4gpg"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-r5fr-rjxr-66jc",
+          "severity": "HIGH",
+          "fixed": [
+            "4.18.0"
+          ],
+          "summary": "lodash vulnerable to Code Injection via `_.template` imports key names"
+        },
+        {
+          "id": "GHSA-xxjr-mmjv-4gpg",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.17.23",
+            "4.18.0"
+          ],
+          "summary": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "markdown-it",
+      "version": "14.1.1",
+      "dev": false,
+      "vulns": [
+        "GHSA-253c-mchw-3w2r",
+        "GHSA-6v5v-wf23-fmfq",
+        "GHSA-gfr2-rv44-r23c",
+        "GHSA-r7fv-28h4-cvq7",
+        "GHSA-vfgh-jcmw-g37q"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-253c-mchw-3w2r",
+          "severity": "MODERATE",
+          "fixed": [
+            "15.0.1",
+            "14.3.1"
+          ],
+          "summary": "markdown-it linkify: true has two quadratic paths, so a few hundred KB of markdown blocks the event loop for tens of seconds"
+        },
+        {
+          "id": "GHSA-6v5v-wf23-fmfq",
+          "severity": "MODERATE",
+          "fixed": [
+            "14.2.0"
+          ],
+          "summary": "markdown-it: Quadratic complexity DoS in smartquotes rule via replaceAt string operations"
+        },
+        {
+          "id": "GHSA-gfr2-rv44-r23c",
+          "severity": "HIGH",
+          "fixed": [
+            "14.3.3",
+            "15.0.3"
+          ],
+          "summary": "markdown-it: Quadratic-time rendering of a single multi-line link reference definition with default options (regression since 14.0)"
+        },
+        {
+          "id": "GHSA-r7fv-28h4-cvq7",
+          "severity": "HIGH",
+          "fixed": [
+            "15.0.2",
+            "14.3.2"
+          ],
+          "summary": "markdown-it: Quadratic complexity in smartquotes with unmatched closing quotes"
+        },
+        {
+          "id": "GHSA-vfgh-jcmw-g37q",
+          "severity": "LOW",
+          "fixed": [
+            "14.3.3",
+            "15.0.3"
+          ],
+          "summary": "markdown-it: Quadratic-time denial of service in inline HTML parsing with html enabled"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "minimatch",
+      "version": "3.1.2",
+      "dev": true,
+      "vulns": [
+        "GHSA-23c5-xmqv-rm74",
+        "GHSA-3ppc-4f35-3m26",
+        "GHSA-7r86-cg39-jmmj"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-23c5-xmqv-rm74",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.3",
+            "9.0.7",
+            "8.0.6",
+            "7.4.8",
+            "6.2.2",
+            "5.1.8",
+            "4.2.5",
+            "3.1.4"
+          ],
+          "summary": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions"
+        },
+        {
+          "id": "GHSA-3ppc-4f35-3m26",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.1",
+            "9.0.6",
+            "8.0.5",
+            "7.4.7",
+            "6.2.1",
+            "5.1.7",
+            "4.2.4",
+            "3.1.3"
+          ],
+          "summary": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern"
+        },
+        {
+          "id": "GHSA-7r86-cg39-jmmj",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.3",
+            "9.0.7",
+            "8.0.6",
+            "7.4.8",
+            "6.2.2",
+            "5.1.8",
+            "4.2.5",
+            "3.1.3"
+          ],
+          "summary": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.11",
+      "dev": false,
+      "vulns": [
+        "GHSA-28wg-ghj8-5hjv",
+        "GHSA-2v37-7h3g-55p8",
+        "GHSA-xwg4-73v4-xw9w"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-28wg-ghj8-5hjv",
+          "severity": "HIGH",
+          "fixed": [
+            "3.3.16",
+            "5.1.16"
+          ],
+          "summary": "nanoid: non-secure generators can loop indefinitely with negative size"
+        },
+        {
+          "id": "GHSA-2v37-7h3g-55p8",
+          "severity": "HIGH",
+          "fixed": [
+            "3.3.18",
+            "5.1.6"
+          ],
+          "summary": "nanoid: custom generators can loop indefinitely when size is zero"
+        },
+        {
+          "id": "GHSA-xwg4-73v4-xw9w",
+          "severity": "HIGH",
+          "fixed": [
+            "3.3.12",
+            "5.1.11"
+          ],
+          "summary": "nanoid: Integer Overflow or Wraparound"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.3",
+      "dev": false,
+      "vulns": [
+        "GHSA-3v7f-55p6-f55p",
+        "GHSA-c2c7-rcm5-vvqj"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-3v7f-55p6-f55p",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.0.4",
+            "3.0.2",
+            "2.3.2"
+          ],
+          "summary": "Picomatch: Method Injection in POSIX Character Classes causes incorrect Glob Matching"
+        },
+        {
+          "id": "GHSA-c2c7-rcm5-vvqj",
+          "severity": "HIGH",
+          "fixed": [
+            "4.0.4",
+            "3.0.2",
+            "2.3.2"
+          ],
+          "summary": "Picomatch has a ReDoS vulnerability via extglob quantifiers"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.6",
+      "dev": false,
+      "vulns": [
+        "GHSA-6g55-p6wh-862q",
+        "GHSA-fxqj-rqcc-2cmp",
+        "GHSA-qx2v-qp2m-jg93",
+        "GHSA-r28c-9q8g-f849"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-6g55-p6wh-862q",
+          "severity": "HIGH",
+          "fixed": [
+            "8.5.12"
+          ],
+          "summary": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments"
+        },
+        {
+          "id": "GHSA-fxqj-rqcc-2cmp",
+          "severity": "MODERATE",
+          "fixed": [
+            "8.5.23"
+          ],
+          "summary": "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q - attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset"
+        },
+        {
+          "id": "GHSA-qx2v-qp2m-jg93",
+          "severity": "MODERATE",
+          "fixed": [
+            "8.5.10"
+          ],
+          "summary": "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output"
+        },
+        {
+          "id": "GHSA-r28c-9q8g-f849",
+          "severity": "HIGH",
+          "fixed": [
+            "8.5.18"
+          ],
+          "summary": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "postcss-selector-parser",
+      "version": "6.1.2",
+      "dev": false,
+      "vulns": [
+        "GHSA-rj75-hqrm-r3gf",
+        "GHSA-w9m9-85wc-3x92"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-rj75-hqrm-r3gf",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.1.6",
+            "6.1.5"
+          ],
+          "summary": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion"
+        },
+        {
+          "id": "GHSA-w9m9-85wc-3x92",
+          "severity": "LOW",
+          "fixed": [
+            "6.1.3",
+            "7.1.3"
+          ],
+          "summary": "postcss-selector-parser allows denial of service through uncontrolled AST recursion"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "react-router",
+      "version": "6.30.1",
+      "dev": false,
+      "vulns": [
+        "GHSA-2j2x-hqr9-3h42",
+        "GHSA-337j-9hxr-rhxg",
+        "GHSA-7m2v-44vx-v55w",
+        "GHSA-9jcx-v3wj-wh4m",
+        "GHSA-wrjc-x8rr-h8h6",
+        "GHSA-x8j4-g9rr-8j87"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-2j2x-hqr9-3h42",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.14.1",
+            "6.30.4",
+            "1.23.3"
+          ],
+          "summary": "React Router's same-origin redirect with path starting // causes open redirect via protocol-relative URL reinterpretation"
+        },
+        {
+          "id": "GHSA-337j-9hxr-rhxg",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.0"
+          ],
+          "summary": "React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration"
+        },
+        {
+          "id": "GHSA-7m2v-44vx-v55w",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.3",
+            "8.3.1"
+          ],
+          "summary": "React Router: Open redirect via tab character in redirect() paths - bypass of the CVE-2026-53669 / CVE-2026-40181 normalization"
+        },
+        {
+          "id": "GHSA-9jcx-v3wj-wh4m",
+          "severity": "MODERATE",
+          "fixed": [
+            "6.30.2",
+            "7.9.6"
+          ],
+          "summary": "React Router has unexpected external redirect via untrusted paths"
+        },
+        {
+          "id": "GHSA-wrjc-x8rr-h8h6",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.0"
+          ],
+          "summary": "React Router: Open redirect via backslash in <Link> and useNavigate (CVE-2025-68470 bypass)"
+        },
+        {
+          "id": "GHSA-x8j4-g9rr-8j87",
+          "severity": "HIGH",
+          "fixed": [
+            "7.18.3",
+            "8.3.1"
+          ],
+          "summary": "React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "semver",
+      "version": "7.7.2",
+      "dev": true,
+      "vulns": [
+        "GHSA-rfgr-cjwv-66j6"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-rfgr-cjwv-66j6",
+          "severity": "MODERATE",
+          "fixed": [
+            "5.7.3",
+            "6.3.2",
+            "7.8.6"
+          ],
+          "summary": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "serialize-javascript",
+      "version": "6.0.2",
+      "dev": false,
+      "vulns": [
+        "GHSA-5c6j-r48x-rmvq",
+        "GHSA-m5mm-p8h7-m29v",
+        "GHSA-qj8w-gfj5-8c6v"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-5c6j-r48x-rmvq",
+          "severity": "HIGH",
+          "fixed": [
+            "7.0.3"
+          ],
+          "summary": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()"
+        },
+        {
+          "id": "GHSA-m5mm-p8h7-m29v",
+          "severity": "LOW",
+          "fixed": [
+            "7.1.3"
+          ],
+          "summary": "Serialize JavaScript: Cross-site scripting (XSS) via unescaped </script at the end of a serialized function body"
+        },
+        {
+          "id": "GHSA-qj8w-gfj5-8c6v",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.0.5"
+          ],
+          "summary": "Serialize JavaScript has CPU Exhaustion Denial of Service via crafted array-like objects"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.2.1",
+      "dev": false,
+      "vulns": [
+        "GHSA-68fv-2mgg-jv7q"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-68fv-2mgg-jv7q",
+          "severity": "HIGH",
+          "fixed": [
+            "1.2.2"
+          ],
+          "summary": "source-map-js allows event-loop denial of service through indexed source-map section offsets"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "terser",
+      "version": "5.46.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-6jpm-p5cq-9q44"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-6jpm-p5cq-9q44",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.8.2",
+            "5.51.3"
+          ],
+          "summary": "Terser: Input sourcemap sourcesContent leaks, revealing input source code"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "tinypool",
+      "version": "1.1.1",
+      "dev": true,
+      "vulns": [
+        "GHSA-5gmw-xhrv-c9v3",
+        "GHSA-85c8-ppgw-ccpr"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-5gmw-xhrv-c9v3",
+          "severity": "CRITICAL",
+          "fixed": [
+            "2.1.1"
+          ],
+          "summary": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution"
+        },
+        {
+          "id": "GHSA-85c8-ppgw-ccpr",
+          "severity": "CRITICAL",
+          "fixed": [
+            "2.1.2"
+          ],
+          "summary": "Tinypool: Prototype Pollution Gadget to RCE in run() options"
+        }
+      ],
+      "maxSeverity": "CRITICAL"
+    },
+    {
+      "name": "vite",
+      "version": "5.4.19",
+      "dev": false,
+      "vulns": [
+        "GHSA-4w7w-66w2-5vf9",
+        "GHSA-587h-7wmj-h5pm",
+        "GHSA-698v-4r3x-3vcv",
+        "GHSA-93m4-6634-74q7",
+        "GHSA-9jrq-w75r-8gcw",
+        "GHSA-fx2h-pf6j-xcff",
+        "GHSA-g4jq-h2w9-997c",
+        "GHSA-jqfw-vq24-v9c3",
+        "GHSA-p4f5-76q4-ffq7",
+        "GHSA-r825-w8mm-5pxw",
+        "GHSA-rq7h-c2jc-7f22",
+        "GHSA-v6wh-96g9-6wx3"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-4w7w-66w2-5vf9",
+          "severity": "MODERATE",
+          "fixed": [
+            "8.0.5",
+            "7.3.2",
+            "6.4.2"
+          ],
+          "summary": "Vite Vulnerable to Path Traversal in Optimized Deps `.map` Handling"
+        },
+        {
+          "id": "GHSA-587h-7wmj-h5pm",
+          "severity": "HIGH",
+          "fixed": [
+            "2.14.2",
+            "8.3.3",
+            "8.2.4",
+            "8.1.6",
+            "7.3.7",
+            "6.4.4",
+            "1.1.0"
+          ],
+          "summary": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
+        },
+        {
+          "id": "GHSA-698v-4r3x-3vcv",
+          "severity": "MODERATE",
+          "fixed": [
+            "2.14.2",
+            "8.3.3",
+            "8.2.4",
+            "8.1.6",
+            "7.3.7",
+            "6.4.4",
+            "1.1.0"
+          ],
+          "summary": "launch-editor: escapeCmdArgs() omits % escaping on Windows"
+        },
+        {
+          "id": "GHSA-93m4-6634-74q7",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.1.11",
+            "7.0.8",
+            "6.4.1",
+            "5.4.21"
+          ],
+          "summary": "vite allows server.fs.deny bypass via backslash on Windows"
+        },
+        {
+          "id": "GHSA-9jrq-w75r-8gcw",
+          "severity": "LOW",
+          "fixed": [
+            "8.3.3",
+            "8.2.4",
+            "8.1.6",
+            "7.3.7",
+            "6.4.4",
+            "1.1.0"
+          ],
+          "summary": "Vite: Cross origin script execution through Vite custom middleware"
+        },
+        {
+          "id": "GHSA-fx2h-pf6j-xcff",
+          "severity": "MODERATE",
+          "fixed": [
+            "8.0.16",
+            "7.3.5",
+            "6.4.3",
+            "0.1.24"
+          ],
+          "summary": "vite: `server.fs.deny` bypass on Windows alternate paths"
+        },
+        {
+          "id": "GHSA-g4jq-h2w9-997c",
+          "severity": "LOW",
+          "fixed": [
+            "7.1.5",
+            "7.0.7",
+            "6.3.6",
+            "5.4.20"
+          ],
+          "summary": "Vite middleware may serve files starting with the same name with the public directory"
+        },
+        {
+          "id": "GHSA-jqfw-vq24-v9c3",
+          "severity": "LOW",
+          "fixed": [
+            "7.1.5",
+            "7.0.7",
+            "6.3.6",
+            "5.4.20"
+          ],
+          "summary": "Vite's `server.fs` settings were not applied to HTML files"
+        },
+        {
+          "id": "GHSA-p4f5-76q4-ffq7",
+          "severity": "CRITICAL",
+          "fixed": [
+            "8.3.7",
+            "8.2.5",
+            "8.1.7",
+            "7.3.8",
+            "6.4.6",
+            "1.5.1"
+          ],
+          "summary": "Vite: Network-exposed development server permits remote code execution"
+        },
+        {
+          "id": "GHSA-r825-w8mm-5pxw",
+          "severity": "MODERATE",
+          "fixed": [
+            "2.14.2",
+            "8.3.3",
+            "8.2.4",
+            "8.1.6",
+            "7.3.7",
+            "6.4.4",
+            "1.1.0"
+          ],
+          "summary": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors"
+        },
+        {
+          "id": "GHSA-rq7h-c2jc-7f22",
+          "severity": "MODERATE",
+          "fixed": [
+            "8.3.3",
+            "8.2.4",
+            "8.1.6",
+            "7.3.7",
+            "6.4.4",
+            "1.1.0"
+          ],
+          "summary": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine"
+        },
+        {
+          "id": "GHSA-v6wh-96g9-6wx3",
+          "severity": "MODERATE",
+          "fixed": [
+            "2.14.1",
+            "8.0.16",
+            "7.3.5",
+            "6.4.3",
+            "0.1.24"
+          ],
+          "summary": "launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows"
+        }
+      ],
+      "maxSeverity": "CRITICAL"
+    },
+    {
+      "name": "vitest",
+      "version": "3.2.4",
+      "dev": true,
+      "vulns": [
+        "GHSA-5xrq-8626-4rwp",
+        "GHSA-82fw-gwwq-j7x9"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-5xrq-8626-4rwp",
+          "severity": "CRITICAL",
+          "fixed": [
+            "4.1.0",
+            "3.2.6"
+          ],
+          "summary": "When Vitest UI server is listening, arbitrary file can be read and executed"
+        },
+        {
+          "id": "GHSA-82fw-gwwq-j7x9",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.1.11",
+            "5.0.0-rc.2"
+          ],
+          "summary": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+        }
+      ],
+      "maxSeverity": "CRITICAL"
+    },
+    {
+      "name": "glob",
+      "version": "11.1.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-3g3m-2fjr-6pw4",
+        "GHSA-c6wh-w8c3-cv3g"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-3g3m-2fjr-6pw4",
+          "severity": "MODERATE",
+          "fixed": [
+            "14.0.2",
+            "13.0.7"
+          ],
+          "summary": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal"
+        },
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "severity": "MODERATE",
+          "fixed": [
+            "14.0.6"
+          ],
+          "summary": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "minimatch",
+      "version": "10.1.1",
+      "dev": false,
+      "vulns": [
+        "GHSA-23c5-xmqv-rm74",
+        "GHSA-3ppc-4f35-3m26",
+        "GHSA-7r86-cg39-jmmj",
+        "GHSA-c859-jr93-m5j4",
+        "GHSA-g3hv-75wg-m249"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-23c5-xmqv-rm74",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.3",
+            "9.0.7",
+            "8.0.6",
+            "7.4.8",
+            "6.2.2",
+            "5.1.8",
+            "4.2.5",
+            "3.1.4"
+          ],
+          "summary": "minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions"
+        },
+        {
+          "id": "GHSA-3ppc-4f35-3m26",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.1",
+            "9.0.6",
+            "8.0.5",
+            "7.4.7",
+            "6.2.1",
+            "5.1.7",
+            "4.2.4",
+            "3.1.3"
+          ],
+          "summary": "minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern"
+        },
+        {
+          "id": "GHSA-7r86-cg39-jmmj",
+          "severity": "HIGH",
+          "fixed": [
+            "10.2.3",
+            "9.0.7",
+            "8.0.6",
+            "7.4.8",
+            "6.2.2",
+            "5.1.8",
+            "4.2.5",
+            "3.1.3"
+          ],
+          "summary": "minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments"
+        },
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "severity": "MODERATE",
+          "fixed": [
+            "11.0.8"
+          ],
+          "summary": "minimatch: minimatch.escape() output matches more or less than the literal input"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "severity": "MODERATE",
+          "fixed": [
+            "11.0.1"
+          ],
+          "summary": "minimatch has potential denial of service via globparts amplification"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "ws",
+      "version": "8.19.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-37g9-w4hg-h9qr",
+        "GHSA-58qx-3vcg-4xpx",
+        "GHSA-96hv-2xvq-fx4p"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-37g9-w4hg-h9qr",
+          "severity": "HIGH",
+          "fixed": [
+            "5.2.8",
+            "6.2.7",
+            "7.5.14",
+            "8.23.0"
+          ],
+          "summary": "ws: Memory exhaustion DoS via unbounded automatic pong responses"
+        },
+        {
+          "id": "GHSA-58qx-3vcg-4xpx",
+          "severity": "MODERATE",
+          "fixed": [
+            "8.20.1"
+          ],
+          "summary": "ws: Uninitialized memory disclosure"
+        },
+        {
+          "id": "GHSA-96hv-2xvq-fx4p",
+          "severity": "HIGH",
+          "fixed": [
+            "5.2.5",
+            "6.2.4",
+            "7.5.11",
+            "8.21.0"
+          ],
+          "summary": "ws: Memory exhaustion DoS from tiny fragments and data chunks"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "yaml",
+      "version": "2.6.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-48c2-rrv3-qjmp"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-48c2-rrv3-qjmp",
+          "severity": "MODERATE",
+          "fixed": [
+            "2.8.3",
+            "1.10.3"
+          ],
+          "summary": "yaml is vulnerable to Stack Overflow via deeply nested YAML collections"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "zod",
+      "version": "3.25.76",
+      "dev": false,
+      "vulns": [
+        "GHSA-mrhx-c7xc-m3w5"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-mrhx-c7xc-m3w5",
+          "severity": "HIGH",
+          "fixed": [
+            "4.6.6"
+          ],
+          "summary": "Zod can exhaust memory while validating oversized constrained collections"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    }
+  ]
+}

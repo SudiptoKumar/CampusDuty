@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Duty foundation tokens</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/globals.css">
+<style>
+body{background:var(--cd-background);color:var(--cd-text);font-family:var(--cd-font-sans);margin:0;padding:var(--cd-space-24)}
+.card{background:var(--cd-surface);border:1px solid var(--cd-border);border-radius:var(--cd-radius-lg);padding:var(--cd-space-24);max-width:560px;margin:auto;box-shadow:var(--cd-shadow-md)}
+h1{font-size:var(--cd-text-30);line-height:var(--cd-leading-heading)}
+p{color:var(--cd-text-muted);font-size:var(--cd-text-16);line-height:var(--cd-leading-body)}
+button{background:var(--cd-accent);color:var(--cd-accent-foreground);border:0;border-radius:var(--cd-radius-md);min-height:var(--cd-touch-target);padding:0 var(--cd-space-24);font-size:var(--cd-text-16)}
+input{display:block;width:100%;min-height:var(--cd-touch-target);font-size:var(--cd-text-16);margin:var(--cd-space-8) 0 var(--cd-space-16);border:1px solid var(--cd-border);border-radius:var(--cd-radius-md);background:var(--cd-surface);color:var(--cd-text);padding:0 var(--cd-space-12);box-sizing:border-box}
+.ok{color:var(--cd-success)} .err{color:var(--cd-error)}
+</style></head><body><main class="card">
+<h1>Campus Duty foundation</h1>
+<p>Tokens, one accent, light and dark parity. Stage 1.1 evidence demo, not a feature screen.</p>
+<label for="t">Task title</label><input id="t" value="Read chapter 4">
+<button type="button">Save task</button>
+<p class="ok">Saved state text</p><p class="err">Error state text</p>
+</main></body></html>

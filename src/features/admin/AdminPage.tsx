@@ -4,6 +4,7 @@ import { Crown, Shield, Loader2 } from 'lucide-react';
 import { usePermission } from '@/hooks/usePermission';
 import { Navigate } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 import { AdminSidebar } from './components/AdminSidebar';
 import { DashboardSection } from './components/DashboardSection';
@@ -66,23 +67,11 @@ export function AdminPage() {
             animate={{ opacity: 1, y: 0 }}
             className="mb-6"
           >
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-xl bg-amber-500/10 flex items-center justify-center">
-                {isSuperAdmin ? (
-                  <Crown className="h-6 w-6 text-amber-500" />
-                ) : (
-                  <Shield className="h-6 w-6 text-destructive" />
-                )}
-              </div>
-              <div>
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-                  {isSuperAdmin ? 'Super Admin Panel' : 'Admin Panel'}
-                </h1>
-                <p className="text-muted-foreground text-sm">
-                  {isSuperAdmin ? 'Full platform control & moderation' : 'Manage users, content, and settings'}
-                </p>
-              </div>
-            </div>
+            <PageHeader
+              icon={isSuperAdmin ? Crown : Shield}
+              title={isSuperAdmin ? 'Super Admin Panel' : 'Admin Panel'}
+              description={isSuperAdmin ? 'Full platform control & moderation' : 'Manage users, content, and settings'}
+            />
           </motion.div>
 
           {/* Mobile tab nav */}
@@ -100,10 +89,10 @@ export function AdminPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`inline-flex h-9 items-center whitespace-nowrap rounded-full border px-3.5 text-xs font-medium transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted text-muted-foreground'
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-card text-muted-foreground'
                   }`}
                 >
                   {tab.label}

@@ -15,7 +15,7 @@ export function AgendaWeekStrip({ selectedDate, onDateSelect }: AgendaWeekStripP
   const today = new Date();
   const dates = Array.from({ length: 90 }, (_, i) => addDays(subDays(today, 30), i));
   
-  const dayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   useEffect(() => {
     // Scroll to selected date whenever it changes
@@ -42,10 +42,10 @@ export function AgendaWeekStrip({ selectedDate, onDateSelect }: AgendaWeekStripP
   };
 
   return (
-    <div className="bg-muted/30 border-b border-border">
-      <div 
+    <div>
+      <div
         ref={scrollRef}
-        className="flex overflow-x-auto scrollbar-hide px-2 py-3 gap-1"
+        className="flex gap-2 overflow-x-auto scrollbar-hide"
       >
         {dates.map((date) => {
           const selected = isSameDay(date, selectedDate);
@@ -57,21 +57,23 @@ export function AgendaWeekStrip({ selectedDate, onDateSelect }: AgendaWeekStripP
               key={date.toISOString()}
               ref={selected ? selectedRef : null}
               onClick={() => scrollToDate(date)}
+              aria-pressed={selected}
+              aria-label={format(date, 'EEEE, d MMMM yyyy')}
               className={cn(
-                'flex flex-col items-center min-w-[44px] py-2 rounded-lg transition-all flex-shrink-0'
+                'flex min-h-[68px] min-w-[52px] shrink-0 flex-col items-center justify-center rounded-2xl border py-2.5 transition-colors',
+                selected
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-card hover:bg-muted',
+                todayDate && !selected && 'border-primary text-primary'
               )}
             >
               <span className={cn(
-                'text-xs font-medium mb-1',
-                selected ? 'text-primary' : 'text-muted-foreground'
+                'text-xs font-medium',
+                selected ? 'text-primary-foreground/80' : 'text-muted-foreground'
               )}>
                 {dayLabels[dayIndex]}
               </span>
-              <span className={cn(
-                'w-9 h-9 flex items-center justify-center rounded-full text-sm font-semibold transition-all',
-                selected && 'bg-primary text-primary-foreground',
-                todayDate && !selected && 'ring-2 ring-primary text-primary'
-              )}>
+              <span className="font-display text-lg font-bold leading-tight">
                 {format(date, 'd')}
               </span>
             </button>

@@ -3,12 +3,13 @@ import { Toaster } from "@/components/ui/sonner";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/features/auth";
 import { AppShell } from "@/components/layout/AppShell";
 import { AuthLoadingScreen } from "@/components/shared/AuthLoadingScreen";
 import { useNotifications } from "@/hooks/useNotifications";
 import { DashboardSkeleton } from "@/components/shared/DashboardSkeleton";
+import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { OnboardingWizard } from "@/features/onboarding";
 import { PendingImportHandler } from "@/features/import/PendingImportHandler";
 import { PWAInstallBanner } from "@/components/shared/PWAInstallBanner";
@@ -25,6 +26,8 @@ const ClassroomPage = lazy(() => import("@/features/classroom/ClassroomPage"));
 const AgendaPage = lazy(() => import("@/features/agenda/AgendaPage"));
 const CalendarPage = lazy(() => import("@/features/calendar/CalendarPage"));
 const TimetablePage = lazy(() => import("@/features/timetable/TimetablePage"));
+const AttendancePage = lazy(() => import("@/features/attendance/AttendancePage"));
+const GradesPage = lazy(() => import("@/features/grades/GradesPage"));
 const AddClassPage = lazy(() => import("@/features/timetable/components/AddClassPage").then(m => ({ default: m.AddClassPage })));
 const EditClassPage = lazy(() => import("@/features/timetable/components/EditClassPage").then(m => ({ default: m.EditClassPage })));
 const OccurrencesPage = lazy(() => import("@/features/timetable/components/OccurrencesPage").then(m => ({ default: m.OccurrencesPage })));
@@ -64,7 +67,7 @@ function PageLoader() {
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, accessState, signOut } = useAuth();
   const { isAdmin } = usePermission('admin');
   const { data: blockData } = useIsUserBlocked(user?.id);
   const { data: maintenanceMode } = useMaintenanceMode();
@@ -81,6 +84,29 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     return <Navigate to="/login" replace />;
   }
 
+  // Migrated account awaiting a role grant: clear state, not blank.
+  if (accessState === 'role_pending') {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <div className="max-w-md text-center">
+          <h1 className="text-xl font-semibold">Account pending approval</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Your account was migrated and is waiting for an admin to assign
+            your role. Your data is preserved. Please check back later or
+            contact your campus admin.
+          </p>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="mt-6 min-h-[44px] rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Check if user is blocked
   if (blockData?.is_blocked) {
     return <BlockedPage reason={blockData.reason} expiresAt={blockData.expires_at} />;
@@ -94,7 +120,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return (
     <>
       <PendingImportHandler />
-      <OnboardingWizard />
+      <ErrorBoundary compact label="Profile setup">
+        <OnboardingWizard />
+      </ErrorBoundary>
       <PWAInstallBanner />
       {children}
     </>
@@ -120,7 +148,9 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 }
 
 function AppRoutes() {
+  const location = useLocation();
   return (
+    <ErrorBoundary label="This page" resetKey={location.pathname}>
     <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* Auth routes */}
@@ -137,6 +167,8 @@ function AppRoutes() {
         <Route path="/timetable/add" element={<ProtectedRoute><AddClassPage /></ProtectedRoute>} />
         <Route path="/timetable/edit/:id" element={<ProtectedRoute><EditClassPage /></ProtectedRoute>} />
         <Route path="/timetable/occurrences" element={<ProtectedRoute><OccurrencesPage /></ProtectedRoute>} />
+        <Route path="/attendance" element={<ProtectedRoute><AppShell><AttendancePage /></AppShell></ProtectedRoute>} />
+        <Route path="/grades" element={<ProtectedRoute><AppShell><GradesPage /></AppShell></ProtectedRoute>} />
         <Route path="/subjects" element={<ProtectedRoute><AppShell><SubjectsPage /></AppShell></ProtectedRoute>} />
         <Route path="/subjects/add" element={<ProtectedRoute><AddSubjectPage /></ProtectedRoute>} />
         <Route path="/subjects/:id" element={<ProtectedRoute><SubjectDetailPage /></ProtectedRoute>} />
@@ -172,6 +204,7 @@ function AppRoutes() {
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
+    </ErrorBoundary>
   );
 }
 

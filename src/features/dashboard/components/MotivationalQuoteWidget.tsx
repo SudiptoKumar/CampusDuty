@@ -10,7 +10,7 @@ const STUDY_QUOTES = [
   { quote: "Don't let what you cannot do interfere with what you can do.", author: "John Wooden" },
   { quote: "The more you learn, the more places you'll go.", author: "Dr. Seuss" },
   { quote: "It always seems impossible until it's done.", author: "Nelson Mandela" },
-  { quote: "Your limitation—it's only your imagination.", author: "Unknown" },
+  { quote: "Your limitation-it's only your imagination.", author: "Unknown" },
   { quote: "Push yourself, because no one else is going to do it for you.", author: "Unknown" },
   { quote: "Great things never come from comfort zones.", author: "Unknown" },
   { quote: "Dream it. Wish it. Do it.", author: "Unknown" },
@@ -27,7 +27,7 @@ const STUDY_TIPS = [
   "🚶 Take short walks between study sessions to refresh your mind",
   "📚 Teach concepts to others to deepen your understanding",
   "🎧 Try ambient sounds or lo-fi music for better focus",
-  "💧 Stay hydrated – your brain needs water to function well",
+  "💧 Stay hydrated - your brain needs water to function well",
   "🍎 Eat brain-boosting foods like nuts, berries, and fish",
   "📱 Put your phone in another room while studying",
   "✍️ Write by hand to improve memory retention",
@@ -97,7 +97,7 @@ export function MotivationalQuoteWidget() {
               className="min-h-[60px]"
             >
               <p className="text-sm leading-relaxed italic">"{dailyQuote.quote}"</p>
-              <p className="text-xs text-muted-foreground mt-2">— {dailyQuote.author}</p>
+              <p className="text-xs text-muted-foreground mt-2">- {dailyQuote.author}</p>
             </motion.div>
           )}
         </AnimatePresence>

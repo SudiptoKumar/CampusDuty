@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { uniqueChannelTopic } from '@/lib/realtime';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/AuthProvider';
 import type { Database } from '@/integrations/supabase/types';
@@ -13,23 +14,32 @@ export function useClasses() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   
-  // Subscribe to realtime changes for classes
+  // Subscribe to realtime changes for classes. Unique topic per
+  // effect run: several dashboard tiles mount this hook at once and a
+  // shared topic made .on() throw on the already-subscribed channel,
+  // blanking the whole Overview. Realtime is an enhancement only -
+  // a subscription failure must never take the page down.
   useEffect(() => {
     if (!user) return;
-    
-    const channel = supabase
-      .channel('classes_realtime')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'classes' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['classes'] });
-        }
-      )
-      .subscribe();
-    
+
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      channel = supabase
+        .channel(uniqueChannelTopic('classes_realtime'))
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'classes' },
+          () => {
+            queryClient.invalidateQueries({ queryKey: ['classes'] });
+          }
+        )
+        .subscribe();
+    } catch (error) {
+      console.warn('[useClasses] realtime subscription unavailable', error);
+    }
+
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [queryClient, user]);
   

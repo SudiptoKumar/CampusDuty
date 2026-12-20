@@ -1,0 +1,103 @@
+/* Hallmark stamp: Campus Duty Stage 1 foundation tokens.
+   One tokens source for new work. Legacy shadcn HSL variables stay in
+   src/index.css during the strangler migration; new components use --cd-*
+   tokens only. Apple-clean neutral, one restrained accent (original Campus Duty
+   green #22C55E, Karn decision 2026-12-20, max 10% of any viewport). No literal colour/font outside this file
+   in new code. */
+
+:root {
+  /* Neutral scale (10 steps) */
+  --cd-neutral-50: #fafafa;
+  --cd-neutral-100: #f5f5f5;
+  --cd-neutral-200: #e5e5e5;
+  --cd-neutral-300: #d4d4d4;
+  --cd-neutral-400: #a3a3a3;
+  --cd-neutral-500: #737373;
+  --cd-neutral-600: #525252;
+  --cd-neutral-700: #404040;
+  --cd-neutral-800: #262626;
+  --cd-neutral-900: #171717;
+
+  /* One accent + semantic */
+  --cd-accent: #15803d; /* original green #22C55E darkened for WCAG: white text 5.02:1, on background 4.81:1 */
+  --cd-accent-foreground: #ffffff;
+  --cd-success: #15803d;
+  --cd-warning: #b45309;
+  --cd-error: #b91c1c;
+  --cd-info: #1d4ed8;
+
+  /* Surfaces, light (default) */
+  --cd-background: var(--cd-neutral-50);
+  --cd-surface: #ffffff;
+  --cd-surface-muted: var(--cd-neutral-100);
+  --cd-text: var(--cd-neutral-900);
+  --cd-text-muted: var(--cd-neutral-600);
+  --cd-border: var(--cd-neutral-200);
+  --cd-focus-ring: var(--cd-accent);
+
+  /* Spacing: 4 8 12 16 24 32 48 64 96 128 only */
+  --cd-space-4: 4px;
+  --cd-space-8: 8px;
+  --cd-space-12: 12px;
+  --cd-space-16: 16px;
+  --cd-space-24: 24px;
+  --cd-space-32: 32px;
+  --cd-space-48: 48px;
+  --cd-space-64: 64px;
+  --cd-space-96: 96px;
+  --cd-space-128: 128px;
+
+  /* Type: 12 14 16 18 20 24 30 36 48 60 only */
+  --cd-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Hind Siliguri", sans-serif;
+  --cd-text-12: 12px;
+  --cd-text-14: 14px;
+  --cd-text-16: 16px;
+  --cd-text-18: 18px;
+  --cd-text-20: 20px;
+  --cd-text-24: 24px;
+  --cd-text-30: 30px;
+  --cd-text-36: 36px;
+  --cd-text-48: 48px;
+  --cd-text-60: 60px;
+  --cd-leading-body: 1.55;
+  --cd-leading-heading: 1.2;
+  --cd-measure: 65ch;
+
+  /* Radius: max 3. Shadow: max 3. */
+  --cd-radius-sm: 8px;
+  --cd-radius-md: 12px;
+  --cd-radius-lg: 16px;
+  --cd-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --cd-shadow-md: 0 4px 16px rgb(0 0 0 / 0.08);
+  --cd-shadow-lg: 0 12px 32px rgb(0 0 0 / 0.12);
+
+  /* Layout, motion, stacking */
+  --cd-container: 1200px;
+  --cd-gutter: 24px;
+  --cd-gutter-mobile: 16px;
+  --cd-touch-target: 44px;
+  --cd-duration-fast: 120ms;
+  --cd-duration: 200ms;
+  --cd-duration-slow: 250ms;
+  --cd-ease: cubic-bezier(0.2, 0, 0, 1);
+  --cd-z-header: 40;
+  --cd-z-overlay: 50;
+  --cd-z-toast: 60;
+}
+
+/* Dark: app toggles .light on <html>; absence means dark in legacy code.
+   New work must work in both. */
+:root:not(.light) {
+  --cd-background: #121212;
+  --cd-surface: var(--cd-neutral-800);
+  --cd-surface-muted: var(--cd-neutral-700);
+  --cd-text: var(--cd-neutral-50);
+  --cd-text-muted: var(--cd-neutral-300);
+  --cd-border: var(--cd-neutral-700);
+  --cd-accent: #22c55e; /* original green, exact */
+  --cd-accent-foreground: #171717; /* on original green: 7.87:1 */
+  --cd-success: #4ade80;
+  --cd-warning: #fbbf24;
+  --cd-error: #f87171;
+  --cd-info: #60a5fa;
+}

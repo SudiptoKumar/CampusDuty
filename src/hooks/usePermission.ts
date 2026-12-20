@@ -1,60 +1,75 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Shield, BadgeCheck, User, Crown } from 'lucide-react';
 
 export type AppRole = 'student' | 'cr' | 'admin' | 'super_admin';
+
+const ROLE_ORDER: AppRole[] = ['super_admin', 'admin', 'cr', 'student'];
+const ROLE_HIERARCHY: Record<AppRole, number> = {
+  student: 1,
+  cr: 2,
+  admin: 3,
+  super_admin: 4,
+};
+
+/**
+ * Highest known role from a profile response, or null when the account
+ * has no role (role_pending / not signed in). Never falls back to
+ * 'student': a role-less account must not gain student permissions.
+ */
+export function resolveRole(roles: readonly string[] | null | undefined): AppRole | null {
+  if (!roles?.length) return null;
+  return ROLE_ORDER.find((r) => roles.includes(r)) ?? null;
+}
+
+/** Pure permission check; null/undefined role has no permission. */
+export function roleHasPermission(
+  role: AppRole | null | undefined,
+  requiredRole: AppRole | AppRole[],
+): boolean {
+  if (!role) return false;
+  if (Array.isArray(requiredRole)) return requiredRole.includes(role);
+  return ROLE_HIERARCHY[role] >= ROLE_HIERARCHY[requiredRole];
+}
 
 export function useUserRole() {
   const { user } = useAuth();
   
   return useQuery({
     queryKey: ['user-role', user?.id],
-    queryFn: async () => {
-      if (!user) return 'student' as AppRole;
-      
-      const { data, error } = await supabase.rpc('get_user_role', { _user_id: user.id });
-      
-      if (error) {
-        console.error('Error fetching role:', error);
-        return 'student' as AppRole;
-      }
-      
-      return (data as AppRole) || 'student';
+    queryFn: async (): Promise<AppRole | null> => {
+      if (!user) return null;
+
+      // Role from the Neon API (profile response); highest wins.
+      // Errors throw (e.g. 403 role_pending, surfaced via `error`)
+      // instead of silently assuming student / hanging skeleton.
+      // A successful response with no known role is null, not student.
+      const data = await apiFetch<{ roles?: string[] }>('/api/profile');
+      return resolveRole(data.roles);
     },
     enabled: !!user,
     staleTime: 5 * 60 * 1000,
+    retry: 1,
   });
 }
 
 export function usePermission(requiredRole: AppRole | AppRole[]) {
-  const { data: userRole, isLoading } = useUserRole();
-  
-  const roleHierarchy: Record<AppRole, number> = {
-    student: 1,
-    cr: 2,
-    admin: 3,
-    super_admin: 4,
-  };
-  
-  const hasPermission = () => {
-    if (!userRole) return false;
-    
-    if (Array.isArray(requiredRole)) {
-      return requiredRole.includes(userRole);
-    }
-    
-    return roleHierarchy[userRole] >= roleHierarchy[requiredRole];
-  };
-  
+  const { data: userRole, isLoading, error } = useUserRole();
+  // No user / query disabled / no role yet -> null, never 'student'.
+  const role: AppRole | null = userRole ?? null;
+
   return {
-    hasPermission: hasPermission(),
+    hasPermission: roleHasPermission(role, requiredRole),
     isLoading,
-    role: userRole,
-    isCR: userRole === 'cr' || userRole === 'admin' || userRole === 'super_admin',
-    isAdmin: userRole === 'admin' || userRole === 'super_admin',
-    isSuperAdmin: userRole === 'super_admin',
-    isStudent: userRole === 'student',
+    // Surfaced so callers can show role_pending instead of treating
+    // the account as a student with no permissions.
+    error,
+    role,
+    isCR: role === 'cr' || role === 'admin' || role === 'super_admin',
+    isAdmin: role === 'admin' || role === 'super_admin',
+    isSuperAdmin: role === 'super_admin',
+    isStudent: role === 'student',
   };
 }
 

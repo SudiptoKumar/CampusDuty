@@ -1,0 +1,7942 @@
+{
+  "stage": "1.7",
+  "scenario": "select/update/delete on synthetic fixture row; insert = new row owned by actor (see authz-matrix.mjs header)",
+  "actors": [
+    "anonymous",
+    "student_a",
+    "student_b",
+    "cr",
+    "admin",
+    "super_admin",
+    "blocked",
+    "soft_deleted"
+  ],
+  "ops": [
+    "select",
+    "insert",
+    "update",
+    "delete"
+  ],
+  "tables": [
+    "achievements",
+    "admin_audit_logs",
+    "app_notifications",
+    "attendance",
+    "campus_events",
+    "class_teachers",
+    "classes",
+    "classroom_posts",
+    "direct_messages",
+    "expenses",
+    "goals",
+    "grades",
+    "import_history",
+    "marketplace_listings",
+    "notes",
+    "poll_votes",
+    "polls",
+    "post_bookmarks",
+    "post_comments",
+    "post_reactions",
+    "profiles",
+    "shared_links",
+    "study_room_members",
+    "study_rooms",
+    "subject_teachers",
+    "subjects",
+    "system_settings",
+    "tasks",
+    "teachers",
+    "terms",
+    "tutor_profiles",
+    "user_activity_notifications",
+    "user_blocks",
+    "user_notification_reads",
+    "user_roles"
+  ],
+  "fixtureRow": {
+    "profiles": "A",
+    "user_roles": "A",
+    "user_blocks": "about BLOCKED, by ADMIN",
+    "teachers": "A",
+    "terms": "A",
+    "subjects": "A",
+    "classes": "A",
+    "tasks": "A",
+    "attendance": "A",
+    "grades": "A",
+    "class_teachers": "A",
+    "subject_teachers": "A",
+    "achievements": "A",
+    "expenses": "A",
+    "goals": "A",
+    "notes": "A",
+    "classroom_posts": "A, published, everyone, FBA sem 3",
+    "post_comments": "B on A's post",
+    "post_reactions": "B on A's post",
+    "post_bookmarks": "B bookmarking A's post",
+    "polls": "B",
+    "poll_votes": "A voted on B's poll",
+    "direct_messages": "A -> B",
+    "campus_events": "CR, global",
+    "app_notifications": "ADMIN, active",
+    "user_notification_reads": "A",
+    "user_activity_notifications": "recipient A",
+    "marketplace_listings": "A, active",
+    "tutor_profiles": "A, active",
+    "study_rooms": "A",
+    "study_room_members": "B in A's room",
+    "shared_links": "A, unexpired",
+    "import_history": "B imported A's link",
+    "admin_audit_logs": "ADMIN",
+    "system_settings": "maintenance_mode"
+  },
+  "total": 1120,
+  "counts": {
+    "allow": 226,
+    "deny": 788,
+    "conditional": 106
+  },
+  "decisions": [
+    {
+      "actor": "anonymous",
+      "table": "achievements",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "achievements",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "achievements",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "anonymous",
+      "table": "achievements",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_a",
+      "table": "achievements",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "achievements",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_a",
+      "table": "achievements",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_a",
+      "table": "achievements",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_b",
+      "table": "achievements",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "achievements",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_b",
+      "table": "achievements",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_b",
+      "table": "achievements",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "cr",
+      "table": "achievements",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "achievements",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "cr",
+      "table": "achievements",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "cr",
+      "table": "achievements",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "admin",
+      "table": "achievements",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "achievements",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "admin",
+      "table": "achievements",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "admin",
+      "table": "achievements",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "achievements",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "achievements",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "super_admin",
+      "table": "achievements",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "achievements",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "blocked",
+      "table": "achievements",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "achievements",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "achievements",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "blocked",
+      "table": "achievements",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "achievements",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "achievements",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "achievements",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "achievements",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "anonymous",
+      "table": "admin_audit_logs",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "admin_audit_logs",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "admin_audit_logs",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "anonymous",
+      "table": "admin_audit_logs",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_a",
+      "table": "admin_audit_logs",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "admin_audit_logs",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "admin_audit_logs",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_a",
+      "table": "admin_audit_logs",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_b",
+      "table": "admin_audit_logs",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "admin_audit_logs",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "admin_audit_logs",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_b",
+      "table": "admin_audit_logs",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "cr",
+      "table": "admin_audit_logs",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "admin_audit_logs",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "admin_audit_logs",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "cr",
+      "table": "admin_audit_logs",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "admin",
+      "table": "admin_audit_logs",
+      "op": "select",
+      "decision": "allow",
+      "scope": "admin only"
+    },
+    {
+      "actor": "admin",
+      "table": "admin_audit_logs",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "append own action"
+    },
+    {
+      "actor": "admin",
+      "table": "admin_audit_logs",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "admin",
+      "table": "admin_audit_logs",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "admin_audit_logs",
+      "op": "select",
+      "decision": "allow",
+      "scope": "admin only"
+    },
+    {
+      "actor": "super_admin",
+      "table": "admin_audit_logs",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "append own action"
+    },
+    {
+      "actor": "super_admin",
+      "table": "admin_audit_logs",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "admin_audit_logs",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "blocked",
+      "table": "admin_audit_logs",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "admin_audit_logs",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "admin_audit_logs",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "blocked",
+      "table": "admin_audit_logs",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "admin_audit_logs",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "admin_audit_logs",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "admin_audit_logs",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "admin_audit_logs",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "anonymous",
+      "table": "app_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "app_notifications",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "app_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "app_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "app_notifications",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active only"
+    },
+    {
+      "actor": "student_a",
+      "table": "app_notifications",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "app_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "app_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "app_notifications",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active only"
+    },
+    {
+      "actor": "student_b",
+      "table": "app_notifications",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "app_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "app_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "app_notifications",
+      "op": "select",
+      "decision": "allow",
+      "scope": "cr/admin, incl. inactive"
+    },
+    {
+      "actor": "cr",
+      "table": "app_notifications",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "cr",
+      "table": "app_notifications",
+      "op": "update",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "cr",
+      "table": "app_notifications",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "admin",
+      "table": "app_notifications",
+      "op": "select",
+      "decision": "allow",
+      "scope": "cr/admin, incl. inactive"
+    },
+    {
+      "actor": "admin",
+      "table": "app_notifications",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "admin",
+      "table": "app_notifications",
+      "op": "update",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "admin",
+      "table": "app_notifications",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "super_admin",
+      "table": "app_notifications",
+      "op": "select",
+      "decision": "allow",
+      "scope": "cr/admin, incl. inactive"
+    },
+    {
+      "actor": "super_admin",
+      "table": "app_notifications",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "super_admin",
+      "table": "app_notifications",
+      "op": "update",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "super_admin",
+      "table": "app_notifications",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "blocked",
+      "table": "app_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "app_notifications",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "app_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "app_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "app_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "app_notifications",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "app_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "app_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "attendance",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "attendance",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "attendance",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "attendance",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "attendance",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "attendance",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject/class"
+    },
+    {
+      "actor": "student_a",
+      "table": "attendance",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "attendance",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "attendance",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "attendance",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject/class"
+    },
+    {
+      "actor": "student_b",
+      "table": "attendance",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "attendance",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "attendance",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "attendance",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject/class"
+    },
+    {
+      "actor": "cr",
+      "table": "attendance",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "attendance",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "attendance",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "attendance",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject/class"
+    },
+    {
+      "actor": "admin",
+      "table": "attendance",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "attendance",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "attendance",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "attendance",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject/class"
+    },
+    {
+      "actor": "super_admin",
+      "table": "attendance",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "attendance",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "attendance",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "attendance",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "attendance",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "attendance",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "attendance",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "attendance",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "attendance",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "attendance",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "campus_events",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "campus_events",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "campus_events",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "campus_events",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "campus_events",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "global or faculty match"
+    },
+    {
+      "actor": "student_a",
+      "table": "campus_events",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "campus_events",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "campus_events",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "campus_events",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "global or faculty match"
+    },
+    {
+      "actor": "student_b",
+      "table": "campus_events",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "campus_events",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "campus_events",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "campus_events",
+      "op": "select",
+      "decision": "allow",
+      "scope": "cr/admin, any event"
+    },
+    {
+      "actor": "cr",
+      "table": "campus_events",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "cr",
+      "table": "campus_events",
+      "op": "update",
+      "decision": "allow",
+      "scope": "creator cr or admin"
+    },
+    {
+      "actor": "cr",
+      "table": "campus_events",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "creator cr or admin"
+    },
+    {
+      "actor": "admin",
+      "table": "campus_events",
+      "op": "select",
+      "decision": "allow",
+      "scope": "cr/admin, any event"
+    },
+    {
+      "actor": "admin",
+      "table": "campus_events",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "admin",
+      "table": "campus_events",
+      "op": "update",
+      "decision": "allow",
+      "scope": "creator cr or admin"
+    },
+    {
+      "actor": "admin",
+      "table": "campus_events",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "creator cr or admin"
+    },
+    {
+      "actor": "super_admin",
+      "table": "campus_events",
+      "op": "select",
+      "decision": "allow",
+      "scope": "cr/admin, any event"
+    },
+    {
+      "actor": "super_admin",
+      "table": "campus_events",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "cr/admin write"
+    },
+    {
+      "actor": "super_admin",
+      "table": "campus_events",
+      "op": "update",
+      "decision": "allow",
+      "scope": "creator cr or admin"
+    },
+    {
+      "actor": "super_admin",
+      "table": "campus_events",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "creator cr or admin"
+    },
+    {
+      "actor": "blocked",
+      "table": "campus_events",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "campus_events",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "campus_events",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "campus_events",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "campus_events",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "campus_events",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "campus_events",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "campus_events",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "class_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "class_teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "class_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "class_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "class_teachers",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "class_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own class and teacher"
+    },
+    {
+      "actor": "student_a",
+      "table": "class_teachers",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "class_teachers",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "class_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "class_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own class and teacher"
+    },
+    {
+      "actor": "student_b",
+      "table": "class_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "class_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "class_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "class_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own class and teacher"
+    },
+    {
+      "actor": "cr",
+      "table": "class_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "class_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "class_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "class_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own class and teacher"
+    },
+    {
+      "actor": "admin",
+      "table": "class_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "class_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "class_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "class_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own class and teacher"
+    },
+    {
+      "actor": "super_admin",
+      "table": "class_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "class_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "class_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "class_teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "class_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "class_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "class_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "class_teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "class_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "class_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "classes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "classes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "classes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "classes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "classes",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "classes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject"
+    },
+    {
+      "actor": "student_a",
+      "table": "classes",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "classes",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "classes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "classes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject"
+    },
+    {
+      "actor": "student_b",
+      "table": "classes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "classes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "classes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "classes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject"
+    },
+    {
+      "actor": "cr",
+      "table": "classes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "classes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "classes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "classes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject"
+    },
+    {
+      "actor": "admin",
+      "table": "classes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "classes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "classes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "classes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject"
+    },
+    {
+      "actor": "super_admin",
+      "table": "classes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "classes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "classes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "classes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "classes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "classes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "classes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "classes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "classes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "classes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "classroom_posts",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "classroom_posts",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "classroom_posts",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "classroom_posts",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "classroom_posts",
+      "op": "select",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "student_a",
+      "table": "classroom_posts",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own post"
+    },
+    {
+      "actor": "student_a",
+      "table": "classroom_posts",
+      "op": "update",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "student_a",
+      "table": "classroom_posts",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "student_b",
+      "table": "classroom_posts",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "published + everyone + faculty/semester match"
+    },
+    {
+      "actor": "student_b",
+      "table": "classroom_posts",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own post"
+    },
+    {
+      "actor": "student_b",
+      "table": "classroom_posts",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "classroom_posts",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "classroom_posts",
+      "op": "select",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "cr",
+      "table": "classroom_posts",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own post"
+    },
+    {
+      "actor": "cr",
+      "table": "classroom_posts",
+      "op": "update",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "cr",
+      "table": "classroom_posts",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "admin",
+      "table": "classroom_posts",
+      "op": "select",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "admin",
+      "table": "classroom_posts",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own post"
+    },
+    {
+      "actor": "admin",
+      "table": "classroom_posts",
+      "op": "update",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "admin",
+      "table": "classroom_posts",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "super_admin",
+      "table": "classroom_posts",
+      "op": "select",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "super_admin",
+      "table": "classroom_posts",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own post"
+    },
+    {
+      "actor": "super_admin",
+      "table": "classroom_posts",
+      "op": "update",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "super_admin",
+      "table": "classroom_posts",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "blocked",
+      "table": "classroom_posts",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "classroom_posts",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "classroom_posts",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "classroom_posts",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "classroom_posts",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "classroom_posts",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "classroom_posts",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "classroom_posts",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "direct_messages",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no admin read"
+    },
+    {
+      "actor": "anonymous",
+      "table": "direct_messages",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "direct_messages",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "direct_messages",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "direct_messages",
+      "op": "select",
+      "decision": "allow",
+      "scope": "sender/receiver only"
+    },
+    {
+      "actor": "student_a",
+      "table": "direct_messages",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "as sender"
+    },
+    {
+      "actor": "student_a",
+      "table": "direct_messages",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "direct_messages",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "sender/receiver"
+    },
+    {
+      "actor": "student_b",
+      "table": "direct_messages",
+      "op": "select",
+      "decision": "allow",
+      "scope": "sender/receiver only"
+    },
+    {
+      "actor": "student_b",
+      "table": "direct_messages",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "as sender"
+    },
+    {
+      "actor": "student_b",
+      "table": "direct_messages",
+      "op": "update",
+      "decision": "allow",
+      "scope": "receiver, is_read column only"
+    },
+    {
+      "actor": "student_b",
+      "table": "direct_messages",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "sender/receiver"
+    },
+    {
+      "actor": "cr",
+      "table": "direct_messages",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no admin read"
+    },
+    {
+      "actor": "cr",
+      "table": "direct_messages",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "as sender"
+    },
+    {
+      "actor": "cr",
+      "table": "direct_messages",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "direct_messages",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "direct_messages",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no admin read"
+    },
+    {
+      "actor": "admin",
+      "table": "direct_messages",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "as sender"
+    },
+    {
+      "actor": "admin",
+      "table": "direct_messages",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "direct_messages",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "direct_messages",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no admin read"
+    },
+    {
+      "actor": "super_admin",
+      "table": "direct_messages",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "as sender"
+    },
+    {
+      "actor": "super_admin",
+      "table": "direct_messages",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "direct_messages",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "direct_messages",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no admin read"
+    },
+    {
+      "actor": "blocked",
+      "table": "direct_messages",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "direct_messages",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "direct_messages",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "direct_messages",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no admin read"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "direct_messages",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "direct_messages",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "direct_messages",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "expenses",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "expenses",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "expenses",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "expenses",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "expenses",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "expenses",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_a",
+      "table": "expenses",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "expenses",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "expenses",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "expenses",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_b",
+      "table": "expenses",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "expenses",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "expenses",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "expenses",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "cr",
+      "table": "expenses",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "expenses",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "expenses",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "expenses",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "admin",
+      "table": "expenses",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "expenses",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "expenses",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "expenses",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "super_admin",
+      "table": "expenses",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "expenses",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "expenses",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "expenses",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "expenses",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "expenses",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "expenses",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "expenses",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "expenses",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "expenses",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "goals",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "goals",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "goals",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "goals",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "goals",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "goals",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_a",
+      "table": "goals",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "goals",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "goals",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "goals",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_b",
+      "table": "goals",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "goals",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "goals",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "goals",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "cr",
+      "table": "goals",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "goals",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "goals",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "goals",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "admin",
+      "table": "goals",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "goals",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "goals",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "goals",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "super_admin",
+      "table": "goals",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "goals",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "goals",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "goals",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "goals",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "goals",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "goals",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "goals",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "goals",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "goals",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "grades",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "grades",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "grades",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "grades",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "grades",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "grades",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and term"
+    },
+    {
+      "actor": "student_a",
+      "table": "grades",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "grades",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "grades",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "grades",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and term"
+    },
+    {
+      "actor": "student_b",
+      "table": "grades",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "grades",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "grades",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "grades",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and term"
+    },
+    {
+      "actor": "cr",
+      "table": "grades",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "grades",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "grades",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "grades",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and term"
+    },
+    {
+      "actor": "admin",
+      "table": "grades",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "grades",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "grades",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "grades",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and term"
+    },
+    {
+      "actor": "super_admin",
+      "table": "grades",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "grades",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "grades",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "grades",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "grades",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "grades",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "grades",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "grades",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "grades",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "grades",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "import_history",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "import_history",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "import_history",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "anonymous",
+      "table": "import_history",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_a",
+      "table": "import_history",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "import_history",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + existing shared link"
+    },
+    {
+      "actor": "student_a",
+      "table": "import_history",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_a",
+      "table": "import_history",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_b",
+      "table": "import_history",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "import_history",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + existing shared link"
+    },
+    {
+      "actor": "student_b",
+      "table": "import_history",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_b",
+      "table": "import_history",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "cr",
+      "table": "import_history",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "import_history",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + existing shared link"
+    },
+    {
+      "actor": "cr",
+      "table": "import_history",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "cr",
+      "table": "import_history",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "admin",
+      "table": "import_history",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "import_history",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + existing shared link"
+    },
+    {
+      "actor": "admin",
+      "table": "import_history",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "admin",
+      "table": "import_history",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "import_history",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "import_history",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + existing shared link"
+    },
+    {
+      "actor": "super_admin",
+      "table": "import_history",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "import_history",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "blocked",
+      "table": "import_history",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "import_history",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "import_history",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "blocked",
+      "table": "import_history",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "import_history",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "import_history",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "import_history",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "import_history",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "anonymous",
+      "table": "marketplace_listings",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "marketplace_listings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "marketplace_listings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "marketplace_listings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "marketplace_listings",
+      "op": "select",
+      "decision": "allow",
+      "scope": "seller"
+    },
+    {
+      "actor": "student_a",
+      "table": "marketplace_listings",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own listing"
+    },
+    {
+      "actor": "student_a",
+      "table": "marketplace_listings",
+      "op": "update",
+      "decision": "allow",
+      "scope": "seller"
+    },
+    {
+      "actor": "student_a",
+      "table": "marketplace_listings",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "seller"
+    },
+    {
+      "actor": "student_b",
+      "table": "marketplace_listings",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active listings only"
+    },
+    {
+      "actor": "student_b",
+      "table": "marketplace_listings",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own listing"
+    },
+    {
+      "actor": "student_b",
+      "table": "marketplace_listings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "marketplace_listings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "marketplace_listings",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active listings only"
+    },
+    {
+      "actor": "cr",
+      "table": "marketplace_listings",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own listing"
+    },
+    {
+      "actor": "cr",
+      "table": "marketplace_listings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "marketplace_listings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "marketplace_listings",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active listings only"
+    },
+    {
+      "actor": "admin",
+      "table": "marketplace_listings",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own listing"
+    },
+    {
+      "actor": "admin",
+      "table": "marketplace_listings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "marketplace_listings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "marketplace_listings",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active listings only"
+    },
+    {
+      "actor": "super_admin",
+      "table": "marketplace_listings",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own listing"
+    },
+    {
+      "actor": "super_admin",
+      "table": "marketplace_listings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "marketplace_listings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "marketplace_listings",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "marketplace_listings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "marketplace_listings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "marketplace_listings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "marketplace_listings",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "marketplace_listings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "marketplace_listings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "marketplace_listings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "notes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "notes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "notes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "notes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "notes",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "notes",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_a",
+      "table": "notes",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "notes",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "notes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "notes",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_b",
+      "table": "notes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "notes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "notes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "notes",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "cr",
+      "table": "notes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "notes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "notes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "notes",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "admin",
+      "table": "notes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "notes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "notes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "notes",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "super_admin",
+      "table": "notes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "notes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "notes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "notes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "notes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "notes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "notes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "notes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "notes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "notes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "poll_votes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "poll_votes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "poll_votes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "anonymous",
+      "table": "poll_votes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_a",
+      "table": "poll_votes",
+      "op": "select",
+      "decision": "allow",
+      "scope": "voter or poll owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "poll_votes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own vote + existing poll"
+    },
+    {
+      "actor": "student_a",
+      "table": "poll_votes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_a",
+      "table": "poll_votes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_b",
+      "table": "poll_votes",
+      "op": "select",
+      "decision": "allow",
+      "scope": "voter or poll owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "poll_votes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own vote + existing poll"
+    },
+    {
+      "actor": "student_b",
+      "table": "poll_votes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "student_b",
+      "table": "poll_votes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "cr",
+      "table": "poll_votes",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "aggregates only via poll_vote_counts()"
+    },
+    {
+      "actor": "cr",
+      "table": "poll_votes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own vote + existing poll"
+    },
+    {
+      "actor": "cr",
+      "table": "poll_votes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "cr",
+      "table": "poll_votes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "admin",
+      "table": "poll_votes",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "aggregates only via poll_vote_counts()"
+    },
+    {
+      "actor": "admin",
+      "table": "poll_votes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own vote + existing poll"
+    },
+    {
+      "actor": "admin",
+      "table": "poll_votes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "admin",
+      "table": "poll_votes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "poll_votes",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "aggregates only via poll_vote_counts()"
+    },
+    {
+      "actor": "super_admin",
+      "table": "poll_votes",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own vote + existing poll"
+    },
+    {
+      "actor": "super_admin",
+      "table": "poll_votes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "poll_votes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "blocked",
+      "table": "poll_votes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "poll_votes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "poll_votes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "blocked",
+      "table": "poll_votes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "poll_votes",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "poll_votes",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "poll_votes",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "poll_votes",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy (append-only)"
+    },
+    {
+      "actor": "anonymous",
+      "table": "polls",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "polls",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "polls",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "polls",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "polls",
+      "op": "select",
+      "decision": "allow",
+      "scope": "authenticated"
+    },
+    {
+      "actor": "student_a",
+      "table": "polls",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own poll"
+    },
+    {
+      "actor": "student_a",
+      "table": "polls",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "polls",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "polls",
+      "op": "select",
+      "decision": "allow",
+      "scope": "authenticated"
+    },
+    {
+      "actor": "student_b",
+      "table": "polls",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own poll"
+    },
+    {
+      "actor": "student_b",
+      "table": "polls",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "polls",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner/moderator"
+    },
+    {
+      "actor": "cr",
+      "table": "polls",
+      "op": "select",
+      "decision": "allow",
+      "scope": "authenticated"
+    },
+    {
+      "actor": "cr",
+      "table": "polls",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own poll"
+    },
+    {
+      "actor": "cr",
+      "table": "polls",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "polls",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner/moderator"
+    },
+    {
+      "actor": "admin",
+      "table": "polls",
+      "op": "select",
+      "decision": "allow",
+      "scope": "authenticated"
+    },
+    {
+      "actor": "admin",
+      "table": "polls",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own poll"
+    },
+    {
+      "actor": "admin",
+      "table": "polls",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "polls",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner/moderator"
+    },
+    {
+      "actor": "super_admin",
+      "table": "polls",
+      "op": "select",
+      "decision": "allow",
+      "scope": "authenticated"
+    },
+    {
+      "actor": "super_admin",
+      "table": "polls",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own poll"
+    },
+    {
+      "actor": "super_admin",
+      "table": "polls",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "polls",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner/moderator"
+    },
+    {
+      "actor": "blocked",
+      "table": "polls",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "polls",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "polls",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "polls",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "polls",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "polls",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "polls",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "polls",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_bookmarks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_bookmarks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_bookmarks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_bookmarks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_bookmarks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_bookmarks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + can view post"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_bookmarks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_bookmarks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_bookmarks",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_bookmarks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + can view post"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_bookmarks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_bookmarks",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "cr",
+      "table": "post_bookmarks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "post_bookmarks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + can view post"
+    },
+    {
+      "actor": "cr",
+      "table": "post_bookmarks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "cr",
+      "table": "post_bookmarks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "post_bookmarks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "post_bookmarks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + can view post"
+    },
+    {
+      "actor": "admin",
+      "table": "post_bookmarks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "admin",
+      "table": "post_bookmarks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_bookmarks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_bookmarks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + can view post"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_bookmarks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_bookmarks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_bookmarks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_bookmarks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_bookmarks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_bookmarks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_bookmarks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_bookmarks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_bookmarks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_bookmarks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_comments",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_comments",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_comments",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_comments",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_comments",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "can view post"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_comments",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own comment + can view post"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_comments",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_comments",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_comments",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "can view post"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_comments",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own comment + can view post"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_comments",
+      "op": "update",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_comments",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "cr",
+      "table": "post_comments",
+      "op": "select",
+      "decision": "allow",
+      "scope": "moderator, any post"
+    },
+    {
+      "actor": "cr",
+      "table": "post_comments",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own comment + can view post"
+    },
+    {
+      "actor": "cr",
+      "table": "post_comments",
+      "op": "update",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "cr",
+      "table": "post_comments",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "admin",
+      "table": "post_comments",
+      "op": "select",
+      "decision": "allow",
+      "scope": "moderator, any post"
+    },
+    {
+      "actor": "admin",
+      "table": "post_comments",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own comment + can view post"
+    },
+    {
+      "actor": "admin",
+      "table": "post_comments",
+      "op": "update",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "admin",
+      "table": "post_comments",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_comments",
+      "op": "select",
+      "decision": "allow",
+      "scope": "moderator, any post"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_comments",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own comment + can view post"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_comments",
+      "op": "update",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_comments",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "author/moderator"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_comments",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_comments",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_comments",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_comments",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_comments",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_comments",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_comments",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_comments",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_reactions",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_reactions",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_reactions",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "anonymous",
+      "table": "post_reactions",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_reactions",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "can view post"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_reactions",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own reaction + can view post"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_reactions",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_a",
+      "table": "post_reactions",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_reactions",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "can view post"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_reactions",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own reaction + can view post"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_reactions",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_b",
+      "table": "post_reactions",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "cr",
+      "table": "post_reactions",
+      "op": "select",
+      "decision": "allow",
+      "scope": "moderator, any post"
+    },
+    {
+      "actor": "cr",
+      "table": "post_reactions",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own reaction + can view post"
+    },
+    {
+      "actor": "cr",
+      "table": "post_reactions",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "cr",
+      "table": "post_reactions",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "post_reactions",
+      "op": "select",
+      "decision": "allow",
+      "scope": "moderator, any post"
+    },
+    {
+      "actor": "admin",
+      "table": "post_reactions",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own reaction + can view post"
+    },
+    {
+      "actor": "admin",
+      "table": "post_reactions",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "admin",
+      "table": "post_reactions",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_reactions",
+      "op": "select",
+      "decision": "allow",
+      "scope": "moderator, any post"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_reactions",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own reaction + can view post"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_reactions",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "super_admin",
+      "table": "post_reactions",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_reactions",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_reactions",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_reactions",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "blocked",
+      "table": "post_reactions",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_reactions",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_reactions",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_reactions",
+      "op": "update",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "post_reactions",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "profiles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "profiles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "profiles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "own profile (even blocked/deleted)"
+    },
+    {
+      "actor": "student_a",
+      "table": "profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own profile"
+    },
+    {
+      "actor": "student_a",
+      "table": "profiles",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner, protected columns excluded"
+    },
+    {
+      "actor": "student_a",
+      "table": "profiles",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "profiles",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "public projection function, show_* enforced"
+    },
+    {
+      "actor": "student_b",
+      "table": "profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own profile"
+    },
+    {
+      "actor": "student_b",
+      "table": "profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "profiles",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "public projection function, show_* enforced"
+    },
+    {
+      "actor": "cr",
+      "table": "profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own profile"
+    },
+    {
+      "actor": "cr",
+      "table": "profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "profiles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "admin read"
+    },
+    {
+      "actor": "admin",
+      "table": "profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own profile"
+    },
+    {
+      "actor": "admin",
+      "table": "profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "profiles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "admin read"
+    },
+    {
+      "actor": "super_admin",
+      "table": "profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own profile"
+    },
+    {
+      "actor": "super_admin",
+      "table": "profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "profiles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "own profile (even blocked/deleted)"
+    },
+    {
+      "actor": "blocked",
+      "table": "profiles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "profiles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "own profile (even blocked/deleted)"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "profiles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "shared_links",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "valid unexpired token/code via function, payload only"
+    },
+    {
+      "actor": "anonymous",
+      "table": "shared_links",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "shared_links",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "shared_links",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "shared_links",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "shared_links",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own link"
+    },
+    {
+      "actor": "student_a",
+      "table": "shared_links",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "shared_links",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "shared_links",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "valid unexpired token/code via function, payload only"
+    },
+    {
+      "actor": "student_b",
+      "table": "shared_links",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own link"
+    },
+    {
+      "actor": "student_b",
+      "table": "shared_links",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "shared_links",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "shared_links",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "valid unexpired token/code via function, payload only"
+    },
+    {
+      "actor": "cr",
+      "table": "shared_links",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own link"
+    },
+    {
+      "actor": "cr",
+      "table": "shared_links",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "shared_links",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "shared_links",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "valid unexpired token/code via function, payload only"
+    },
+    {
+      "actor": "admin",
+      "table": "shared_links",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own link"
+    },
+    {
+      "actor": "admin",
+      "table": "shared_links",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "shared_links",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "shared_links",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "valid unexpired token/code via function, payload only"
+    },
+    {
+      "actor": "super_admin",
+      "table": "shared_links",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own link"
+    },
+    {
+      "actor": "super_admin",
+      "table": "shared_links",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "shared_links",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "shared_links",
+      "op": "select",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "shared_links",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "shared_links",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "shared_links",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "shared_links",
+      "op": "select",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "shared_links",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "shared_links",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "shared_links",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "study_room_members",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "study_room_members",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "members by owner only"
+    },
+    {
+      "actor": "anonymous",
+      "table": "study_room_members",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "study_room_members",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "study_room_members",
+      "op": "select",
+      "decision": "allow",
+      "scope": "room owner or member"
+    },
+    {
+      "actor": "student_a",
+      "table": "study_room_members",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "room owner adds member"
+    },
+    {
+      "actor": "student_a",
+      "table": "study_room_members",
+      "op": "update",
+      "decision": "allow",
+      "scope": "room owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "study_room_members",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "room owner or leave"
+    },
+    {
+      "actor": "student_b",
+      "table": "study_room_members",
+      "op": "select",
+      "decision": "allow",
+      "scope": "room owner or member"
+    },
+    {
+      "actor": "student_b",
+      "table": "study_room_members",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "members by owner only"
+    },
+    {
+      "actor": "student_b",
+      "table": "study_room_members",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "study_room_members",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "room owner or leave"
+    },
+    {
+      "actor": "cr",
+      "table": "study_room_members",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "study_room_members",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "members by owner only"
+    },
+    {
+      "actor": "cr",
+      "table": "study_room_members",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "study_room_members",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "study_room_members",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "study_room_members",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "members by owner only"
+    },
+    {
+      "actor": "admin",
+      "table": "study_room_members",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "study_room_members",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "study_room_members",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "study_room_members",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "members by owner only"
+    },
+    {
+      "actor": "super_admin",
+      "table": "study_room_members",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "study_room_members",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "study_room_members",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "study_room_members",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "members by owner only"
+    },
+    {
+      "actor": "blocked",
+      "table": "study_room_members",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "study_room_members",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "study_room_members",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "study_room_members",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "members by owner only"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "study_room_members",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "study_room_members",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "study_rooms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "study_rooms",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "study_rooms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "study_rooms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "study_rooms",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "study_rooms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_a",
+      "table": "study_rooms",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "study_rooms",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "study_rooms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "study_rooms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_b",
+      "table": "study_rooms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "study_rooms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "study_rooms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "study_rooms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "cr",
+      "table": "study_rooms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "study_rooms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "study_rooms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "study_rooms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "admin",
+      "table": "study_rooms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "study_rooms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "study_rooms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "study_rooms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "super_admin",
+      "table": "study_rooms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "study_rooms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "study_rooms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "study_rooms",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "study_rooms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "study_rooms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "study_rooms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "study_rooms",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "study_rooms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "study_rooms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "subject_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "subject_teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "subject_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "subject_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "subject_teachers",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "subject_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and teacher"
+    },
+    {
+      "actor": "student_a",
+      "table": "subject_teachers",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "subject_teachers",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "subject_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "subject_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and teacher"
+    },
+    {
+      "actor": "student_b",
+      "table": "subject_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "subject_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "subject_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "subject_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and teacher"
+    },
+    {
+      "actor": "cr",
+      "table": "subject_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "subject_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "subject_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "subject_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and teacher"
+    },
+    {
+      "actor": "admin",
+      "table": "subject_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "subject_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "subject_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "subject_teachers",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject and teacher"
+    },
+    {
+      "actor": "super_admin",
+      "table": "subject_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "subject_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "subject_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "subject_teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "subject_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "subject_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "subject_teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "subject_teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "subject_teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "subject_teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "subjects",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "subjects",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "subjects",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "subjects",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "subjects",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "subjects",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own teacher or none"
+    },
+    {
+      "actor": "student_a",
+      "table": "subjects",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "subjects",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "subjects",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "subjects",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own teacher or none"
+    },
+    {
+      "actor": "student_b",
+      "table": "subjects",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "subjects",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "subjects",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "subjects",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own teacher or none"
+    },
+    {
+      "actor": "cr",
+      "table": "subjects",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "subjects",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "subjects",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "subjects",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own teacher or none"
+    },
+    {
+      "actor": "admin",
+      "table": "subjects",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "subjects",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "subjects",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "subjects",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own teacher or none"
+    },
+    {
+      "actor": "super_admin",
+      "table": "subjects",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "subjects",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "subjects",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "subjects",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "subjects",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "subjects",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "subjects",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "subjects",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "subjects",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "subjects",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "system_settings",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "maintenance boolean only via maintenance_mode()"
+    },
+    {
+      "actor": "anonymous",
+      "table": "system_settings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "system_settings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "system_settings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_a",
+      "table": "system_settings",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "maintenance boolean only via maintenance_mode()"
+    },
+    {
+      "actor": "student_a",
+      "table": "system_settings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "system_settings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "system_settings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_b",
+      "table": "system_settings",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "maintenance boolean only via maintenance_mode()"
+    },
+    {
+      "actor": "student_b",
+      "table": "system_settings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "system_settings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "system_settings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "cr",
+      "table": "system_settings",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "maintenance boolean only via maintenance_mode()"
+    },
+    {
+      "actor": "cr",
+      "table": "system_settings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "system_settings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "system_settings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "admin",
+      "table": "system_settings",
+      "op": "select",
+      "decision": "allow",
+      "scope": "admin only"
+    },
+    {
+      "actor": "admin",
+      "table": "system_settings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "system_settings",
+      "op": "update",
+      "decision": "conditional",
+      "scope": "admin, updated_by = self"
+    },
+    {
+      "actor": "admin",
+      "table": "system_settings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "super_admin",
+      "table": "system_settings",
+      "op": "select",
+      "decision": "allow",
+      "scope": "admin only"
+    },
+    {
+      "actor": "super_admin",
+      "table": "system_settings",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "super_admin only"
+    },
+    {
+      "actor": "super_admin",
+      "table": "system_settings",
+      "op": "update",
+      "decision": "conditional",
+      "scope": "admin, updated_by = self"
+    },
+    {
+      "actor": "super_admin",
+      "table": "system_settings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "blocked",
+      "table": "system_settings",
+      "op": "select",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "system_settings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "system_settings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "system_settings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "system_settings",
+      "op": "select",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "system_settings",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "system_settings",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "system_settings",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "anonymous",
+      "table": "tasks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "tasks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "tasks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "tasks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "tasks",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "tasks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject or none"
+    },
+    {
+      "actor": "student_a",
+      "table": "tasks",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "tasks",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "tasks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "tasks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject or none"
+    },
+    {
+      "actor": "student_b",
+      "table": "tasks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "tasks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "tasks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "tasks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject or none"
+    },
+    {
+      "actor": "cr",
+      "table": "tasks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "tasks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "tasks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "tasks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject or none"
+    },
+    {
+      "actor": "admin",
+      "table": "tasks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "tasks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "tasks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "tasks",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own row + own subject or none"
+    },
+    {
+      "actor": "super_admin",
+      "table": "tasks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "tasks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "tasks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "tasks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "tasks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "tasks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "tasks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "tasks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "tasks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "tasks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "teachers",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "teachers",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_a",
+      "table": "teachers",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "teachers",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "teachers",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_b",
+      "table": "teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "teachers",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "cr",
+      "table": "teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "teachers",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "admin",
+      "table": "teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "teachers",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "super_admin",
+      "table": "teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "teachers",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "teachers",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "teachers",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "teachers",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "terms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "terms",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "no identity"
+    },
+    {
+      "actor": "anonymous",
+      "table": "terms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "terms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "terms",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "terms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_a",
+      "table": "terms",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "terms",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "terms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "terms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_b",
+      "table": "terms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "terms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "terms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "terms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "cr",
+      "table": "terms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "terms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "terms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "terms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "admin",
+      "table": "terms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "terms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "terms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "terms",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "super_admin",
+      "table": "terms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "terms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "terms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "terms",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "blocked",
+      "table": "terms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "terms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "terms",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "terms",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "blocked/deleted"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "terms",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "terms",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "tutor_profiles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "tutor_profiles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "tutor_profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "tutor_profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "tutor_profiles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "tutor_profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_a",
+      "table": "tutor_profiles",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "tutor_profiles",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_b",
+      "table": "tutor_profiles",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active row (direct; published fields via function)"
+    },
+    {
+      "actor": "student_b",
+      "table": "tutor_profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "student_b",
+      "table": "tutor_profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "tutor_profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "tutor_profiles",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active row (direct; published fields via function)"
+    },
+    {
+      "actor": "cr",
+      "table": "tutor_profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "cr",
+      "table": "tutor_profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "tutor_profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "tutor_profiles",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active row (direct; published fields via function)"
+    },
+    {
+      "actor": "admin",
+      "table": "tutor_profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "admin",
+      "table": "tutor_profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "tutor_profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "tutor_profiles",
+      "op": "select",
+      "decision": "conditional",
+      "scope": "active row (direct; published fields via function)"
+    },
+    {
+      "actor": "super_admin",
+      "table": "tutor_profiles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "own row"
+    },
+    {
+      "actor": "super_admin",
+      "table": "tutor_profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "tutor_profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "tutor_profiles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "tutor_profiles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "tutor_profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "tutor_profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "tutor_profiles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "tutor_profiles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "tutor_profiles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "tutor_profiles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_activity_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_activity_notifications",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_activity_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_activity_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_activity_notifications",
+      "op": "select",
+      "decision": "allow",
+      "scope": "recipient only"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_activity_notifications",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "no direct insert; create_activity_notification() as actor"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_activity_notifications",
+      "op": "update",
+      "decision": "allow",
+      "scope": "recipient, is_read column only"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_activity_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_activity_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_activity_notifications",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "no direct insert; create_activity_notification() as actor"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_activity_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_activity_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "cr",
+      "table": "user_activity_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "user_activity_notifications",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "no direct insert; create_activity_notification() as actor"
+    },
+    {
+      "actor": "cr",
+      "table": "user_activity_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "user_activity_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "admin",
+      "table": "user_activity_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "user_activity_notifications",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "no direct insert; create_activity_notification() as actor"
+    },
+    {
+      "actor": "admin",
+      "table": "user_activity_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "user_activity_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_activity_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_activity_notifications",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "no direct insert; create_activity_notification() as actor"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_activity_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_activity_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_activity_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_activity_notifications",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_activity_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_activity_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_activity_notifications",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_activity_notifications",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_activity_notifications",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_activity_notifications",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_blocks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no direct student access"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_blocks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_blocks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_blocks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "history preserved, no delete"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_blocks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no direct student access"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_blocks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_blocks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_blocks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "history preserved, no delete"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_blocks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no direct student access"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_blocks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_blocks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_blocks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "history preserved, no delete"
+    },
+    {
+      "actor": "cr",
+      "table": "user_blocks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no direct student access"
+    },
+    {
+      "actor": "cr",
+      "table": "user_blocks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "user_blocks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "user_blocks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "history preserved, no delete"
+    },
+    {
+      "actor": "admin",
+      "table": "user_blocks",
+      "op": "select",
+      "decision": "allow",
+      "scope": "admin only"
+    },
+    {
+      "actor": "admin",
+      "table": "user_blocks",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "admin, blocked_by = self"
+    },
+    {
+      "actor": "admin",
+      "table": "user_blocks",
+      "op": "update",
+      "decision": "allow",
+      "scope": "admin; unblock = is_active false"
+    },
+    {
+      "actor": "admin",
+      "table": "user_blocks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "history preserved, no delete"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_blocks",
+      "op": "select",
+      "decision": "allow",
+      "scope": "admin only"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_blocks",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "admin, blocked_by = self"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_blocks",
+      "op": "update",
+      "decision": "allow",
+      "scope": "admin; unblock = is_active false"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_blocks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "history preserved, no delete"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_blocks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no direct student access"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_blocks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_blocks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_blocks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "history preserved, no delete"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_blocks",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no direct student access"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_blocks",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_blocks",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_blocks",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "history preserved, no delete"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_notification_reads",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_notification_reads",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_notification_reads",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_notification_reads",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_notification_reads",
+      "op": "select",
+      "decision": "allow",
+      "scope": "recipient only"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_notification_reads",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own read mark + visible notification"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_notification_reads",
+      "op": "update",
+      "decision": "allow",
+      "scope": "owner"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_notification_reads",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_notification_reads",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_notification_reads",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own read mark + visible notification"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_notification_reads",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_notification_reads",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "cr",
+      "table": "user_notification_reads",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "user_notification_reads",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own read mark + visible notification"
+    },
+    {
+      "actor": "cr",
+      "table": "user_notification_reads",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "user_notification_reads",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "admin",
+      "table": "user_notification_reads",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "user_notification_reads",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own read mark + visible notification"
+    },
+    {
+      "actor": "admin",
+      "table": "user_notification_reads",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "user_notification_reads",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_notification_reads",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_notification_reads",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "own read mark + visible notification"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_notification_reads",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_notification_reads",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_notification_reads",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_notification_reads",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_notification_reads",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_notification_reads",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_notification_reads",
+      "op": "select",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_notification_reads",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_notification_reads",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_notification_reads",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "no grant/policy"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_roles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no student access to others"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_roles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "provisioning via function only"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_roles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "anonymous",
+      "table": "user_roles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_roles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "own role or admin"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_roles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "provisioning via function only"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_roles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_a",
+      "table": "user_roles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_roles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no student access to others"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_roles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "provisioning via function only"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_roles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "student_b",
+      "table": "user_roles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "user_roles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no student access to others"
+    },
+    {
+      "actor": "cr",
+      "table": "user_roles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "provisioning via function only"
+    },
+    {
+      "actor": "cr",
+      "table": "user_roles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "cr",
+      "table": "user_roles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "admin",
+      "table": "user_roles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "own role or admin"
+    },
+    {
+      "actor": "admin",
+      "table": "user_roles",
+      "op": "insert",
+      "decision": "conditional",
+      "scope": "admin API; super_admin grant needs super_admin"
+    },
+    {
+      "actor": "admin",
+      "table": "user_roles",
+      "op": "update",
+      "decision": "conditional",
+      "scope": "admin API; super_admin change needs super_admin"
+    },
+    {
+      "actor": "admin",
+      "table": "user_roles",
+      "op": "delete",
+      "decision": "conditional",
+      "scope": "admin API; super_admin removal needs super_admin"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_roles",
+      "op": "select",
+      "decision": "allow",
+      "scope": "own role or admin"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_roles",
+      "op": "insert",
+      "decision": "allow",
+      "scope": "admin API, incl. super_admin grant"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_roles",
+      "op": "update",
+      "decision": "allow",
+      "scope": "admin API, incl. super_admin change"
+    },
+    {
+      "actor": "super_admin",
+      "table": "user_roles",
+      "op": "delete",
+      "decision": "allow",
+      "scope": "admin API, incl. super_admin removal"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_roles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no student access to others"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_roles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "provisioning via function only"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_roles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "blocked",
+      "table": "user_roles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_roles",
+      "op": "select",
+      "decision": "deny",
+      "scope": "no student access to others"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_roles",
+      "op": "insert",
+      "decision": "deny",
+      "scope": "provisioning via function only"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_roles",
+      "op": "update",
+      "decision": "deny",
+      "scope": "default-deny"
+    },
+    {
+      "actor": "soft_deleted",
+      "table": "user_roles",
+      "op": "delete",
+      "decision": "deny",
+      "scope": "default-deny"
+    }
+  ]
+}

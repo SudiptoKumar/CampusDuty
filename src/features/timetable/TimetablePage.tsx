@@ -1,12 +1,12 @@
 import { useState, useMemo, useEffect } from 'react';
 import { format, isToday } from 'date-fns';
-import { Loader2, Calendar, Users, MoreVertical, Bell, Clock, MapPin, ArrowRight } from 'lucide-react';
+import { Loader2, Calendar, CalendarDays, Users, MoreVertical, Bell, Clock, MapPin, ArrowRight } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useClasses } from '@/hooks/useClasses';
 import { useProfile } from '@/hooks/useProfile';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { EmptyState } from '@/components/shared';
+import { EmptyState, PageHeader, pageCardClassName } from '@/components/shared';
 import { Button } from '@/components/ui/button';
 import { TimetableWeekStrip } from './components/TimetableWeekStrip';
 import { ClassCard } from './components/ClassCard';
@@ -171,15 +171,19 @@ export function TimetablePage() {
   return (
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
-      <header className="sticky top-0 z-10 bg-background px-4 py-4">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold">{monthName}</h1>
-          <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-10 bg-background px-4 py-4 sm:px-6">
+        <PageHeader
+          icon={CalendarDays}
+          title={monthName}
+          description={`Timetable · ${format(selectedDate, 'EEEE, d MMMM yyyy')}`}
+          className="mb-4"
+          actions={<>
             <Button
               variant="ghost"
               size="icon"
               onClick={handleGoToToday}
-              className="h-9 w-9"
+              aria-label="Go to today"
+              className="h-10 w-10 rounded-xl"
             >
               <Calendar className="w-5 h-5" />
             </Button>
@@ -187,19 +191,21 @@ export function TimetablePage() {
               variant="ghost"
               size="icon"
               onClick={() => navigate('/teachers')}
-              className="h-9 w-9"
+              aria-label="Teachers"
+              className="h-10 w-10 rounded-xl"
             >
               <Users className="w-5 h-5" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9"
+              aria-label="More options"
+              className="h-10 w-10 rounded-xl"
             >
               <MoreVertical className="w-5 h-5" />
             </Button>
-          </div>
-        </div>
+          </>}
+        />
         
         {/* Week Strip */}
         <TimetableWeekStrip
@@ -210,7 +216,7 @@ export function TimetablePage() {
       
       {/* Class Starting Soon Banner - Only for today */}
       {isSelectedToday && subjects && classes && (
-        <div className="px-4 mb-4">
+        <div className="px-4 sm:px-6 mb-4">
           <ClassStartingSoonBanner
             classes={classes}
             subjects={subjects}
@@ -220,7 +226,7 @@ export function TimetablePage() {
       )}
       
       {/* Classes List */}
-      <div className="px-4 py-2 space-y-4">
+      <div className="px-4 sm:px-6 py-2 space-y-4">
         {/* Current Class - Right Now */}
         {currentClass && currentSubject && currentClassInfo && (
           <div className="space-y-2">
@@ -232,7 +238,7 @@ export function TimetablePage() {
             </div>
             
             <div 
-              className="surface-card p-4 relative overflow-hidden cursor-pointer"
+              className={`${pageCardClassName} p-4 sm:p-5 relative overflow-hidden cursor-pointer`}
               onClick={() => handleClassClick(currentClass)}
             >
               <div className="flex items-start justify-between gap-2">

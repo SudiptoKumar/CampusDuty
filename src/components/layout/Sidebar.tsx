@@ -12,17 +12,13 @@ import {
   Bell,
   Shield,
   StickyNote,
-  GraduationCap,
   Store,
   ShoppingBag
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useAppStore } from '@/store/appStore';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { usePermission } from '@/hooks/usePermission';
 import { NotificationPanel } from './NotificationPanel';
-import { LiquidEffectAnimation } from '@/components/ui/liquid-effect-animation';
 import { useUnreadClassroomPosts } from '@/hooks/useUnreadClassroomPosts';
 import { useUnreadNotificationCount } from '@/hooks/useAppNotifications';
 
@@ -53,7 +49,6 @@ const navItems: NavItem[] = [
 
 export function Sidebar() {
   const location = useLocation();
-  const settings = useAppStore((state) => state.settings);
   const { user, signOut } = useAuth();
   const { isAdmin } = usePermission('cr');
   
@@ -74,123 +69,96 @@ export function Sidebar() {
     return false;
   };
   
+  const displayName = user?.user_metadata?.name || user?.email || 'Campus Duty';
+  const initials = displayName
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('') || 'CD';
+
+  const itemClass = (isActive: boolean) =>
+    cn(
+      'group flex h-12 items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition-colors',
+      isActive
+        ? 'bg-primary text-primary-foreground'
+        : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
+    );
+  const tileClass = (isActive: boolean) =>
+    cn(
+      'grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors',
+      isActive ? 'bg-white/15' : 'bg-muted group-hover:bg-primary/10 group-hover:text-primary'
+    );
+
   return (
-    <aside className="hidden md:flex flex-col w-64 bg-sidebar border-r border-sidebar-border relative overflow-hidden" aria-label="Main navigation">
-      <LiquidEffectAnimation metalness={0.9} roughness={0.15} displacementScale={2} />
-      <div className="absolute inset-0 bg-sidebar/85 backdrop-blur-sm z-[1]" />
-      {/* Logo - Enhanced */}
-      <div className="h-16 flex items-center justify-between px-5 border-b border-sidebar-border relative z-[2]">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg bg-primary text-primary-foreground">
-            <GraduationCap className="w-5 h-5" />
+    <aside
+      className="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex"
+      aria-label="Main navigation"
+    >
+      <div className="flex h-[72px] items-center justify-between gap-3 border-b border-sidebar-border px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <img src="/logo.svg" width={44} height={44} alt="Campus Duty" className="h-11 w-11 shrink-0 rounded-[22%]" />
+          <div className="min-w-0 leading-tight">
+            <p className="font-display truncate text-[17px] font-bold text-sidebar-foreground">Campus Duty</p>
+            <p className="text-xs text-muted-foreground">Student planner</p>
           </div>
-          <span className="font-bold text-base text-sidebar-foreground">
-            Campus Duty
-          </span>
         </div>
         <NotificationPanel />
       </div>
-      
-      
-      {/* Navigation - Enhanced */}
-      <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto relative z-[2]" aria-label="Primary navigation">
+
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary navigation">
         {filteredNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
           const showDot = hasNotificationDot(item);
-          
           return (
             <NavLink
               key={item.path}
               to={item.path}
-              className={cn(
-                'group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
-                isActive 
-                  ? 'text-white shadow-md' 
-                  : 'text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent'
-              )}
-              style={isActive ? {
-                background: `linear-gradient(135deg, ${settings.primaryColor}, hsl(217 91% 60%))`,
-                boxShadow: `0 4px 12px ${settings.primaryColor}30`
-              } : undefined}
+              aria-current={isActive ? 'page' : undefined}
+              className={itemClass(isActive)}
             >
-              <motion.div
-                className={cn(
-                  'w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200',
-                  isActive 
-                    ? 'bg-white/20' 
-                    : 'bg-muted/50 group-hover:bg-primary/10'
-                )}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                initial={false}
-                animate={isActive ? { scale: [1, 1.2, 1] } : {}}
-                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-              >
-                <Icon className={cn(
-                  'w-4 h-4 transition-colors',
-                  isActive ? 'text-white' : 'text-muted-foreground group-hover:text-primary'
-                )} />
-              </motion.div>
-              <span className="flex-1">{item.label}</span>
-              {isActive && (
-                <div className="ml-auto w-1.5 h-1.5 rounded-full bg-white/70" />
-              )}
-              {/* Single notification dot on right side */}
+              <span className={tileClass(isActive)}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {showDot && !isActive && (
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_2px_rgba(239,68,68,0.5)]" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" aria-label="Unread updates" />
               )}
             </NavLink>
           );
         })}
       </nav>
-      
-      {/* Bottom section - Enhanced */}
-      <div className="p-3 border-t border-sidebar-border space-y-1 relative z-[2]">
+
+      <div className="space-y-1 border-t border-sidebar-border p-3">
         <NavLink
           to="/settings"
-          className={cn(
-            'group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200',
-            location.pathname === '/settings'
-              ? 'text-white shadow-md'
-              : 'text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent'
-          )}
-          style={location.pathname === '/settings' ? {
-            background: `linear-gradient(135deg, ${settings.primaryColor}, hsl(217 91% 60%))`,
-            boxShadow: `0 4px 12px ${settings.primaryColor}30`
-          } : undefined}
+          aria-current={location.pathname === '/settings' ? 'page' : undefined}
+          className={itemClass(location.pathname === '/settings')}
         >
-          <motion.div
-            className={cn(
-              'w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200',
-              location.pathname === '/settings' 
-                ? 'bg-white/20' 
-                : 'bg-muted/50 group-hover:bg-primary/10'
-            )}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-          >
-            <Settings className={cn(
-              'w-4 h-4',
-              location.pathname === '/settings' ? 'text-white' : 'text-muted-foreground group-hover:text-primary'
-            )} />
-          </motion.div>
-          Settings
+          <span className={tileClass(location.pathname === '/settings')}>
+            <Settings className="h-5 w-5" />
+          </span>
+          <span className="flex-1">Settings</span>
         </NavLink>
-        
-        <button 
-          onClick={() => signOut()}
-          className="w-full group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-sidebar-foreground/70 hover:text-destructive hover:bg-destructive/10 transition-all duration-200"
-        >
-          <motion.div
-            className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted/50 group-hover:bg-destructive/10 transition-all duration-200"
-            whileHover={{ scale: 1.1, rotate: -10 }}
-            whileTap={{ scale: 0.9 }}
+
+        <div className="flex h-12 items-center gap-3 rounded-2xl px-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0b3d24] text-xs font-bold text-white">
+            {initials}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-sidebar-foreground">
+            {displayName}
+          </span>
+          <button
+            type="button"
+            onClick={() => signOut()}
+            aria-label="Sign out"
+            title="Sign out"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
           >
-            <LogOut className="w-4 h-4 text-muted-foreground group-hover:text-destructive transition-colors" />
-          </motion.div>
-          Sign Out
-        </button>
+            <LogOut className="h-5 w-5" />
+          </button>
+        </div>
       </div>
     </aside>
   );

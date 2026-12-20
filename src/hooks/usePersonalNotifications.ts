@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { uniqueChannelTopic } from '@/lib/realtime';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useEffect } from 'react';
 
@@ -23,7 +24,7 @@ export function usePersonalNotifications() {
   useEffect(() => {
     if (!user) return;
     const channel = supabase
-      .channel('personal-notifications')
+      .channel(uniqueChannelTopic('personal-notifications'))
       .on('postgres_changes', {
         event: 'INSERT',
         schema: 'public',

@@ -12,17 +12,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Edit, Share2, Mail, Droplets, GraduationCap, BookOpen,
-  Hash, Instagram, Linkedin, Github, Twitter, Shield, Crown, UserCircle,
-  Lightbulb, Quote, CheckCircle, Flame, Award, Eye, EyeOff, Calendar,
-  Heart, MessageSquare, ThumbsUp, User, Bookmark, FileText
+  Edit, Share2, Mail, Droplets, GraduationCap,
+  Instagram, Linkedin, Github, Twitter, Shield, Crown, UserCircle,
+  Lightbulb, CheckCircle, Flame, Award, Eye, EyeOff, Calendar,
+  Heart, MessageSquare, User, Bookmark, FileText, TriangleAlert
 } from 'lucide-react';
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { ProfileEditSheet } from './components/ProfileEditSheet';
 import { ProfileShareSheet } from './components/ProfileShareSheet';
-import { EmptyState } from '@/components/shared';
-import { LiquidEffectAnimation } from '@/components/ui/liquid-effect-animation';
+import { EmptyState, PageHeader, pageCardClassName } from '@/components/shared';
 
 interface SocialLinks {
   instagram?: string;
@@ -32,10 +31,10 @@ interface SocialLinks {
 }
 
 const SOCIAL_PLATFORMS = [
-  { key: 'instagram', icon: Instagram, label: 'Instagram', url: (u: string) => `https://instagram.com/${u}`, color: 'hover:text-pink-500 hover:bg-pink-500/10' },
-  { key: 'linkedin', icon: Linkedin, label: 'LinkedIn', url: (u: string) => u.includes('linkedin.com') ? u : `https://linkedin.com/in/${u}`, color: 'hover:text-blue-500 hover:bg-blue-500/10' },
-  { key: 'github', icon: Github, label: 'GitHub', url: (u: string) => `https://github.com/${u}`, color: 'hover:text-foreground hover:bg-foreground/10' },
-  { key: 'twitter', icon: Twitter, label: 'X', url: (u: string) => `https://x.com/${u}`, color: 'hover:text-sky-500 hover:bg-sky-500/10' },
+  { key: 'instagram', icon: Instagram, label: 'Instagram', url: (u: string) => `https://instagram.com/${u}`, color: 'hover:text-primary hover:bg-primary/10' },
+  { key: 'linkedin', icon: Linkedin, label: 'LinkedIn', url: (u: string) => u.includes('linkedin.com') ? u : `https://linkedin.com/in/${u}`, color: 'hover:text-primary hover:bg-primary/10' },
+  { key: 'github', icon: Github, label: 'GitHub', url: (u: string) => `https://github.com/${u}`, color: 'hover:text-primary hover:bg-primary/10' },
+  { key: 'twitter', icon: Twitter, label: 'X', url: (u: string) => `https://x.com/${u}`, color: 'hover:text-primary hover:bg-primary/10' },
 ];
 
 type ProfileTab = 'about' | 'posts' | 'bookmarks';
@@ -88,57 +87,50 @@ export function ProfilePage() {
 
   return (
     <div className="pb-24">
-      {/* Liquid Banner */}
-      <div className="mx-4 md:mx-6 mt-4">
-        <div className="h-[120px] rounded-2xl overflow-hidden relative">
-          <LiquidEffectAnimation metalness={0.8} roughness={0.2} displacementScale={4} />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/60" />
-        </div>
+      {/* Solid token banner */}
+      <div className="mx-4 mt-4 md:mx-6">
+        <div aria-hidden="true" className="h-[120px] rounded-2xl bg-primary" />
       </div>
 
       {/* Header Section */}
       <motion.div
-        className="px-4 md:px-6 -mt-12 space-y-4"
+        className="-mt-10 space-y-3 px-4 md:px-6"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <div className="relative w-24 h-24">
-          <Avatar className="w-24 h-24 border-4 border-background shadow-lg">
-            <AvatarImage src={profile.avatar_url || undefined} alt={profile.name} />
-            <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">{initials}</AvatarFallback>
-          </Avatar>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-2xl font-bold tracking-tight">{profile.name}</h1>
-          <Badge variant={roleBadgeVariant} className="text-[10px] gap-1">
-            <RoleIcon className="w-3 h-3" />
-            {role}
-          </Badge>
-        </div>
-
-        {profile.username && (
-          <div className="text-sm font-medium text-primary/80">@{profile.username}</div>
-        )}
-
-        {headline && (
-          <p className="text-sm text-foreground">{headline}</p>
-        )}
-
+        <PageHeader
+          leading={
+            <Avatar className="h-20 w-20 shrink-0 border-4 border-background shadow-sm">
+              <AvatarImage src={profile.avatar_url || undefined} alt={profile.name} />
+              <AvatarFallback className="bg-primary/10 text-xl font-bold text-primary">{initials}</AvatarFallback>
+            </Avatar>
+          }
+          title={
+            <span className="flex flex-wrap items-center gap-2.5">
+              {profile.name}
+              <Badge variant={roleBadgeVariant} className="gap-1 text-[10px]">
+                <RoleIcon className="h-3 w-3" />
+                {role}
+              </Badge>
+            </span>
+          }
+          description={profile.username ? `@${profile.username}` : role}
+          actions={<>
+            <Button className="h-10 gap-1.5 rounded-xl px-4 text-xs font-medium" onClick={() => setEditSheetOpen(true)}>
+              <Edit className="h-3.5 w-3.5" /> Edit Profile
+            </Button>
+            <Button variant="outline" className="h-10 gap-1.5 rounded-xl px-4 text-xs font-medium" onClick={() => setShareSheetOpen(true)} disabled={!hasUsername}>
+              <Share2 className="h-3.5 w-3.5" /> Share
+            </Button>
+          </>}
+        />
+        {headline && <p className="text-sm text-foreground">{headline}</p>}
         {!hasUsername && (
-          <p className="text-xs text-amber-600 dark:text-amber-400">
-            ⚠️ Set a username (min 3 chars) to enable sharing
+          <p className="flex items-center gap-1.5 text-xs text-[var(--cd-warning)]">
+            <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Set a username (min 3 chars) to enable sharing
           </p>
         )}
-
-        <div className="flex items-center gap-2">
-          <Button className="rounded-full gap-1.5 text-xs font-medium px-8 h-10" onClick={() => setEditSheetOpen(true)}>
-            <Edit className="w-3.5 h-3.5" /> Edit Profile
-          </Button>
-          <Button variant="outline" className="rounded-full gap-1.5 text-xs font-medium px-8 h-10" onClick={() => setShareSheetOpen(true)} disabled={!hasUsername}>
-            <Share2 className="w-3.5 h-3.5" /> Share
-          </Button>
-        </div>
       </motion.div>
 
       {/* Tab Navigation */}
@@ -147,7 +139,7 @@ export function ProfilePage() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 py-3 text-sm font-semibold text-center relative transition-colors flex items-center justify-center gap-1.5 ${
+            className={`relative flex min-h-11 flex-1 items-center justify-center gap-1.5 py-3 text-center text-sm font-semibold transition-colors ${
               activeTab === tab.id ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -244,7 +236,7 @@ export function ProfilePage() {
 
             {latestPost && (
               <SectionCard title="Featured Activity" icon={MessageSquare} delay={0.3}>
-                <div className="rounded-lg bg-muted/30 p-4 space-y-3">
+                <div className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
                   <div className="flex items-center gap-2 text-xs">
                     <span className="text-destructive font-semibold">Post</span>
                     <span className="text-muted-foreground">·</span>
@@ -258,24 +250,24 @@ export function ProfilePage() {
             )}
 
             {/* Private Stats */}
-            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="rounded-xl border border-border p-5 space-y-4">
+            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className={`${pageCardClassName} space-y-4 p-5 sm:p-6`}>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Eye className="w-3.5 h-3.5" />
                 <span className="font-medium">Private to you</span>
               </div>
               <div className="grid grid-cols-3 gap-3">
-                <div className="text-center p-3 rounded-xl bg-muted/30">
-                  <CheckCircle className="w-5 h-5 mx-auto text-emerald-500 mb-1" />
+                <div className="rounded-2xl border border-border bg-muted/40 p-3 text-center sm:p-4">
+                  <CheckCircle className="mx-auto mb-1 h-5 w-5 text-primary" />
                   <p className="text-lg font-bold">{completedTasks}</p>
                   <p className="text-[10px] text-muted-foreground">Tasks Done</p>
                 </div>
-                <div className="text-center p-3 rounded-xl bg-muted/30">
-                  <Flame className="w-5 h-5 mx-auto text-orange-500 mb-1" />
+                <div className="rounded-2xl border border-border bg-muted/40 p-3 text-center sm:p-4">
+                  <Flame className="mx-auto mb-1 h-5 w-5 text-primary" />
                   <p className="text-lg font-bold">{profile.visit_streak}</p>
                   <p className="text-[10px] text-muted-foreground">Day Streak</p>
                 </div>
-                <div className="text-center p-3 rounded-xl bg-muted/30">
-                  <Award className="w-5 h-5 mx-auto text-amber-500 mb-1" />
+                <div className="rounded-2xl border border-border bg-muted/40 p-3 text-center sm:p-4">
+                  <Award className="mx-auto mb-1 h-5 w-5 text-primary" />
                   <p className="text-lg font-bold">{badgeCount}</p>
                   <p className="text-[10px] text-muted-foreground">Badges</p>
                 </div>
@@ -333,9 +325,11 @@ function SectionCard({ title, icon: Icon, children, delay = 0 }: {
   title: string; icon: React.ElementType; children: React.ReactNode; delay?: number;
 }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }} className="rounded-xl border border-border p-5 space-y-3">
-      <h3 className="font-semibold text-base flex items-center gap-2">
-        <Icon className="w-4 h-4 text-muted-foreground" />
+    <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }} className={`${pageCardClassName} space-y-3 p-5 sm:p-6`}>
+      <h3 className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
+        <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+          <Icon className="h-4 w-4" />
+        </span>
         {title}
       </h3>
       {children}
@@ -360,7 +354,7 @@ function ProfilePageSkeleton() {
     <div className="pb-24">
       <div className="mx-4 mt-4"><Skeleton className="h-[120px] rounded-2xl" /></div>
       <div className="px-4 -mt-12 space-y-4">
-        <Skeleton className="w-24 h-24 rounded-full" />
+        <Skeleton className="h-20 w-20 rounded-full" />
         <Skeleton className="h-7 w-40" />
         <Skeleton className="h-4 w-32" />
         <div className="flex gap-2">
@@ -369,8 +363,8 @@ function ProfilePageSkeleton() {
         </div>
       </div>
       <div className="px-4 mt-6 space-y-4">
-        <Skeleton className="h-24 rounded-xl" />
-        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-32 rounded-2xl" />
       </div>
     </div>
   );

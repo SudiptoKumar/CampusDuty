@@ -1,0 +1,214 @@
+{
+  "scanned": 889,
+  "vulnerable": 7,
+  "bySeverity": {
+    "MODERATE": 5,
+    "HIGH": 1,
+    "CRITICAL": 1
+  },
+  "results": [
+    {
+      "name": "@vitest/mocker",
+      "version": "3.2.7",
+      "dev": true,
+      "vulns": [
+        "GHSA-82fw-gwwq-j7x9",
+        "GHSA-qxg6-89mg-rqv8"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-82fw-gwwq-j7x9",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.1.11",
+            "5.0.0-rc.2"
+          ],
+          "summary": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+        },
+        {
+          "id": "GHSA-qxg6-89mg-rqv8",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.1.12",
+            "5.0.3"
+          ],
+          "summary": "Vitest: Code injection via unauthenticated manual mock registration"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "glob",
+      "version": "11.1.0",
+      "dev": false,
+      "vulns": [
+        "GHSA-3g3m-2fjr-6pw4",
+        "GHSA-c6wh-w8c3-cv3g"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-3g3m-2fjr-6pw4",
+          "severity": "MODERATE",
+          "fixed": [
+            "14.0.2",
+            "13.0.7"
+          ],
+          "summary": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal"
+        },
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "severity": "MODERATE",
+          "fixed": [
+            "14.0.6"
+          ],
+          "summary": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "minimatch",
+      "version": "10.2.6",
+      "dev": false,
+      "vulns": [
+        "GHSA-c859-jr93-m5j4",
+        "GHSA-g3hv-75wg-m249"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "severity": "MODERATE",
+          "fixed": [
+            "11.0.8"
+          ],
+          "summary": "minimatch: minimatch.escape() output matches more or less than the literal input"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "severity": "MODERATE",
+          "fixed": [
+            "11.0.1"
+          ],
+          "summary": "minimatch has potential denial of service via globparts amplification"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "postcss-selector-parser",
+      "version": "6.0.10",
+      "dev": true,
+      "vulns": [
+        "GHSA-rj75-hqrm-r3gf"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-rj75-hqrm-r3gf",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.1.6",
+            "6.1.5"
+          ],
+          "summary": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    },
+    {
+      "name": "react-router",
+      "version": "6.30.6",
+      "dev": false,
+      "vulns": [
+        "GHSA-337j-9hxr-rhxg",
+        "GHSA-7m2v-44vx-v55w",
+        "GHSA-wrjc-x8rr-h8h6",
+        "GHSA-x8j4-g9rr-8j87"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-337j-9hxr-rhxg",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.0"
+          ],
+          "summary": "React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration"
+        },
+        {
+          "id": "GHSA-7m2v-44vx-v55w",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.3",
+            "8.3.1"
+          ],
+          "summary": "React Router: Open redirect via tab character in redirect() paths - bypass of the CVE-2026-53669 / CVE-2026-40181 normalization"
+        },
+        {
+          "id": "GHSA-wrjc-x8rr-h8h6",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.0"
+          ],
+          "summary": "React Router: Open redirect via backslash in <Link> and useNavigate (CVE-2025-68470 bypass)"
+        },
+        {
+          "id": "GHSA-x8j4-g9rr-8j87",
+          "severity": "HIGH",
+          "fixed": [
+            "7.18.3",
+            "8.3.1"
+          ],
+          "summary": "React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    },
+    {
+      "name": "tinypool",
+      "version": "1.1.1",
+      "dev": true,
+      "vulns": [
+        "GHSA-5gmw-xhrv-c9v3",
+        "GHSA-85c8-ppgw-ccpr"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-5gmw-xhrv-c9v3",
+          "severity": "CRITICAL",
+          "fixed": [
+            "2.1.1"
+          ],
+          "summary": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution"
+        },
+        {
+          "id": "GHSA-85c8-ppgw-ccpr",
+          "severity": "CRITICAL",
+          "fixed": [
+            "2.1.2"
+          ],
+          "summary": "Tinypool: Prototype Pollution Gadget to RCE in run() options"
+        }
+      ],
+      "maxSeverity": "CRITICAL"
+    },
+    {
+      "name": "vitest",
+      "version": "3.2.7",
+      "dev": true,
+      "vulns": [
+        "GHSA-82fw-gwwq-j7x9"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-82fw-gwwq-j7x9",
+          "severity": "MODERATE",
+          "fixed": [
+            "4.1.11",
+            "5.0.0-rc.2"
+          ],
+          "summary": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+        }
+      ],
+      "maxSeverity": "MODERATE"
+    }
+  ]
+}

@@ -1,173 +1,218 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
-import { User, Session, AuthChangeEvent } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { createContext, useContext, useEffect, useRef, useState, ReactNode, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { clearUserState } from '@/lib/clearUserState';
+
+// Minimal functional wiring to self-hosted Better Auth (Stage 1.9 fix).
+// Existing UI unchanged (Stage 2A redesign still held); only the
+// transport changed from Supabase Auth to /api/auth/* cookie sessions.
+export interface CampusUser {
+  id: string;
+  email: string;
+  user_metadata?: { name?: string };
+}
+export interface CampusSession {
+  user: CampusUser;
+}
+
+export type AccessState = 'ok' | 'role_pending' | 'unknown';
 
 interface AuthContextType {
-  user: User | null;
-  session: Session | null;
+  user: CampusUser | null;
+  accessState: AccessState;
+  session: CampusSession | null;
   isLoading: boolean;
-  signUp: (email: string, password: string, name?: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, name?: string) => Promise<{ error: Error | null; needsVerification: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Events that should trigger query invalidation
-const AUTH_EVENTS_TO_INVALIDATE: AuthChangeEvent[] = [
-  'SIGNED_IN',
-  'SIGNED_OUT',
-  'INITIAL_SESSION',
-  'TOKEN_REFRESHED',
-];
+async function authFetch(path: string, body?: Record<string, unknown>): Promise<Response> {
+  return fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    credentials: 'same-origin',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+export const EMAIL_NOT_VERIFIED_MESSAGE =
+  'Please verify your email first. Check your inbox for the verification link, then sign in.';
+
+/** Clear, user-facing message for an auth error payload. */
+export function authErrorMessage(
+  status: number,
+  data: { message?: string; error?: string; code?: string } | null | undefined,
+): string {
+  const code = data?.code || data?.error || '';
+  const message = data?.message || '';
+  if (code === 'EMAIL_NOT_VERIFIED' || /not verified|verify your email/i.test(message)) {
+    return EMAIL_NOT_VERIFIED_MESSAGE;
+  }
+  return message || code || `Request failed (${status})`;
+}
+
+async function errorFrom(response: Response): Promise<Error> {
+  try {
+    const data = (await response.json()) as { message?: string; error?: string; code?: string };
+    return new Error(authErrorMessage(response.status, data));
+  } catch {
+    return new Error(`Request failed (${response.status})`);
+  }
+}
+
+/**
+ * True when a sign-up response created the account but issued no
+ * session because the email still needs verification (Better Auth
+ * returns token: null / user.emailVerified: false in that case).
+ */
+export function signUpNeedsVerification(
+  data: { token?: string | null; user?: { emailVerified?: boolean } | null } | null | undefined,
+): boolean {
+  if (!data) return false;
+  // A session token was issued: signed in, no verification gate,
+  // even if emailVerified is still false in the payload.
+  if (typeof data.token === 'string' && data.token.length > 0) return false;
+  if (data.user && data.user.emailVerified === false) return true;
+  return data.token === null;
+}
+
+/** POST /api/auth/sign-out with the session cookie (same-origin). */
+export function requestSignOut(fetchImpl: typeof fetch = fetch): Promise<Response> {
+  return fetchImpl('/api/auth/sign-out', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<CampusUser | null>(null);
+  const [session, setSession] = useState<CampusSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [accessState, setAccessState] = useState<AccessState>('unknown');
   const queryClient = useQueryClient();
+  const lastUserIdRef = useRef<string | null>(null);
 
-  // Ensure profile exists for authenticated user
-  const ensureProfileExists = useCallback(async (authUser: User) => {
+  const applySession = useCallback(
+    (nextUser: CampusUser | null) => {
+      if (lastUserIdRef.current && nextUser && lastUserIdRef.current !== nextUser.id) {
+        void clearUserState();
+        queryClient.clear();
+      }
+      lastUserIdRef.current = nextUser?.id ?? null;
+      setUser(nextUser);
+      setSession(nextUser ? { user: nextUser } : null);
+    },
+    [queryClient],
+  );
+
+  const refreshSession = useCallback(async (): Promise<CampusUser | null> => {
     try {
-      // Check if profile exists
-      const { data: existingProfile, error: checkError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('user_id', authUser.id)
-        .maybeSingle();
-
-      if (checkError) {
-        console.error('Error checking profile:', checkError);
-        return;
+      const response = await authFetch('/api/auth/get-session');
+      if (!response.ok) {
+        applySession(null);
+        return null;
       }
-
-      // If no profile, create one
-      if (!existingProfile) {
-        const { error: insertError } = await supabase
-          .from('profiles')
-          .insert({
-            user_id: authUser.id,
-            name: authUser.user_metadata?.name || 'Student',
-            email: authUser.email,
-          });
-
-        if (insertError) {
-          // Ignore duplicate key errors (profile may have been created by another tab)
-          if (!insertError.message.includes('duplicate key')) {
-            console.error('Error creating profile:', insertError);
-          }
+      const data = (await response.json()) as {
+        user?: { id: string; email: string; name?: string } | null;
+      } | null;
+      if (!data?.user) {
+        applySession(null);
+        return null;
+      }
+      const nextUser: CampusUser = {
+        id: data.user.id,
+        email: data.user.email,
+        user_metadata: { name: data.user.name },
+      };
+      applySession(nextUser);
+      // Clear access state instead of a blank dashboard: a migrated
+      // role-less account gets 403 role_pending from /api/profile
+      // until an admin grants a role. New signups are provisioned
+      // (profile + student) by the signup hook / this same call.
+      try {
+        const profile = await authFetch('/api/profile');
+        if (profile.status === 403) {
+          const data = (await profile.json().catch(() => null)) as { error?: string } | null;
+          setAccessState(data?.error === 'role_pending' ? 'role_pending' : 'unknown');
         } else {
-          console.log('Profile created for user:', authUser.id);
+          setAccessState(profile.ok ? 'ok' : 'unknown');
         }
+      } catch {
+        setAccessState('unknown');
       }
-    } catch (err) {
-      console.error('Profile bootstrap error:', err);
+      return nextUser;
+    } catch {
+      applySession(null);
+      return null;
     }
-  }, []);
+  }, [applySession]);
 
   useEffect(() => {
     let mounted = true;
-    let initialSessionResolved = false;
-
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (!mounted) return;
-
-        setSession(session);
-        setUser(session?.user ?? null);
-
-        // Only set isLoading=false from onAuthStateChange AFTER initial session has resolved
-        // This prevents the race condition where onAuthStateChange fires before getSession
-        if (initialSessionResolved) {
-          // For SIGNED_OUT, clear persisted store to prevent stale data
-          if (event === 'SIGNED_OUT') {
-            try {
-              localStorage.removeItem('campus-duty-storage');
-            } catch {}
-            queryClient.clear();
-          }
-        }
-        
-        // Invalidate all queries on significant auth events
-        if (AUTH_EVENTS_TO_INVALIDATE.includes(event)) {
-          setTimeout(() => {
-            queryClient.invalidateQueries();
-          }, 0);
-        }
-
-        // Ensure profile exists on sign in or initial session
-        if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-          setTimeout(() => {
-            ensureProfileExists(session.user);
-          }, 100);
-        }
-      }
-    );
-
-    // THEN check for existing session - THIS is the only source of isLoading=false on init
-    supabase.auth.getSession()
-      .then(({ data: { session } }) => {
-        if (mounted) {
-          initialSessionResolved = true;
-          setSession(session);
-          setUser(session?.user ?? null);
-          setIsLoading(false);
-        }
-      })
-      .catch((err) => {
-        console.error("Auth session check failed:", err);
-        if (mounted) {
-          initialSessionResolved = true;
-          setIsLoading(false);
-        }
-      });
-
+    refreshSession().finally(() => {
+      if (mounted) setIsLoading(false);
+    });
     return () => {
       mounted = false;
-      subscription.unsubscribe();
     };
-  }, [queryClient, ensureProfileExists]);
+  }, [refreshSession]);
 
   const signUp = async (email: string, password: string, name?: string) => {
     try {
-      const { error } = await supabase.auth.signUp({
+      const response = await authFetch('/api/auth/sign-up/email', {
         email,
         password,
-        options: {
-          emailRedirectTo: window.location.origin,
-          data: {
-            name: name || 'Student',
-          },
-        },
+        name: name || 'Student',
+        callbackURL: window.location.origin,
       });
-      return { error: error as Error | null };
+      if (!response.ok) return { error: await errorFrom(response), needsVerification: false };
+      const data = (await response.json().catch(() => null)) as
+        | { token?: string | null; user?: { emailVerified?: boolean } | null }
+        | null;
+      if (signUpNeedsVerification(data)) {
+        // No session was issued: stay signed out and let the caller
+        // route to /login with a check-your-email message instead of
+        // sending an unverified account home.
+        applySession(null);
+        setAccessState('unknown');
+        return { error: null, needsVerification: true };
+      }
+      await refreshSession();
+      return { error: null, needsVerification: false };
     } catch (error) {
-      return { error: error as Error };
+      return { error: error as Error, needsVerification: false };
     }
   };
 
   const signIn = async (email: string, password: string) => {
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      return { error: error as Error | null };
+      const response = await authFetch('/api/auth/sign-in/email', { email, password });
+      if (!response.ok) return { error: await errorFrom(response) };
+      await refreshSession();
+      queryClient.invalidateQueries();
+      return { error: null };
     } catch (error) {
       return { error: error as Error };
     }
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    queryClient.clear();
+    try {
+      await requestSignOut();
+    } finally {
+      applySession(null);
+      setAccessState('unknown');
+      await clearUserState();
+      queryClient.clear();
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isLoading, signUp, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, session, isLoading, accessState, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );
