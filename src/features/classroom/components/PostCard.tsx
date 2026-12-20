@@ -362,7 +362,7 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
         </button>
       )}
 
-      {/* Tags — always visible above reactions */}
+      {/* Tags - always visible above reactions */}
       {post.tags && post.tags.length > 0 && (
         <div className="px-4 pb-2 flex flex-wrap gap-1.5">
           {post.tags.map(tag => (

@@ -10,7 +10,7 @@ import { CreatePostForm } from './components/CreatePostForm';
 import { ScheduledPostsTab } from './components/ScheduledPostsTab';
 import { SearchView } from './components/SearchView';
 import { InboxList } from '@/features/marketplace/components/InboxSheet';
-import { EmptyState } from '@/components/shared';
+import { EmptyState, PageHeader, pageCardClassName } from '@/components/shared';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -53,7 +53,7 @@ export function ClassroomPage() {
     return (
       <div className="max-w-[600px] mx-auto p-3 space-y-3">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="rounded-xl border border-border bg-card p-4 flex gap-3">
+          <div key={i} className={`${pageCardClassName} flex gap-3 p-4 sm:p-5`}>
             <Skeleton className="h-10 w-10 rounded-full shrink-0" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-28" />
@@ -68,16 +68,17 @@ export function ClassroomPage() {
 
   if (!hasClassroomAccess) {
     return (
-      <div className="max-w-[600px] mx-auto p-4">
+      <div className="max-w-[600px] mx-auto p-4 sm:p-6">
+        <PageHeader icon={GraduationCap} title="Classroom" description="Your class feed" className="mb-6" />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Card className="border-border">
-            <CardContent className="p-8">
+          <Card className={pageCardClassName}>
+            <CardContent className="p-6 sm:p-8">
               <div className="flex flex-col items-center text-center space-y-4">
-                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
                   <GraduationCap className="h-8 w-8 text-primary" />
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-xl font-bold">Setup Required</h2>
+                  <h2 className="text-xl font-bold tracking-tight">Setup Required</h2>
                   <p className="text-muted-foreground max-w-sm">
                     Set your Faculty and Semester to access your classroom feed.
                   </p>
@@ -92,7 +93,7 @@ export function ClassroomPage() {
                     {profile?.semester ? `Sem ${profile.semester}` : <span className="text-primary">Not set</span>}
                   </span>
                 </div>
-                <Button asChild className="gap-2 rounded-full px-6">
+                <Button asChild className="h-11 gap-2 rounded-xl px-6">
                   <Link to="/id-card">
                     <Settings className="w-4 h-4" />
                     Go to Campus ID
@@ -113,6 +114,13 @@ export function ClassroomPage() {
 
       {/* Center feed column */}
       <div className="min-w-0">
+        <div className="px-3 pt-3 sm:px-4 sm:pt-4">
+          <PageHeader
+            icon={GraduationCap}
+            title="Classroom"
+            description={[profile?.faculty, profile?.semester ? `Semester ${profile.semester}` : null].filter(Boolean).join(' · ') || 'Your class feed'}
+          />
+        </div>
         {activeTab === 'home' && (
           <>
             {canSchedule && (
@@ -148,7 +156,7 @@ export function ClassroomPage() {
               </div>
             ) : (
               <>
-                <div className="p-3 space-y-4">
+                <div className="space-y-4 p-3 sm:p-4">
                   <CreatePostForm />
 
                 {tagFilter && (
@@ -162,7 +170,7 @@ export function ClassroomPage() {
                 {isLoading ? (
                   <>
                     {[...Array(3)].map((_, i) => (
-                      <div key={i} className="rounded-xl border border-border bg-card p-4 flex gap-3">
+                      <div key={i} className={`${pageCardClassName} flex gap-3 p-4 sm:p-5`}>
                         <Skeleton className="h-10 w-10 rounded-full shrink-0" />
                         <div className="flex-1 space-y-2">
                           <Skeleton className="h-4 w-28" />
@@ -199,7 +207,7 @@ export function ClassroomPage() {
 
         {activeTab === 'inbox' && (
           <div className="p-4">
-            <h2 className="text-lg font-bold mb-4">Messages</h2>
+            <h2 className="mb-4 text-lg font-semibold tracking-tight">Messages</h2>
             <InboxList contextType="classroom" />
           </div>
         )}
@@ -213,12 +221,12 @@ export function ClassroomPage() {
 
           {/* Trending Tags */}
           {trendingTags.length > 0 && (
-            <div className="rounded-3xl border border-border bg-card p-4">
+            <div className={`${pageCardClassName} p-4 sm:p-5`}>
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
                   <Hash className="w-4 h-4 text-primary" />
                 </div>
-                <h2 className="font-semibold text-sm">Trending Tags</h2>
+                <h2 className="text-sm font-semibold tracking-tight">Trending Tags</h2>
               </div>
               <div className="flex flex-wrap gap-2">
                 {trendingTags.map(({ tag, count }) => (
@@ -238,7 +246,7 @@ export function ClassroomPage() {
 
       {/* Bottom tab bar */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border">
-        <div className="max-w-[600px] mx-auto flex items-center justify-around py-2">
+        <div className="mx-auto flex max-w-[600px] items-stretch justify-around px-2 py-2">
           {[
             { id: 'home' as Tab, icon: Home, label: 'Home' },
             { id: 'search' as Tab, icon: Search, label: 'Search' },
@@ -247,7 +255,7 @@ export function ClassroomPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-lg transition-colors ${
+              className={`flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-4 py-1.5 transition-colors ${
                 activeTab === tab.id ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
               }`}
             >

@@ -111,7 +111,7 @@ export function PublicAchievements({ username }: PublicAchievementsProps) {
             <Lock className="w-5 h-5 text-muted-foreground" />
           </div>
           <p className="text-xs text-muted-foreground max-w-[200px]">
-            No badges yet — start using the app to earn achievements!
+            No badges yet - start using the app to earn achievements!
           </p>
         </motion.div>
       )}

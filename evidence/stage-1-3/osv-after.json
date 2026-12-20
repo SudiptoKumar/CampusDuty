@@ -1,0 +1,57 @@
+{
+  "scanned": 873,
+  "vulnerable": 1,
+  "bySeverity": {
+    "HIGH": 1
+  },
+  "results": [
+    {
+      "name": "react-router",
+      "version": "6.30.6",
+      "dev": false,
+      "vulns": [
+        "GHSA-337j-9hxr-rhxg",
+        "GHSA-7m2v-44vx-v55w",
+        "GHSA-wrjc-x8rr-h8h6",
+        "GHSA-x8j4-g9rr-8j87"
+      ],
+      "advisories": [
+        {
+          "id": "GHSA-337j-9hxr-rhxg",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.0"
+          ],
+          "summary": "React Router: Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration"
+        },
+        {
+          "id": "GHSA-7m2v-44vx-v55w",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.3",
+            "8.3.1"
+          ],
+          "summary": "React Router: Open redirect via tab character in redirect() paths - bypass of the CVE-2026-53669 / CVE-2026-40181 normalization"
+        },
+        {
+          "id": "GHSA-wrjc-x8rr-h8h6",
+          "severity": "MODERATE",
+          "fixed": [
+            "7.18.0"
+          ],
+          "summary": "React Router: Open redirect via backslash in <Link> and useNavigate (CVE-2025-68470 bypass)"
+        },
+        {
+          "id": "GHSA-x8j4-g9rr-8j87",
+          "severity": "HIGH",
+          "fixed": [
+            "7.18.3",
+            "8.3.1"
+          ],
+          "summary": "React Router: Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling"
+        }
+      ],
+      "maxSeverity": "HIGH"
+    }
+  ]
+}

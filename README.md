@@ -48,25 +48,25 @@ Academic planning, attendance and grades, classroom collaboration, notes, notifi
 
 ## Main Routes
 
-- **`/login`** — Sign in
-- **`/signup`** — Create an account
-- **`/`** — Main dashboard
-- **`/agenda`** — Tasks and agenda
-- **`/calendar`** — Calendar
-- **`/timetable`** — Weekly class timetable
-- **`/subjects`** — Subjects and subject details
-- **`/teachers`** — Teachers
-- **`/classroom`** — Classroom and posts
-- **`/notes`** — Notes
-- **`/exam-mode`** — Exam mode
-- **`/marketplace`** — Marketplace
-- **`/tools`** — Mini Store tools
-- **`/profile`** — User profile
-- **`/settings`** — Application settings
-- **`/admin`** — Administrative controls
-- **`/import`** — Import entry point
-- **`/u/:username`** — Public profile
-- **`/p/:slug`** — Public post
+- **`/login`** - Sign in
+- **`/signup`** - Create an account
+- **`/`** - Main dashboard
+- **`/agenda`** - Tasks and agenda
+- **`/calendar`** - Calendar
+- **`/timetable`** - Weekly class timetable
+- **`/subjects`** - Subjects and subject details
+- **`/teachers`** - Teachers
+- **`/classroom`** - Classroom and posts
+- **`/notes`** - Notes
+- **`/exam-mode`** - Exam mode
+- **`/marketplace`** - Marketplace
+- **`/tools`** - Mini Store tools
+- **`/profile`** - User profile
+- **`/settings`** - Application settings
+- **`/admin`** - Administrative controls
+- **`/import`** - Import entry point
+- **`/u/:username`** - Public profile
+- **`/p/:slug`** - Public post
 
 
 Additional nested routes are defined in `src/App.tsx` for editing, details, occurrences, notifications, and import tokens.
@@ -163,9 +163,9 @@ npm run preview
 
 ### Frontend variables
 
-- **`VITE_SUPABASE_PROJECT_ID`** — Frontend environment/configuration · Supabase project identifier
-- **`VITE_SUPABASE_PUBLISHABLE_KEY`** — Supabase client · Public/publishable Supabase key
-- **`VITE_SUPABASE_URL`** — Supabase client · Supabase project URL
+- **`VITE_SUPABASE_PROJECT_ID`** - Frontend environment/configuration · Supabase project identifier
+- **`VITE_SUPABASE_PUBLISHABLE_KEY`** - Supabase client · Public/publishable Supabase key
+- **`VITE_SUPABASE_URL`** - Supabase client · Supabase project URL
 
 
 Because Vite exposes `VITE_*` variables to browser code, do not place a Supabase service-role key or other server-only secret in these variables.
@@ -174,9 +174,9 @@ Because Vite exposes `VITE_*` variables to browser code, do not place a Supabase
 
 The two Supabase Edge Functions use the following server-side variables:
 
-- **`SUPABASE_URL`** — Both functions · Supabase project URL
-- **`SUPABASE_SERVICE_ROLE_KEY`** — Both functions · Server-side Supabase access
-- **`CRON_SECRET`** — Both functions · Authorization for protected job endpoints
+- **`SUPABASE_URL`** - Both functions · Supabase project URL
+- **`SUPABASE_SERVICE_ROLE_KEY`** - Both functions · Server-side Supabase access
+- **`CRON_SECRET`** - Both functions · Authorization for protected job endpoints
 
 
 These secrets are read with `Deno.env.get(...)` inside the Edge Functions and should be configured in the Supabase project, not in frontend code.
@@ -185,13 +185,13 @@ These secrets are read with `Deno.env.get(...)` inside the Edge Functions and sh
 
 ### Available npm scripts
 
-- **`npm run dev`** — Start the Vite development server
-- **`npm run build`** — Create a production build
-- **`npm run build:dev`** — Create a development-mode build
-- **`npm run preview`** — Preview the production build
-- **`npm run lint`** — Run ESLint
-- **`npm test`** — Run Vitest once
-- **`npm run test:watch`** — Run Vitest in watch mode
+- **`npm run dev`** - Start the Vite development server
+- **`npm run build`** - Create a production build
+- **`npm run build:dev`** - Create a development-mode build
+- **`npm run preview`** - Preview the production build
+- **`npm run lint`** - Run ESLint
+- **`npm test`** - Run Vitest once
+- **`npm run test:watch`** - Run Vitest in watch mode
 
 
 ### Authentication flow
@@ -257,10 +257,10 @@ Use `.env.example` as the variable-name template. Do not commit the local `.env`
 
 ## Tech stack
 
-- **Framework** — Vite, React, TypeScript
-- **Routing and state** — React Router, React Query, Zustand
-- **Backend** — Supabase Auth, Postgres, Storage, Edge Functions
-- **App type** — Installable PWA with offline-aware caching
+- **Framework** - Vite, React, TypeScript
+- **Routing and state** - React Router, React Query, Zustand
+- **Backend** - Supabase Auth, Postgres, Storage, Edge Functions
+- **App type** - Installable PWA with offline-aware caching
 
 
 ## Author

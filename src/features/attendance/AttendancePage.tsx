@@ -4,6 +4,7 @@ import { useSubjects } from '@/hooks/useSubjects';
 import { useAttendance, useDeleteAttendance } from '@/hooks/useAttendance';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { PageHeader, pageCardClassName } from '@/components/shared/PageHeader';
 import { EditAttendanceForm } from './components/EditAttendanceForm';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -82,10 +83,10 @@ export function AttendancePage() {
   
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'present': return 'bg-green-500/20 text-green-500';
-      case 'absent': return 'bg-red-500/20 text-red-500';
-      case 'tardy': return 'bg-yellow-500/20 text-yellow-500';
-      case 'left_early': return 'bg-orange-500/20 text-orange-500';
+      case 'present': return 'bg-primary/10 text-primary';
+      case 'absent': return 'bg-destructive/10 text-destructive';
+      case 'tardy': return 'bg-muted text-[var(--cd-warning)]';
+      case 'left_early': return 'bg-muted text-[var(--cd-warning)]';
       default: return 'bg-muted text-muted-foreground';
     }
   };
@@ -104,7 +105,7 @@ export function AttendancePage() {
     const subject = getSubject(record.subject_id);
     
     const cardContent = (
-      <div className="surface-card p-4 flex items-center gap-3 group">
+      <div className={`${pageCardClassName} p-4 sm:p-5 flex items-center gap-3 group`}>
         {subject && (
           <div 
             className="w-1 h-12 rounded-full"
@@ -115,7 +116,7 @@ export function AttendancePage() {
           <div className="flex items-center gap-2">
             <h3 className="font-medium">{subject?.name || 'Unknown'}</h3>
             {record.excused && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-500">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-[var(--cd-info)]">
                 Excused
               </span>
             )}
@@ -158,7 +159,7 @@ export function AttendancePage() {
       </div>
     );
     
-    return <div className="rounded-xl stagger-item">{cardContent}</div>;
+    return <div className="stagger-item">{cardContent}</div>;
   };
 
   if (isLoading) {
@@ -171,28 +172,28 @@ export function AttendancePage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 pb-24">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Attendance</h1>
-        <p className="text-muted-foreground text-sm">
-          {attendance?.length ?? 0} record{(attendance?.length ?? 0) !== 1 ? 's' : ''}
-        </p>
-      </header>
+      <PageHeader
+        icon={UserCheck}
+        title="Attendance"
+        description={`${attendance?.length ?? 0} record${(attendance?.length ?? 0) !== 1 ? 's' : ''}`}
+        className="mb-6"
+      />
       
       <Tabs value={view} onValueChange={(v) => setView(v as 'stats' | 'records')}>
-        <TabsList className="mb-4 w-full">
-          <TabsTrigger value="stats" className="flex-1">
+        <TabsList className="mb-4 grid h-11 w-full grid-cols-2 rounded-xl p-1">
+          <TabsTrigger value="stats" className="rounded-lg">
             Statistics
           </TabsTrigger>
-          <TabsTrigger value="records" className="flex-1">
+          <TabsTrigger value="records" className="rounded-lg">
             Records ({attendance?.length ?? 0})
           </TabsTrigger>
         </TabsList>
         
         <TabsContent value="stats" className="mt-0">
           {attendanceStats.length > 0 ? (
-            <div className="space-y-3">
+            <div className="grid items-stretch gap-3 sm:grid-cols-2">
               {attendanceStats.map(({ subject, present, absent, excused, tardy, total, rate }) => (
-                <div key={subject.id} className="surface-card p-4">
+                <div key={subject.id} className={`${pageCardClassName} flex h-full flex-col p-4 sm:p-5`}>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div 
@@ -203,7 +204,7 @@ export function AttendancePage() {
                     </div>
                     <span className={cn(
                       'text-lg font-bold',
-                      rate >= 90 ? 'text-green-500' : rate >= 75 ? 'text-yellow-500' : 'text-red-500'
+                      rate >= 90 ? 'text-primary' : rate >= 75 ? 'text-[var(--cd-warning)]' : 'text-destructive'
                     )}>
                       {rate.toFixed(0)}%
                     </span>
@@ -214,13 +215,13 @@ export function AttendancePage() {
                     <div 
                       className={cn(
                         'h-full transition-all',
-                        rate >= 90 ? 'bg-green-500' : rate >= 75 ? 'bg-yellow-500' : 'bg-red-500'
+                        rate >= 90 ? 'bg-primary' : rate >= 75 ? 'bg-[var(--cd-warning)]' : 'bg-destructive'
                       )}
                       style={{ width: `${rate}%` }}
                     />
                   </div>
                   
-                  <div className="flex gap-4 mt-2 text-xs text-muted-foreground">
+                  <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-3 text-xs text-muted-foreground">
                     <span>Present: {present}</span>
                     <span>Absent: {absent}</span>
                     <span>Tardy: {tardy}</span>
@@ -240,7 +241,7 @@ export function AttendancePage() {
         
         <TabsContent value="records" className="mt-0">
           {attendance && attendance.length > 0 ? (
-            <div className="space-y-2">
+            <div className="grid gap-3">
               {[...attendance]
                 .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                 .map((record) => (

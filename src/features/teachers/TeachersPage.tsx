@@ -4,6 +4,7 @@ import { Users, MoreVertical, Pencil, Trash2, Loader2 } from 'lucide-react';
 import { useTeachers, useDeleteTeacher } from '@/hooks/useTeachers';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { PageHeader, pageCardClassName } from '@/components/shared/PageHeader';
 import { EditTeacherForm } from './components/EditTeacherForm';
 import { 
   DropdownMenu, 
@@ -86,19 +87,19 @@ export function TeachersPage() {
     return (
       <div className="stagger-item">
         <div 
-          className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors cursor-pointer group"
+          className="group flex min-h-[72px] cursor-pointer items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 sm:px-5"
           onClick={() => navigate(`/teachers/${teacher.id}`)}
         >
           {/* Letter indicator */}
-          <div className="w-8 text-center">
+          <div className="w-6 shrink-0 text-center">
             {showLetter && (
               <span className="text-primary font-semibold">{letter}</span>
             )}
           </div>
           
           {/* Avatar */}
-          <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-            <Users className="w-6 h-6 text-primary" />
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+            <Users className="h-5 w-5 text-primary" />
           </div>
           
           {/* Name */}
@@ -150,15 +151,18 @@ export function TeachersPage() {
   }
 
   return (
-    <div className="pb-24">
-      <header className="p-4 md:p-6 lg:p-8 pb-2">
-        <h1 className="text-2xl font-bold">Teachers</h1>
-      </header>
-      
+    <div className="p-4 pb-24 md:p-6 lg:p-8">
+      <PageHeader
+        icon={Users}
+        title="Teachers"
+        description={`${teachers?.length ?? 0} teacher${(teachers?.length ?? 0) !== 1 ? 's' : ''}`}
+        className="mb-6"
+      />
+
       {teachers && teachers.length > 0 ? (
-        <div className="divide-y divide-border">
+        <div className={`${pageCardClassName} divide-y divide-border overflow-hidden`}>
           {sortedLetters.map(letter => (
-            <div key={letter}>
+            <div key={letter} className="divide-y divide-border">
               {groupedTeachers[letter].map((teacher, index) => (
                 <TeacherRow 
                   key={teacher.id} 
@@ -170,7 +174,7 @@ export function TeachersPage() {
           ))}
         </div>
       ) : (
-        <div className="p-4 md:p-6 lg:p-8">
+        <div>
           <EmptyState
             icon={<Users className="w-8 h-8" />}
             title="No teachers yet"

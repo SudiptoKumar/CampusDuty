@@ -174,7 +174,7 @@ export function NextUpTile() {
             <div className="flex-1 min-w-0">
               <h2 className="font-bold text-xl truncate">{subject.name}</h2>
               <p className="text-sm text-muted-foreground">
-                {formatTimeDisplay(nextClass.start_time)} – {formatTimeDisplay(nextClass.end_time)}
+                {formatTimeDisplay(nextClass.start_time)} - {formatTimeDisplay(nextClass.end_time)}
               </p>
             </div>
           </div>

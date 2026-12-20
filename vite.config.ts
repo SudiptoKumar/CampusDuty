@@ -6,7 +6,7 @@ import { VitePWA } from "vite-plugin-pwa";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
+    host: "127.0.0.1", // Stage 1.3: dev server localhost only
     port: 8080,
     hmr: {
       overlay: false,
@@ -15,6 +15,9 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     VitePWA({
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
       registerType: "autoUpdate",
       injectRegister: null, // Defer SW registration to not block render
       includeAssets: ["robots.txt"],
@@ -49,43 +52,11 @@ export default defineConfig(({ mode }) => ({
           },
         ],
       },
-      workbox: {
+      injectManifest: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/(notes|tasks|subjects|classes|grades|attendance).*/i,
-            handler: "StaleWhileRevalidate",
-            options: {
-              cacheName: "study-data-cache",
-              expiration: {
-                maxEntries: 200,
-                maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "supabase-cache",
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24,
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/storage\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "storage-cache",
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
-              },
-            },
-          },
-        ],
+        // sw.ts explicitly deletes legacy private caches
+        // (study-data-cache, supabase-cache, storage-cache) on
+        // activate and keeps /api + Supabase network-only (G07).
       },
     }),
   ].filter(Boolean),
@@ -99,7 +70,13 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react-dom') || id.includes('react-router-dom')) {
+            // Stage 1.3 (Vite 6): react, react-dom, router and scheduler
+            // must share one chunk. Splitting react/router across chunks
+            // produced a circular import (React namespace undefined at
+            // runtime, black screen) under Vite 6/Rollup.
+            if (
+              /node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)
+            ) {
               return 'react-vendor';
             }
             if (id.includes('@radix-ui')) {

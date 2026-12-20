@@ -58,7 +58,7 @@ export function ImportPage({ sharedLinkOverride }: ImportPageProps) {
   const [importResult, setImportResult] = useState<{ subjects: number; teachers: number; classes: number } | null>(null);
   const [showDuplicateWarning, setShowDuplicateWarning] = useState(false);
 
-  const accentColor = useMemo(() => PALETTE[Math.floor(Math.random() * PALETTE.length)], []);
+  const accentColor = useMemo(() => PALETTE[0], []);
 
   const alreadyImported = !!importRecord;
 

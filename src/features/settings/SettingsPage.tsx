@@ -8,9 +8,9 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PRIMARY_COLORS } from '@/lib/mockData';
-import { Check, Moon, Sun, Monitor, Loader2, Bell, Share2, FileJson, KeyRound, WifiOff, Volume2 } from 'lucide-react';
+import { Check, Moon, Sun, Monitor, Loader2, Bell, Share2, FileJson, KeyRound, WifiOff, Volume2, Settings as SettingsIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { NotificationToggle } from '@/components/shared';
+import { NotificationToggle, PageHeader, pageCardClassName } from '@/components/shared';
 import { ShareDataSheet } from './ShareDataSheet';
 import { ExportImportSheet } from './ExportImportSheet';
 
@@ -37,17 +37,19 @@ export function SettingsPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 pb-24 max-w-2xl">
-      <header className="mb-6">
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-muted-foreground text-sm">Customize your experience</p>
-      </header>
+      <PageHeader
+        icon={SettingsIcon}
+        title="Settings"
+        description="Customize your experience"
+        className="mb-6"
+      />
       
-      <div className="space-y-8">
+      <div className="space-y-6">
         
         {/* Appearance */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Appearance</h2>
-          <div className="surface-card p-4 space-y-6">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Appearance</h2>
+          <div className={`${pageCardClassName} space-y-6 p-4 sm:p-5`}>
             <div className="space-y-3">
               <Label>Theme</Label>
               <div className="grid grid-cols-3 gap-3">
@@ -62,7 +64,7 @@ export function SettingsPage() {
                       key={theme.value}
                       onClick={() => handleUpdate({ theme: theme.value })}
                       className={cn(
-                        'p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2',
+                        'flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border p-4 transition-colors',
                         profile.theme === theme.value 
                           ? 'border-primary bg-primary/10' 
                           : 'border-border hover:border-muted-foreground'
@@ -84,14 +86,14 @@ export function SettingsPage() {
                     key={color.value}
                     onClick={() => handleUpdate({ primary_color: color.value })}
                     className={cn(
-                      'w-10 h-10 rounded-full transition-all flex items-center justify-center',
+                      'flex h-11 w-11 items-center justify-center rounded-full transition-transform',
                       'hover:scale-110 active:scale-95',
-                      profile.primary_color === color.value && 'ring-2 ring-offset-2 ring-offset-background ring-white'
+                      profile.primary_color === color.value && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
                     )}
                     style={{ backgroundColor: color.value }}
                   >
                     {profile.primary_color === color.value && (
-                      <Check className="w-5 h-5 text-white drop-shadow-md" />
+                      <Check className="h-5 w-5 text-primary-foreground drop-shadow-md" />
                     )}
                   </button>
                 ))}
@@ -101,10 +103,10 @@ export function SettingsPage() {
         </section>
         
         {/* Timetable */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Timetable</h2>
-          <div className="surface-card p-4 space-y-4">
-            <div className="flex items-center justify-between">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Timetable</h2>
+          <div className={`${pageCardClassName} space-y-4 p-4 sm:p-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label>Start of Week</Label>
                 <p className="text-sm text-muted-foreground">Choose your week start day</p>
@@ -121,7 +123,7 @@ export function SettingsPage() {
               </Select>
             </div>
             
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label>Show Weekends</Label>
                 <p className="text-sm text-muted-foreground">Display Saturday and Sunday</p>
@@ -132,7 +134,7 @@ export function SettingsPage() {
               />
             </div>
             
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label>Default Class Duration</Label>
                 <p className="text-sm text-muted-foreground">Auto-set end time when adding classes</p>
@@ -154,10 +156,10 @@ export function SettingsPage() {
         </section>
         
         {/* Notifications */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Notifications</h2>
-          <div className="surface-card p-4 space-y-4">
-            <div className="flex items-center justify-between">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Notifications</h2>
+          <div className={`${pageCardClassName} space-y-4 p-4 sm:p-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label className="flex items-center gap-2">
                   <Bell className="w-4 h-4" />
@@ -170,7 +172,7 @@ export function SettingsPage() {
               <NotificationToggle />
             </div>
             
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label>Class Alert Time</Label>
                 <p className="text-sm text-muted-foreground">
@@ -194,10 +196,10 @@ export function SettingsPage() {
         </section>
 
         {/* Voice Feedback */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Voice Feedback</h2>
-          <div className="surface-card p-4 space-y-4">
-            <div className="flex items-center justify-between">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Voice Feedback</h2>
+          <div className={`${pageCardClassName} space-y-4 p-4 sm:p-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label className="flex items-center gap-2">
                   <Volume2 className="w-4 h-4" />
@@ -227,10 +229,10 @@ export function SettingsPage() {
         </section>
         
         {/* Data Management */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Data Management</h2>
-          <div className="surface-card p-4 space-y-4">
-            <div className="flex items-center justify-between">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Data Management</h2>
+          <div className={`${pageCardClassName} space-y-4 p-4 sm:p-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label className="flex items-center gap-2">
                   <Share2 className="w-4 h-4" />
@@ -245,7 +247,7 @@ export function SettingsPage() {
               </Button>
             </div>
             
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label className="flex items-center gap-2">
                   <FileJson className="w-4 h-4" />
@@ -260,7 +262,7 @@ export function SettingsPage() {
               </Button>
             </div>
             
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label className="flex items-center gap-2">
                   <KeyRound className="w-4 h-4" />
@@ -278,10 +280,10 @@ export function SettingsPage() {
         </section>
 
         {/* Offline Mode */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Offline Mode</h2>
-          <div className="surface-card p-4 space-y-4">
-            <div className="flex items-center justify-between">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Offline Mode</h2>
+          <div className={`${pageCardClassName} space-y-4 p-4 sm:p-5`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <Label className="flex items-center gap-2">
                   <WifiOff className="w-4 h-4" />
@@ -301,10 +303,10 @@ export function SettingsPage() {
         </section>
 
         {/* Sign Out */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Account</h2>
-          <div className="surface-card p-4">
-            <Button variant="destructive" onClick={signOut} className="w-full">
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Account</h2>
+          <div className={`${pageCardClassName} p-4 sm:p-5`}>
+            <Button variant="destructive" onClick={signOut} className="h-11 w-full rounded-xl">
               Sign Out
             </Button>
           </div>

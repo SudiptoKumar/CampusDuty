@@ -107,7 +107,7 @@ export function CurrentClassCard({ classItem, subject, type }: CurrentClassCardP
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold truncate">{subject.name}</h3>
             <p className="text-sm text-muted-foreground">
-              {formatTime(classItem.start_time)} – {formatTime(classItem.end_time)}
+              {formatTime(classItem.start_time)} - {formatTime(classItem.end_time)}
               {classItem.room && (
                 <span className="ml-2">• {classItem.room}</span>
               )}

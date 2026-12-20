@@ -1,0 +1,166 @@
+// Same-origin API client for the Neon-backed endpoints. Replaces
+// direct Supabase queries for migrated features (profile, tasks,
+// subjects, role): failures throw with the server error code so the
+// UI can show a clear error state instead of a blank skeleton.
+/**
+ * Field names only from a server `issues` list. Anything that is not a
+ * plain field path (letters/digits/underscore/dot) is dropped, so a
+ * value can never leak into a toast or log through this channel.
+ */
+export function sanitizeIssueFields(issues: unknown): string[] {
+  if (!Array.isArray(issues)) return [];
+  const fields: string[] = [];
+  for (const issue of issues) {
+    if (typeof issue !== 'string') continue;
+    const field = issue.trim();
+    if (!/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/.test(field)) continue;
+    if (!fields.includes(field)) fields.push(field);
+    if (fields.length >= 8) break;
+  }
+  return fields;
+}
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+  /** Validation field names from the server (never values). */
+  readonly issues: string[];
+  constructor(status: number, code: string, issues?: unknown) {
+    const fields = sanitizeIssueFields(issues);
+    super(
+      code === 'role_pending'
+        ? 'Account pending approval: an admin must assign your role.'
+        : code === 'validation_failed' && fields.length > 0
+          ? `Please check these fields: ${fields.join(', ')}`
+          : `Request failed (${status}): ${code}`,
+    );
+    this.status = status;
+    this.code = code;
+    this.issues = fields;
+  }
+}
+
+export async function apiFetch<T>(path: string, init?: {
+  method?: string;
+  body?: Record<string, unknown>;
+}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      method: init?.method ?? (init?.body ? 'POST' : 'GET'),
+      credentials: 'same-origin',
+      headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
+      body: init?.body ? JSON.stringify(init.body) : undefined,
+    });
+  } catch {
+    throw new ApiError(0, 'network_unavailable');
+  }
+  const data = (await response.json().catch(() => null)) as
+    | (T & { error?: string; issues?: unknown })
+    | null;
+  if (!response.ok) {
+    throw new ApiError(response.status, data?.error ?? 'unknown_error', data?.issues);
+  }
+  return data as T;
+}
+
+type Row = Record<string, unknown>;
+
+// API rows are camelCase (Drizzle); legacy UI expects snake_case.
+export function mapProfile(row: Row): Row {
+  return {
+    ...row,
+    user_id: row.userId,
+    avatar_url: row.avatarUrl ?? null,
+    is_shadow_banned: row.isShadowBanned ?? false,
+    is_soft_deleted: row.isSoftDeleted ?? false,
+    created_at: row.createdAt,
+    updated_at: row.updatedAt,
+    class_alert_minutes: row.classAlertMinutes ?? 5,
+    visit_streak: row.visitStreak ?? 0,
+    total_visits: row.totalVisits ?? 0,
+    onboarding_completed: row.profileSetupCompleted ?? false,
+    profile_setup_completed: row.profileSetupCompleted ?? false,
+  };
+}
+
+export function mapTask(row: Row): Row {
+  return {
+    ...row,
+    user_id: row.userId,
+    subject_id: row.subjectId ?? null,
+    due_date: row.dueDate,
+    due_time: row.dueTime ?? null,
+    is_completed: row.isCompleted ?? false,
+    recurrence_rule: row.recurrenceRule ?? null,
+    created_at: row.createdAt,
+    updated_at: row.updatedAt,
+  };
+}
+
+export function mapSubject(row: Row): Row {
+  return {
+    ...row,
+    user_id: row.userId,
+    teacher_id: row.teacherId ?? null,
+    created_at: row.createdAt,
+    updated_at: row.updatedAt,
+  };
+}
+
+const TASK_TYPES = ['homework', 'exam', 'assignment', 'reminder'];
+
+/**
+ * Legacy snake_case task input -> API camelCase body (allowlist).
+ *
+ * Create and patch allowlists differ: the strict create schema has no
+ * isCompleted (a new task always starts uncompleted, server-set), so
+ * sending the form's is_completed:false made every Add Task fail with
+ * 400 validation_failed. isCompleted is therefore patch-only.
+ * Legacy-only fields (subtasks, attachments, recurrence_rule, color,
+ * user_id, id) are never forwarded in either mode.
+ */
+export function taskBody(
+  input: Row,
+  mode: 'create' | 'patch' = 'patch',
+): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  if (input.title !== undefined) {
+    body.title = typeof input.title === 'string' ? input.title.trim() : input.title;
+  }
+  if (input.due_date !== undefined) {
+    // Accept a full ISO datetime from legacy callers; API wants a date.
+    body.dueDate =
+      typeof input.due_date === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(input.due_date)
+        ? input.due_date.slice(0, 10)
+        : input.due_date;
+  }
+  if (input.due_time !== undefined) {
+    // '' (cleared picker) must become null, not fail the time regex.
+    body.dueTime =
+      typeof input.due_time === 'string' && input.due_time.trim() !== ''
+        ? input.due_time.trim().slice(0, 5)
+        : null;
+  }
+  if (input.subject_id !== undefined) {
+    body.subjectId =
+      input.subject_id && input.subject_id !== 'none' ? input.subject_id : null;
+  }
+  if (input.notes !== undefined) {
+    body.notes =
+      typeof input.notes === 'string' && input.notes.trim() === ''
+        ? null
+        : input.notes;
+  }
+  if (mode === 'patch' && input.is_completed !== undefined) {
+    body.isCompleted = input.is_completed;
+  }
+  if (input.type !== undefined) {
+    body.type = TASK_TYPES.includes(String(input.type)) ? input.type : 'homework';
+  }
+  if (input.priority !== undefined) {
+    body.priority = ['low', 'medium', 'high'].includes(String(input.priority))
+      ? input.priority : 'medium';
+  }
+  return body;
+}

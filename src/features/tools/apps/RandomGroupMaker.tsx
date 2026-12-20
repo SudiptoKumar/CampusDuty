@@ -112,7 +112,7 @@ export default function RandomGroupMaker() {
             ))}
           </AnimatePresence>
           {names.length === 0 && (
-            <p className="text-xs text-muted-foreground py-1">No members yet — add some above</p>
+            <p className="text-xs text-muted-foreground py-1">No members yet - add some above</p>
           )}
         </div>
 

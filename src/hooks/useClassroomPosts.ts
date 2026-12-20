@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { uniqueChannelTopic } from '@/lib/realtime';
 import { toast } from 'sonner';
 import { useEffect } from 'react';
 import { useAuth } from '@/features/auth';
@@ -89,7 +90,7 @@ export function useClassroomPosts() {
 
   useEffect(() => {
     const channel = supabase
-      .channel('classroom-posts-changes')
+      .channel(uniqueChannelTopic('classroom-posts-changes'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'classroom_posts' },
         async (payload) => {
           queryClient.invalidateQueries({ queryKey: ['classroom-posts'] });
@@ -264,7 +265,7 @@ export function usePostReactions(postId: string) {
 
   useEffect(() => {
     const channel = supabase
-      .channel(`reactions-${postId}`)
+      .channel(uniqueChannelTopic(`reactions-${postId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'post_reactions', filter: `post_id=eq.${postId}` },
         () => { queryClient.invalidateQueries({ queryKey: ['post-reactions', postId] }); }
       ).subscribe();
@@ -322,7 +323,7 @@ export function usePostComments(postId: string) {
 
   useEffect(() => {
     const channel = supabase
-      .channel(`comments-${postId}`)
+      .channel(uniqueChannelTopic(`comments-${postId}`))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'post_comments', filter: `post_id=eq.${postId}` },
         () => { queryClient.invalidateQueries({ queryKey: ['post-comments', postId] }); }
       ).subscribe();

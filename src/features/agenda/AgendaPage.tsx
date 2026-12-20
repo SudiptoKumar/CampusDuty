@@ -1,5 +1,5 @@
-import { useState, useMemo } from 'react';
-import { CalendarDays, CheckCircle2, AlertTriangle, Loader2, MoreVertical, Pencil, Trash2, Calendar, SlidersHorizontal, MapPin, ArrowRight, CheckSquare, X, Clock, Target } from 'lucide-react';
+import { useState, useMemo, useCallback } from 'react';
+import { CheckCircle2, AlertTriangle, Loader2, MoreVertical, Pencil, Trash2, Calendar, SlidersHorizontal, MapPin, ArrowRight, CheckSquare, X, Target, Bell, BookOpen, ClipboardList, FileText } from 'lucide-react';
 import { format, isSameDay, isToday, parseISO, startOfDay, addDays, getDay } from 'date-fns';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useTasks, useToggleTaskComplete, useDeleteTask, useBulkUpdateTasks, useBulkDeleteTasks } from '@/hooks/useTasks';
@@ -72,7 +72,7 @@ interface AgendaSettings {
 export function AgendaPage() {
   const { data: subjects } = useSubjects();
   const { data: tasks, isLoading: tasksLoading } = useTasks();
-  const { data: classes, isLoading: classesLoading } = useClasses();
+  const { data: classes } = useClasses();
   const toggleTask = useToggleTaskComplete();
   const deleteTask = useDeleteTask();
   const bulkUpdate = useBulkUpdateTasks();
@@ -88,6 +88,17 @@ export function AgendaPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkPriorityOpen, setBulkPriorityOpen] = useState(false);
   const [deadlinesMode, setDeadlinesMode] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<'all' | 'tasks' | 'exams' | 'reminders'>('all');
+
+  const matchesTypeFilter = useCallback(
+    (task: Task) => {
+      if (typeFilter === 'all') return true;
+      if (typeFilter === 'exams') return task.type === 'exam';
+      if (typeFilter === 'reminders') return task.type === 'reminder';
+      return task.type === 'homework' || task.type === 'assignment';
+    },
+    [typeFilter]
+  );
   const [settings, setSettings] = useState<AgendaSettings>({
     layout: 'agenda',
     showUpcomingClasses: false,
@@ -142,6 +153,7 @@ export function AgendaPage() {
     (tasks ?? []).forEach(task => {
       // Filter based on settings
       if (task.is_completed && !settings.showCompleted) return;
+      if (!matchesTypeFilter(task)) return;
       // Note: showArchived would need an 'archived' field on tasks - skip for now
       
       const dateKey = task.due_date;
@@ -156,7 +168,7 @@ export function AgendaPage() {
     });
     
     // Add class instances if enabled
-    if (settings.showUpcomingClasses) {
+    if (settings.showUpcomingClasses && typeFilter === 'all') {
       classInstances.forEach(instance => {
         const dateKey = instance.date;
         if (!groups[dateKey]) {
@@ -180,7 +192,7 @@ export function AgendaPage() {
     });
     
     return groups;
-  }, [tasks, classInstances, settings.showCompleted, settings.showUpcomingClasses]);
+  }, [tasks, classInstances, settings.showCompleted, settings.showUpcomingClasses, typeFilter, matchesTypeFilter]);
 
   // Get sorted date keys
   const sortedDates = useMemo(() => {
@@ -202,16 +214,16 @@ export function AgendaPage() {
     const today = startOfDay(new Date());
     
     if (isSameDay(date, today)) {
-      return `Today • ${format(date, 'EEEE')} • ${format(date, 'MMM d')}`;
+      return `Today, ${format(date, 'd MMMM')}`;
     }
     
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
     if (isSameDay(date, tomorrow)) {
-      return `Tomorrow • ${format(date, 'EEEE')} • ${format(date, 'MMM d')}`;
+      return `Tomorrow, ${format(date, 'd MMMM')}`;
     }
-    
-    return `${format(date, 'EEEE')} • ${format(date, 'MMM d')}`;
+
+    return `${format(date, 'EEEE')}, ${format(date, 'd MMMM')}`;
   };
   
   const pendingCount = tasks?.filter((t) => !t.is_completed).length ?? 0;
@@ -222,7 +234,7 @@ export function AgendaPage() {
     if (!deadlinesMode || !tasks) return [];
     const today = startOfDay(new Date());
     return tasks
-      .filter(t => !t.is_completed)
+      .filter(t => !t.is_completed && matchesTypeFilter(t))
       .sort((a, b) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime())
       .map(t => {
         const dueDate = new Date(t.due_date);
@@ -233,16 +245,19 @@ export function AgendaPage() {
         else if (diff <= 7) urgency = 'week';
         return { task: t, urgency, diff };
       });
-  }, [deadlinesMode, tasks]);
+  }, [deadlinesMode, tasks, matchesTypeFilter]);
   
   const getTypeIcon = (type: string) => {
     switch (type) {
-      case 'exam': return '📝';
-      case 'assignment': return '📋';
-      case 'reminder': return '🔔';
-      default: return '📚';
+      case 'exam': return FileText;
+      case 'assignment': return ClipboardList;
+      case 'reminder': return Bell;
+      default: return BookOpen;
     }
   };
+
+  const typeLabel = (type: string) =>
+    type.charAt(0).toUpperCase() + type.slice(1);
   
   const handleDelete = async () => {
     if (deleteId) {
@@ -291,7 +306,8 @@ export function AgendaPage() {
   const TaskCard = ({ task, isCompleted }: { task: Task; isCompleted: boolean }) => {
     const subject = getSubject(task.subject_id);
     const overdue = !isCompleted && isOverdue(task.due_date);
-    
+    const TypeIcon = getTypeIcon(task.type);
+
     const handleCardClick = (e: React.MouseEvent) => {
       // Don't open detail if clicking on checkbox or menu
       const target = e.target as HTMLElement;
@@ -304,100 +320,112 @@ export function AgendaPage() {
       }
       setViewTask(task);
     };
-    
-    const cardContent = (
-      <div 
+
+    const pill = isCompleted
+      ? 'Done'
+      : overdue
+        ? 'Overdue'
+        : task.priority === 'high'
+          ? 'High'
+          : task.priority === 'medium'
+            ? 'Medium'
+            : 'Low';
+
+    return (
+      <div
         onClick={handleCardClick}
         className={cn(
-          'surface-card p-4 flex items-start gap-3 group transition-all cursor-pointer hover:bg-muted/30 active:scale-[0.99]',
-          overdue && 'border-destructive/50',
+          'group flex cursor-pointer items-center gap-3 border-b border-border py-4 transition-colors last:border-0 hover:bg-muted/40',
           isCompleted && 'opacity-60',
-          selectionMode && selectedIds.has(task.id) && 'bg-primary/10 border-primary/30'
+          selectionMode && selectedIds.has(task.id) && 'bg-primary/10'
         )}
       >
         {selectionMode ? (
           <Checkbox
             checked={selectedIds.has(task.id)}
             onCheckedChange={() => toggleSelection(task.id)}
-            className="mt-1"
+            aria-label={`Select ${task.title}`}
+            className="h-[26px] w-[26px] shrink-0 rounded-[9px] border-2"
           />
         ) : (
           <Checkbox
             checked={task.is_completed}
-            onCheckedChange={() => toggleTask.mutate({ 
-              id: task.id, 
-              is_completed: !task.is_completed 
+            onCheckedChange={() => toggleTask.mutate({
+              id: task.id,
+              is_completed: !task.is_completed
             })}
-            className="mt-1"
+            aria-label={`Mark ${task.title} ${task.is_completed ? 'not done' : 'done'}`}
+            className="h-[26px] w-[26px] shrink-0 rounded-[9px] border-2"
           />
         )}
-        
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start gap-2">
-            <span>{getTypeIcon(task.type)}</span>
-            <div className="flex-1 min-w-0">
-              <h3 className={cn("font-medium", isCompleted && "line-through")}>
-                {task.title}
-              </h3>
-              {subject && (
-                <div className="flex items-center gap-2 mt-1">
-                  <div 
-                    className="w-2 h-2 rounded-full" 
-                    style={{ backgroundColor: subject.color }}
-                  />
-                  <span className="text-sm text-muted-foreground">
-                    {subject.name}
-                  </span>
-                </div>
-              )}
-              {task.notes && !isCompleted && (
-                <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                  {task.notes}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-        
-        <div className="flex flex-col items-end gap-1">
-          <div className="flex items-center gap-1">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className={`p-1 rounded-lg hover:bg-muted transition-all ${!isMobile ? 'opacity-0 group-hover:opacity-100' : ''}`}>
-                  <MoreVertical className="w-4 h-4" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-popover border border-border z-50">
-                <DropdownMenuItem onClick={() => setEditTask(task)}>
-                  <Pencil className="w-4 h-4 mr-2" />
-                  Edit
-                </DropdownMenuItem>
-                <DropdownMenuItem 
-                  className="text-destructive focus:text-destructive"
-                  onClick={() => setDeleteId(task.id)}
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          {task.due_time && (
-            <span className="text-xs text-muted-foreground">
-              {task.due_time}
+
+        <div className="min-w-0 flex-1">
+          <h3 className={cn('flex items-center gap-2 truncate font-semibold', isCompleted && 'line-through')}>
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: subject?.color || 'hsl(var(--primary))' }}
+              aria-hidden="true"
+            />
+            <span className="truncate">{task.title}</span>
+          </h3>
+          <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+            <TypeIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {subject ? `${subject.name} · ` : ''}{typeLabel(task.type)}
+              {task.due_time ? ` · ${formatTime(task.due_time)}` : ''}
             </span>
-          )}
-          {task.priority === 'high' && !isCompleted && (
-            <AlertTriangle className="w-4 h-4 text-destructive" />
+          </p>
+          {task.notes && !isCompleted && (
+            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{task.notes}</p>
           )}
         </div>
+
+        <span
+          className={cn(
+            'shrink-0 rounded-full px-2 py-1 text-xs font-bold',
+            overdue && !isCompleted
+              ? 'bg-destructive/10 text-destructive'
+              : 'bg-primary/10 text-primary'
+          )}
+        >
+          {pill}
+        </span>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={`More actions for ${task.title}`}
+              className={cn(
+                'grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors hover:bg-muted',
+                !isMobile && 'opacity-0 focus-visible:opacity-100 group-hover:opacity-100'
+              )}
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="z-50 border border-border bg-popover">
+            <DropdownMenuItem onClick={() => setEditTask(task)}>
+              <Pencil className="mr-2 h-4 w-4" />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => setDeleteId(task.id)}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     );
-    
-    return <div className="rounded-xl stagger-item">{cardContent}</div>;
   };
 
-  const isLoading = tasksLoading || classesLoading;
+  // Tasks are migrated to the Neon API; classes still come from the
+  // legacy Supabase query. Never hold the task list hostage to that
+  // query settling - class instances simply appear when it resolves.
+  const isLoading = tasksLoading;
 
   if (isLoading) {
     return (
@@ -407,53 +435,70 @@ export function AgendaPage() {
     );
   }
 
+  const iconButtonClass =
+    'grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-border bg-card transition-colors hover:bg-muted';
+  const filters = [
+    { id: 'all', label: 'All' },
+    { id: 'tasks', label: 'Tasks' },
+    { id: 'exams', label: 'Exams' },
+    { id: 'reminders', label: 'Reminders' },
+  ] as const;
+
   return (
-    <div className="flex flex-col h-full">
-      {/* Header with icons */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-border">
+    <div className="mx-auto flex h-full w-full max-w-3xl flex-col px-5 md:px-8">
+      <header className="flex items-center justify-between gap-3 pb-5 pt-6">
         {selectionMode ? (
-          <>
-            <div className="flex items-center gap-2">
-              <button onClick={exitSelectionMode} className="p-2 rounded-lg hover:bg-muted">
-                <X className="w-5 h-5" />
-              </button>
-              <span className="font-medium">{selectedIds.size} selected</span>
-            </div>
-          </>
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={exitSelectionMode} aria-label="Exit selection" className={iconButtonClass}>
+              <X className="h-5 w-5" />
+            </button>
+            <span className="font-display text-lg font-bold">{selectedIds.size} selected</span>
+          </div>
         ) : (
           <>
-            <h1 className="text-xl font-bold">Agenda</h1>
-            <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <h1 className="font-display text-3xl font-bold leading-tight">Agenda</h1>
+              <p className="mt-1 truncate text-sm text-muted-foreground">
+                {pendingCount} pending {pendingCount === 1 ? 'task' : 'tasks'} · {completedCount} done
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
               <button
+                type="button"
                 onClick={() => setDeadlinesMode(!deadlinesMode)}
-                className={cn(
-                  "p-2 rounded-lg transition-all",
-                  deadlinesMode ? "bg-primary/10 text-primary" : "hover:bg-muted text-muted-foreground"
-                )}
+                aria-pressed={deadlinesMode}
+                className={cn(iconButtonClass, deadlinesMode && 'border-primary bg-primary text-primary-foreground hover:bg-primary')}
                 title="Deadlines view"
+                aria-label="Deadlines view"
               >
-                <Target className="w-5 h-5" />
+                <Target className="h-5 w-5" />
               </button>
               <button
+                type="button"
                 onClick={() => setSelectionMode(true)}
-                className="p-2 rounded-lg hover:bg-muted transition-all"
+                className={iconButtonClass}
                 title="Select tasks"
+                aria-label="Select tasks"
               >
-                <CheckSquare className="w-5 h-5 text-muted-foreground" />
+                <CheckSquare className="h-5 w-5" />
               </button>
               <button
+                type="button"
                 onClick={handleGoToToday}
-                className="p-2 rounded-lg hover:bg-muted transition-all"
+                className={iconButtonClass}
                 title="Go to today"
+                aria-label="Go to today"
               >
-                <Calendar className="w-5 h-5 text-muted-foreground" />
+                <Calendar className="h-5 w-5" />
               </button>
               <button
+                type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="p-2 rounded-lg hover:bg-muted transition-all"
-                title="Settings"
+                className={iconButtonClass}
+                title="Agenda settings"
+                aria-label="Agenda settings"
               >
-                <SlidersHorizontal className="w-5 h-5 text-muted-foreground" />
+                <SlidersHorizontal className="h-5 w-5" />
               </button>
             </div>
           </>
@@ -461,13 +506,32 @@ export function AgendaPage() {
       </header>
 
       {/* Week Strip */}
-      <AgendaWeekStrip 
-        selectedDate={selectedDate} 
-        onDateSelect={setSelectedDate} 
+      <AgendaWeekStrip
+        selectedDate={selectedDate}
+        onDateSelect={setSelectedDate}
       />
 
+      <div className="flex gap-2 overflow-x-auto py-4 scrollbar-hide" role="group" aria-label="Filter agenda">
+        {filters.map((filter) => (
+          <button
+            key={filter.id}
+            type="button"
+            aria-pressed={typeFilter === filter.id}
+            onClick={() => setTypeFilter(filter.id)}
+            className={cn(
+              'h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
+              typeFilter === filter.id
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-card hover:bg-muted'
+            )}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+
       {/* Items List by Date */}
-      <div className="flex-1 overflow-y-auto pb-24">
+      <div className="flex-1 overflow-y-auto pb-6">
         {/* Deadlines Mode */}
         {deadlinesMode ? (
           deadlineItems.length > 0 ? (
@@ -485,18 +549,18 @@ export function AgendaPage() {
                 const label = labels[urgency];
                 return (
                   <div key={urgency}>
-                    <div className="px-4 py-3 bg-muted/30 sticky top-0 z-10 flex items-center gap-2">
+                    <div className="sticky top-0 z-10 flex items-center gap-2 bg-background py-3">
                       <div className={cn(
                         "w-2 h-2 rounded-full",
                         urgency === 'overdue' ? 'bg-destructive' :
                         urgency === 'today' ? 'bg-orange-500' :
                         urgency === 'week' ? 'bg-yellow-500' : 'bg-muted-foreground'
                       )} />
-                      <h2 className={cn("text-sm font-medium", label.color)}>
+                      <h2 className={cn("font-display text-lg font-bold", label.color)}>
                         {label.text} ({items.length})
                       </h2>
                     </div>
-                    <div className="divide-y divide-border">
+                    <div className="cd-card px-4 py-1">
                       {items.map(({ task }) => (
                         <TaskCard key={task.id} task={task} isCompleted={false} />
                       ))}
@@ -506,7 +570,7 @@ export function AgendaPage() {
               })}
             </div>
           ) : (
-            <div className="p-4">
+            <div>
               <EmptyState
                 icon={<Target className="w-8 h-8" />}
                 title="No deadlines"
@@ -524,14 +588,14 @@ export function AgendaPage() {
               return (
                 <div key={dateKey}>
                   {/* Date Header */}
-                  <div className="px-4 py-3 bg-muted/30 sticky top-0 z-10">
-                    <h2 className="text-sm font-medium text-muted-foreground">
+                  <div className="sticky top-0 z-10 bg-background py-3">
+                    <h2 className="font-display text-lg font-bold">
                       {getDateLabel(dateKey)}
                     </h2>
                   </div>
-                  
+
                   {/* Items for this date */}
-                  <div className="divide-y divide-border">
+                  <div className="cd-card px-4 py-1">
                     {items.map((item) => {
                       if (item.type === 'task') {
                         return (
@@ -547,32 +611,39 @@ export function AgendaPage() {
                         if (!subject) return null;
                         
                         return (
-                          <div 
+                          <div
                             key={item.id}
-                            className="surface-card p-4 flex items-center gap-3"
+                            className="flex items-center gap-3 border-b border-border py-4 last:border-0"
                           >
-                            <div 
-                              className="w-1 h-12 rounded-full shrink-0"
-                              style={{ backgroundColor: subject.color }}
+                            <span className="w-12 shrink-0 text-sm tabular-nums text-muted-foreground">
+                              {item.classData.start_time.slice(0, 5)}
+                            </span>
+                            <span
+                              className="h-3 w-3 shrink-0 rounded-full border-[3px] border-border bg-card"
+                              style={{ borderColor: subject.color }}
+                              aria-hidden="true"
                             />
-                            <div className="flex-1 min-w-0">
-                              <h3 className="font-medium">{subject.name}</h3>
-                              <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                            <div className="min-w-0 flex-1">
+                              <h3 className="flex items-center gap-2 truncate font-semibold">
+                                <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: subject.color }} aria-hidden="true" />
+                                <span className="truncate">{subject.name}</span>
+                              </h3>
+                              <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
                                 <span>{formatTime(item.classData.start_time)}</span>
-                                <ArrowRight className="w-3 h-3" />
+                                <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                                 <span>{formatTime(item.classData.end_time)}</span>
                                 {item.classData.room && (
                                   <>
-                                    <span className="mx-1">•</span>
-                                    <MapPin className="w-3 h-3" />
-                                    <span>{item.classData.room}</span>
+                                    <span aria-hidden="true">·</span>
+                                    <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                    <span className="truncate">{item.classData.room}</span>
                                   </>
                                 )}
-                              </div>
+                              </p>
                             </div>
-                            <div className="text-xs text-primary font-medium px-2 py-1 rounded-full bg-primary/10">
+                            <span className="shrink-0 rounded-full bg-primary/10 px-2 py-1 text-xs font-bold text-primary">
                               Class
-                            </div>
+                            </span>
                           </div>
                         );
                       }
@@ -583,7 +654,7 @@ export function AgendaPage() {
             })}
           </div>
         ) : (
-          <div className="p-4">
+          <div>
             <EmptyState
               icon={<CheckCircle2 className="w-8 h-8" />}
               title="All caught up!"
@@ -598,7 +669,7 @@ export function AgendaPage() {
 
       {/* Bulk Actions Bar */}
       {selectionMode && selectedIds.size > 0 && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 p-2 rounded-2xl bg-card border border-border shadow-xl md:bottom-8">
+        <div className="fixed bottom-[calc(96px+env(safe-area-inset-bottom))] left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-xl md:bottom-8">
           <button
             onClick={handleBulkComplete}
             disabled={bulkUpdate.isPending}
@@ -627,7 +698,7 @@ export function AgendaPage() {
 
       {/* Bulk Priority Picker */}
       {bulkPriorityOpen && (
-        <div className="fixed bottom-36 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 p-3 rounded-2xl bg-card border border-border shadow-xl md:bottom-24">
+        <div className="fixed bottom-[calc(160px+env(safe-area-inset-bottom))] left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-xl md:bottom-24">
           {(['low', 'medium', 'high'] as const).map((p) => (
             <button
               key={p}

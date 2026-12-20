@@ -257,7 +257,7 @@ const MarkdownTextarea = forwardRef<MarkdownTextareaHandle, MarkdownTextareaProp
           style={{ minHeight, maxHeight, '--editor-line-height': minHeight } as React.CSSProperties}
         />
 
-        {/* Bottom toolbar — colorful icon pills, conditionally shown */}
+        {/* Bottom toolbar - colorful icon pills, conditionally shown */}
         {showToolbar && (
           <div className="flex items-center gap-1.5 px-1 py-1.5 overflow-x-auto scrollbar-hide">
             {TOOLBAR_ACTIONS.map((action, i) => (

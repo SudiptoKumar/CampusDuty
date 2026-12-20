@@ -16,7 +16,7 @@ export function OfflineBanner() {
         >
           <div className="flex items-center justify-center gap-2 px-4 py-2 bg-amber-500/15 text-amber-600 dark:text-amber-400 text-sm border-b border-amber-500/20">
             <WifiOff className="w-4 h-4" />
-            <span>You're offline — showing cached data</span>
+            <span>You're offline - showing cached data</span>
             <span className="mx-1">·</span>
             <BookOpen className="w-3.5 h-3.5" />
             <span className="text-xs">Notes, Schedule & Flashcards available</span>

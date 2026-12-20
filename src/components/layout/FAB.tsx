@@ -11,6 +11,8 @@ import { AddTaskForm } from '@/features/agenda/components/AddTaskForm';
 interface FABProps {
   action: string;
   label: string;
+  /** 'nav' renders the raised centre button of the mobile bottom nav. */
+  variant?: 'fab' | 'nav';
 }
 
 interface QuickAddOption {
@@ -26,7 +28,7 @@ const quickAddOptions: QuickAddOption[] = [
   { id: 'homework', label: 'Homework', icon: BookOpen, taskType: 'homework' },
 ];
 
-export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label }, ref) => {
+export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label, variant = 'fab' }, ref) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeForm, setActiveForm] = useState<string | null>(null);
   const [selectedTaskType, setSelectedTaskType] = useState<string | null>(null);
@@ -89,7 +91,12 @@ export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label }, r
       <AnimatePresence>
         {isOpen && (
           <div 
-            className="fixed right-4 bottom-24 z-50 flex flex-col items-end gap-3"
+            className={cn(
+              'fixed z-50 flex flex-col gap-3',
+              variant === 'nav'
+                ? 'bottom-28 left-1/2 -translate-x-1/2 items-center'
+                : 'bottom-24 right-4 items-end'
+            )}
             role="menu"
             aria-label="Quick add options"
           >
@@ -115,7 +122,7 @@ export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label }, r
                   whileTap={{ scale: 0.95 }}
                 >
                   <motion.span 
-                    className="text-sm font-medium text-white/90 bg-black/40 backdrop-blur-sm px-3 py-1.5 rounded-lg"
+                    className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-semibold text-foreground shadow-sm"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: (quickAddOptions.length - 1 - index) * 0.05 + 0.1 }}
@@ -123,7 +130,7 @@ export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label }, r
                   >
                     {option.label}
                   </motion.span>
-                  <div className="w-12 h-12 rounded-xl bg-muted/90 backdrop-blur-sm flex items-center justify-center shadow-lg border border-border/50">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card shadow-lg">
                     <Icon className="w-5 h-5 text-foreground/80" aria-hidden="true" />
                   </div>
                 </motion.button>
@@ -137,7 +144,11 @@ export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label }, r
       <motion.button
         ref={ref}
         onClick={handleClick}
-        className="fab z-50"
+        className={cn(
+          variant === 'nav'
+            ? 'relative z-10 -mt-6 grid h-[52px] w-[52px] place-items-center rounded-full border-4 border-background bg-primary text-primary-foreground shadow-[0_10px_24px_rgba(21,128,61,0.3)]'
+            : 'fab z-50'
+        )}
         aria-label={isOpen ? 'Close quick add menu' : label}
         aria-expanded={isOpen}
         aria-haspopup="menu"

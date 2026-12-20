@@ -46,7 +46,7 @@ export function PersonalStep({ profile, onNext }: Props) {
       </div>
       <h2 className="text-2xl font-bold text-center mb-1">Personal Touch</h2>
       <p className="text-muted-foreground text-sm text-center mb-8">
-        These are totally optional – add what you like
+        These are totally optional - add what you like
       </p>
 
       <div className="space-y-5 mb-8">

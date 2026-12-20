@@ -1,0 +1,46 @@
+<!doctype html><html lang="en" class="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Duty foundation showcase</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<link rel="stylesheet" href="../../src/styles/globals.css">
+<style>
+body{background:var(--cd-background);color:var(--cd-text);font-family:var(--cd-font-sans);margin:0;padding:var(--cd-space-24)}
+main{max-width:var(--cd-container);margin:auto;display:grid;gap:var(--cd-space-16)}
+.card{background:var(--cd-surface);border:1px solid var(--cd-border);border-radius:var(--cd-radius-lg);padding:var(--cd-space-24);box-shadow:var(--cd-shadow-md)}
+h1{font-size:var(--cd-text-30);line-height:var(--cd-leading-heading);margin:0}
+h2{font-size:var(--cd-text-20);margin:0 0 var(--cd-space-12)}
+p{color:var(--cd-text-muted);font-size:var(--cd-text-16);line-height:var(--cd-leading-body)}
+button{min-height:var(--cd-touch-target);min-width:var(--cd-touch-target);padding:0 var(--cd-space-24);border-radius:var(--cd-radius-md);border:1px solid var(--cd-border);background:var(--cd-surface);color:var(--cd-text);font-size:var(--cd-text-16);cursor:pointer}
+button.primary{background:var(--cd-accent);color:var(--cd-accent-foreground);border-color:var(--cd-accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--cd-focus-ring);outline-offset:2px}
+label{display:block;font-size:var(--cd-text-14);margin:var(--cd-space-12) 0 var(--cd-space-4)}
+input,select{display:block;width:100%;min-height:var(--cd-touch-target);font-size:var(--cd-text-16);border:1px solid var(--cd-border);border-radius:var(--cd-radius-md);background:var(--cd-surface);color:var(--cd-text);padding:0 var(--cd-space-12);box-sizing:border-box}
+.row{display:flex;gap:var(--cd-space-12);flex-wrap:wrap;align-items:center}
+.ok{color:var(--cd-success)} .err{color:var(--cd-error)} .warn{color:var(--cd-warning)}
+dialog{border:1px solid var(--cd-border);border-radius:var(--cd-radius-lg);background:var(--cd-surface);color:var(--cd-text);padding:var(--cd-space-24);max-width:min(480px,90vw)}
+.motion{transition:transform var(--cd-duration) var(--cd-ease)}
+@media (prefers-reduced-motion: reduce){.motion{transition:none}}
+</style></head><body><main>
+<section class="card"><h1>Campus Duty foundation</h1>
+<p>Today: 3 classes, 2 tasks due. Attendance 86%.</p>
+<p lang="bn">আজকের ক্লাস ও কাজের তালিকা এখানে দেখুন।</p>
+<div class="row"><button class="primary motion" id="open-dialog" type="button">Open dialog</button>
+<button type="button">Secondary</button><button type="button" disabled>Disabled</button></div></section>
+<section class="card"><h2>Form states</h2>
+<label for="t">Task title</label><input id="t" value="Read chapter 4">
+<label for="s">Subject</label><select id="s"><option>Finance</option><option>Marketing</option></select>
+<p class="ok">Saved. Task added to agenda.</p>
+<p class="err" role="alert">Error: due date is required. Your input is kept.</p>
+<p class="warn">Empty: no classes today. Add a class to start.</p>
+<div class="row"><button class="primary" type="button">Save task</button></div></section>
+<dialog id="dlg" aria-labelledby="dlg-title"><h2 id="dlg-title">Confirm delete</h2>
+<p>This task will be removed. This cannot be undone.</p>
+<div class="row"><button type="button" id="dlg-cancel">Cancel</button>
+<button class="primary" type="button" id="dlg-confirm">Delete task</button></div></dialog>
+</main><script>
+const dlg=document.getElementById('dlg');
+document.getElementById('open-dialog').addEventListener('click',()=>{dlg.showModal();document.getElementById('dlg-cancel').focus();});
+document.getElementById('dlg-cancel').addEventListener('click',()=>dlg.close());
+document.getElementById('dlg-confirm').addEventListener('click',()=>dlg.close());
+</script></body></html>

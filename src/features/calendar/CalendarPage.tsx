@@ -16,19 +16,21 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChevronLeft, ChevronRight, Loader2, ArrowRight, CalendarDays, Clock, MapPin, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { PageHeader, pageCardClassName } from '@/components/shared/PageHeader';
 
 // Event type colors
+// Token colours only (see src/styles/tokens.css + premium token remap).
 const EVENT_TYPE_COLORS = {
-  exam: '#ef4444',       // Red
-  assignment: '#3b82f6', // Blue
-  homework: '#3b82f6',   // Blue (same as assignment)
-  reminder: '#a855f7',   // Purple
-  class: '#22c55e',      // Green
+  exam: 'hsl(var(--destructive))',
+  assignment: 'var(--cd-info)',
+  homework: 'var(--cd-info)',
+  reminder: 'var(--cd-warning)',
+  class: 'hsl(var(--primary))',
 } as const;
 
 const getEventColor = (type: string, eventType: 'task' | 'class') => {
   if (eventType === 'class') return EVENT_TYPE_COLORS.class;
-  return EVENT_TYPE_COLORS[type as keyof typeof EVENT_TYPE_COLORS] || '#6b7280';
+  return EVENT_TYPE_COLORS[type as keyof typeof EVENT_TYPE_COLORS] || 'hsl(var(--muted-foreground))';
 };
 
 export function CalendarPage() {
@@ -84,7 +86,7 @@ export function CalendarPage() {
     }
     
     if (dayCampusEvents.length > 0) {
-      eventTypes.set('campus_event', { id: 'campus_event', color: '#a855f7', type: 'task' });
+      eventTypes.set('campus_event', { id: 'campus_event', color: 'var(--cd-warning)', type: 'task' });
     }
     
     dayTasks.forEach((task) => {
@@ -118,20 +120,19 @@ export function CalendarPage() {
 
   return (
     <div className="p-4 md:p-6 lg:p-8 pb-24">
-      <header className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Calendar</h1>
-          <p className="text-muted-foreground text-sm">
-            {format(currentMonth, 'MMMM yyyy')}
-          </p>
-        </div>
-        
-        <div className="flex gap-2">
+      <PageHeader
+        icon={CalendarDays}
+        title="Calendar"
+        description={format(currentMonth, 'MMMM yyyy')}
+        className="mb-6"
+        actions={<>
           <Button 
             variant="ghost" 
             size="icon"
             onClick={handleGoToToday}
             title="Go to today"
+            aria-label="Go to today"
+            className="h-10 w-10 rounded-xl"
           >
             <CalendarDays className="w-5 h-5" />
           </Button>
@@ -139,6 +140,8 @@ export function CalendarPage() {
             variant="outline" 
             size="icon"
             onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
+            aria-label="Previous month"
+            className="h-10 w-10 rounded-xl"
           >
             <ChevronLeft className="w-4 h-4" />
           </Button>
@@ -146,14 +149,16 @@ export function CalendarPage() {
             variant="outline" 
             size="icon"
             onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+            aria-label="Next month"
+            className="h-10 w-10 rounded-xl"
           >
             <ChevronRight className="w-4 h-4" />
           </Button>
-        </div>
-      </header>
+        </>}
+      />
       
       {/* Calendar Grid */}
-      <div className="surface-card p-4">
+      <div className={`${pageCardClassName} p-4 sm:p-5`}>
         {/* Day headers */}
         <div className="grid grid-cols-7 gap-1 mb-2">
           {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
@@ -182,7 +187,7 @@ export function CalendarPage() {
                   'aspect-square rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all relative',
                   'hover:bg-muted',
                   isToday && !isSelected && 'bg-primary text-primary-foreground',
-                  isSelected && 'bg-primary/20 text-primary ring-2 ring-primary',
+                  isSelected && 'bg-primary/10 text-primary ring-2 ring-inset ring-primary',
                   !isSameMonth(day, currentMonth) && 'opacity-30'
                 )}
               >
@@ -214,10 +219,10 @@ export function CalendarPage() {
           {selectedDateTasks.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <span className="bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded-full">
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground">
                   {selectedDateTasks.length}
                 </span>
-                <h2 className="font-semibold">Your events</h2>
+                <h2 className="font-semibold tracking-tight">Your events</h2>
                 <span className="ml-auto text-sm text-muted-foreground">
                   {format(selectedDate, 'M/d/yy')}
                 </span>
@@ -230,7 +235,7 @@ export function CalendarPage() {
                   return (
                     <div 
                       key={task.id}
-                      className="surface-card p-4 flex items-center gap-3"
+                      className={`${pageCardClassName} flex items-center gap-3 p-4 sm:p-5`}
                     >
                       <Checkbox
                         checked={task.is_completed}
@@ -292,7 +297,7 @@ export function CalendarPage() {
               return (
                 <div 
                   key={cls.id}
-                  className="surface-card p-4 relative overflow-hidden"
+                  className={`${pageCardClassName} relative overflow-hidden p-4 sm:p-5`}
                 >
                   <div className="flex items-start gap-3">
                     <div 
@@ -307,13 +312,13 @@ export function CalendarPage() {
                           {formatTimeDisplay(cls.end_time)}
                         </p>
                         {isOngoing && (
-                          <span className="flex items-center gap-1 text-xs text-green-500 font-medium">
+                          <span className="flex items-center gap-1 text-xs font-medium text-primary">
                             <Clock className="w-3 h-3" />
                             Now
                           </span>
                         )}
                         {isStartingSoon && (
-                          <span className="flex items-center gap-1 text-xs text-amber-500 font-medium">
+                          <span className="flex items-center gap-1 text-xs font-medium text-[var(--cd-warning)]">
                             <Clock className="w-3 h-3" />
                             Soon
                           </span>
@@ -350,10 +355,10 @@ export function CalendarPage() {
                 {isToday && ongoingClasses.length > 0 && (
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground">
                         {ongoingClasses.length}
                       </span>
-                      <h2 className="font-semibold text-green-600 dark:text-green-400">Right now</h2>
+                      <h2 className="font-semibold tracking-tight">Right now</h2>
                     </div>
                     <div className="space-y-2">
                       {ongoingClasses.map(renderClassCard)}
@@ -365,10 +370,10 @@ export function CalendarPage() {
                 {isToday && upcomingClasses.length > 0 && (
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded-full">
+                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground">
                         {upcomingClasses.length}
                       </span>
-                      <h2 className="font-semibold">Coming up</h2>
+                      <h2 className="font-semibold tracking-tight">Coming up</h2>
                     </div>
                     <div className="space-y-2">
                       {upcomingClasses.map(renderClassCard)}
@@ -380,10 +385,10 @@ export function CalendarPage() {
                 {isToday && pastClasses.length > 0 && (
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="bg-muted text-muted-foreground text-xs font-bold px-2 py-1 rounded-full">
+                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-muted px-2 text-xs font-bold text-muted-foreground">
                         {pastClasses.length}
                       </span>
-                      <h2 className="font-semibold text-muted-foreground">Earlier today</h2>
+                      <h2 className="font-semibold tracking-tight text-muted-foreground">Earlier today</h2>
                     </div>
                     <div className="space-y-2 opacity-60">
                       {pastClasses.map(renderClassCard)}
@@ -395,10 +400,10 @@ export function CalendarPage() {
                 {!isToday && (
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="bg-primary text-primary-foreground text-xs font-bold px-2 py-1 rounded-full">
+                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-xs font-bold text-primary-foreground">
                         {selectedDateClasses.length}
                       </span>
-                      <h2 className="font-semibold">Your classes</h2>
+                      <h2 className="font-semibold tracking-tight">Your classes</h2>
                     </div>
                     <div className="space-y-2">
                       {classesWithStatus.map(renderClassCard)}
@@ -413,18 +418,18 @@ export function CalendarPage() {
           {selectedDateEvents.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <span className="bg-purple-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-secondary px-2 text-xs font-bold text-secondary-foreground">
                   {selectedDateEvents.length}
                 </span>
-                <h2 className="font-semibold text-purple-600 dark:text-purple-400">Campus Events</h2>
+                <h2 className="font-semibold tracking-tight">Campus Events</h2>
               </div>
               <div className="space-y-2">
                 {selectedDateEvents.map((event) => (
-                  <div key={event.id} className="surface-card p-4 relative overflow-hidden border-l-4 border-purple-500">
+                  <div key={event.id} className={`${pageCardClassName} relative overflow-hidden p-4 sm:p-5`}>
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <Sparkles className="w-4 h-4 text-purple-500" />
+                          <Sparkles className="h-4 w-4 text-primary" />
                           <p className="font-medium text-sm">{event.title}</p>
                         </div>
                         {event.description && <p className="text-xs text-muted-foreground mt-1">{event.description}</p>}
@@ -454,7 +459,7 @@ export function CalendarPage() {
 
           {/* Empty State */}
           {selectedDateTasks.length === 0 && selectedDateClasses.length === 0 && selectedDateEvents.length === 0 && (
-            <div className="surface-card p-6 text-center space-y-2">
+            <div className={`${pageCardClassName} space-y-2 p-6 text-center sm:p-8`}>
               <CalendarDays className="w-10 h-10 mx-auto text-muted-foreground/60" />
               <p className="text-muted-foreground font-medium">No events or classes for this day</p>
               <p className="text-xs text-muted-foreground/80 max-w-xs mx-auto">

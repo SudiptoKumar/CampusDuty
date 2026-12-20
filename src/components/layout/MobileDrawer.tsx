@@ -11,18 +11,14 @@ import {
   User,
   Bell,
   Shield,
-  GraduationCap,
   Store,
   ShoppingBag
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useAppStore } from '@/store/appStore';
 import { usePermission } from '@/hooks/usePermission';
 import { useUnreadClassroomPosts } from '@/hooks/useUnreadClassroomPosts';
 import { useUnreadNotificationCount } from '@/hooks/useAppNotifications';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { LiquidEffectAnimation } from '@/components/ui/liquid-effect-animation';
 
 interface NavItem {
   path: string;
@@ -58,7 +54,6 @@ interface MobileDrawerProps {
 
 export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   const location = useLocation();
-  const settings = useAppStore((state) => state.settings);
   const { isCR, isAdmin } = usePermission('cr');
   
   // Get unread counts for notification dots
@@ -82,20 +77,19 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={onClose}>
       <SheetContent side="left" className="w-72 p-0 bg-sidebar border-sidebar-border flex flex-col overflow-hidden">
-        <LiquidEffectAnimation metalness={0.9} roughness={0.15} displacementScale={2} />
-        <div className="absolute inset-0 bg-sidebar/85 backdrop-blur-sm z-[1]" />
-        <SheetHeader className="h-16 flex flex-row items-center justify-between px-4 border-b border-sidebar-border flex-shrink-0 relative z-[2]">
+        <SheetHeader className="flex h-[72px] shrink-0 flex-row items-center justify-between border-b border-sidebar-border px-5">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary text-primary-foreground">
-              <GraduationCap className="w-5 h-5" />
+            <img src="/logo.svg" width={44} height={44} alt="Campus Duty" className="h-11 w-11 rounded-[22%]" />
+            <div className="text-left leading-tight">
+              <SheetTitle className="font-display text-[17px] font-bold text-sidebar-foreground">
+                Campus Duty
+              </SheetTitle>
+              <p className="text-xs text-muted-foreground">Student planner</p>
             </div>
-            <SheetTitle className="font-semibold text-lg text-sidebar-foreground">
-              Campus Duty
-            </SheetTitle>
           </div>
         </SheetHeader>
         
-        <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto relative z-[2]">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           {filteredNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -107,24 +101,19 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                 to={item.path}
                 onClick={onClose}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all duration-200 touch-target',
-                  'active:bg-white/5',
-                  isActive 
-                    ? 'bg-primary/10 text-primary' 
-                    : 'text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent'
+                  'flex h-12 items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition-colors',
+                  isActive
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
                 )}
               >
-                <motion.div
-                  initial={false}
-                  animate={isActive ? { scale: [1, 1.25, 1], rotate: [0, -8, 8, 0] } : { scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-                >
-                  <Icon className={cn('w-5 h-5', isActive && 'text-primary')} />
-                </motion.div>
-                <span className="flex-1">{item.label}</span>
+                <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl', isActive ? 'bg-white/15' : 'bg-muted')}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 {/* Single notification dot on right side */}
                 {showDot && !isActive && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_2px_rgba(239,68,68,0.5)]" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-destructive" aria-label="Unread updates" />
                 )}
               </NavLink>
             );
