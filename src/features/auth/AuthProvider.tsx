@@ -20,6 +20,7 @@ import {
 } from '@/lib/firebase';
 import { apiFetch } from '@/lib/api';
 import { cleanDisplayName } from '@/lib/display-name';
+import { requestPremiumAuthEmail } from '@/lib/auth-email';
 
 // Minimal functional wiring to self-hosted Better Auth (Stage 1.9 fix).
 // Existing UI unchanged (Stage 2A redesign still held); only the
@@ -231,7 +232,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await updateProfile(credential.user, { displayName });
           await credential.user.reload();
         }
-        await sendEmailVerification(credential.user);
+        const idToken = await credential.user.getIdToken().catch(() => undefined);
+        const premiumSent = await requestPremiumAuthEmail('send-verify', email, {
+          idToken,
+          name: displayName || undefined,
+        });
+        if (!premiumSent) await sendEmailVerification(credential.user);
         await firebaseSignOut(fbAuth);
         applySession(null);
         return { error: null, needsVerification: true };
@@ -271,7 +277,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const credential = await signInWithEmailAndPassword(fbAuth, email, password);
         if (!credential.user.emailVerified) {
-          await sendEmailVerification(credential.user).catch(() => undefined);
+          const idToken = await credential.user.getIdToken().catch(() => undefined);
+          const premiumSent = await requestPremiumAuthEmail('send-verify', email, {
+            idToken,
+            name: cleanDisplayName(credential.user.displayName) || undefined,
+          });
+          if (!premiumSent) {
+            await sendEmailVerification(credential.user).catch(() => undefined);
+          }
           await firebaseSignOut(fbAuth);
           return { error: new Error(EMAIL_NOT_VERIFIED_MESSAGE) };
         }
@@ -310,7 +323,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const fbAuth = getFirebaseAuth();
     if (!fbAuth) return { error: new Error('Password reset is not configured yet.') };
     try {
-      await sendPasswordResetEmail(fbAuth, email);
+      const premiumSent = await requestPremiumAuthEmail('send-reset', email);
+      if (!premiumSent) await sendPasswordResetEmail(fbAuth, email);
       return { error: null };
     } catch (error) {
       // Do not reveal whether the account exists.
