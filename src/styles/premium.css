@@ -7,3 +7,14 @@ h1,h2,h3,.font-display{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-s
 .cd-card{background:var(--cd-surface);border:1px solid var(--cd-line);border-radius:20px}
 .cd-hero{background:var(--cd-deep);color:#fff;border-radius:24px;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);background-size:18px 18px}
 button,a{-webkit-tap-highlight-color:transparent}
+
+.cd-loading{min-height:100dvh;display:grid;place-items:center;background:var(--cd-bg);color:var(--cd-ink);padding:24px}
+.cd-loading__center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cd-loading__logo{width:88px;height:88px;border-radius:22%;box-shadow:0 16px 40px rgba(11,61,36,.18)}
+.cd-loading__name{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:20px 0 0}
+.cd-loading__sub{font-size:14px;color:var(--cd-muted);margin:6px 0 0}
+.cd-loading__track{width:132px;height:4px;border-radius:999px;background:var(--cd-line);overflow:hidden;margin-top:28px}
+.cd-loading__track span{display:block;width:44px;height:100%;border-radius:999px;background:var(--cd-green);animation:cd-loading-slide 1.1s ease-in-out infinite alternate}
+.dark .cd-loading__track span{background:var(--cd-signal)}
+@keyframes cd-loading-slide{from{transform:translateX(0)}to{transform:translateX(88px)}}
+@media (prefers-reduced-motion:reduce){.cd-loading__track span{animation:none;width:100%}}
