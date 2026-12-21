@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthShell, AuthField, authInputClass } from './AuthShell';
+import { useAuth } from './AuthProvider';
 
 async function postJson(path: string, body: Record<string, string>) {
   const response = await fetch(path, {
@@ -31,6 +32,7 @@ async function postJson(path: string, body: Record<string, string>) {
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate();
+  const { firebaseEnabled, sendPasswordReset } = useAuth();
   const [step, setStep] = useState<'email' | 'reset'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -47,6 +49,17 @@ export function ForgotPasswordPage() {
     setFormError(null);
     setNotice(null);
     try {
+      if (firebaseEnabled) {
+        const { error } = await sendPasswordReset(email.trim());
+        if (error) {
+          setFormError(error.message);
+          toast.error(error.message);
+          return;
+        }
+        setNotice('If an account exists for that email, a password reset link has been sent. Check your inbox.');
+        toast.success('Reset link sent. Check your email.');
+        return;
+      }
       const result = await postJson('/api/auth/forgot-password', {
         action: 'request',
         email: email.trim(),
@@ -86,6 +99,17 @@ export function ForgotPasswordPage() {
     }
     setIsLoading(true);
     try {
+      if (firebaseEnabled) {
+        const { error } = await sendPasswordReset(email.trim());
+        if (error) {
+          setFormError(error.message);
+          toast.error(error.message);
+          return;
+        }
+        setNotice('If an account exists for that email, a password reset link has been sent. Check your inbox.');
+        toast.success('Reset link sent. Check your email.');
+        return;
+      }
       const result = await postJson('/api/auth/forgot-password', {
         action: 'reset',
         email: email.trim(),
@@ -122,9 +146,9 @@ export function ForgotPasswordPage() {
           account safely.
         </>
       }
-      heroText="We email a 6 digit code. It expires in 10 minutes and works once."
+      heroText={firebaseEnabled ? "We email a secure reset link." : "We email a 6 digit code. It expires in 10 minutes and works once."}
       benefits={[
-        { icon: Mail, label: 'Code sent to your email' },
+        { icon: Mail, label: firebaseEnabled ? 'Reset link sent to your email' : 'Code sent to your email' },
         { icon: ShieldCheck, label: 'Single use recovery code' },
         { icon: KeyRound, label: 'All old sessions signed out' },
       ]}
@@ -138,7 +162,7 @@ export function ForgotPasswordPage() {
       <h2 className="font-display text-3xl font-bold">Forgot password</h2>
       <p className="mt-2 text-sm text-muted-foreground">
         {step === 'email'
-          ? 'Enter your account email and we will send a recovery code.'
+          ? firebaseEnabled ? 'Enter your account email and we will send a reset link.' : 'Enter your account email and we will send a recovery code.'
           : 'Enter the code from your email and choose a new password.'}
       </p>
 
@@ -169,7 +193,7 @@ export function ForgotPasswordPage() {
           </AuthField>
           <Button type="submit" disabled={isLoading} className="h-14 w-full rounded-2xl text-base font-bold">
             {isLoading ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
-            {isLoading ? 'Sending code...' : 'Send recovery code'}
+            {isLoading ? 'Sending...' : firebaseEnabled ? 'Send reset link' : 'Send recovery code'}
           </Button>
         </form>
       ) : (

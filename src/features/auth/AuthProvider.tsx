@@ -1,6 +1,24 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { clearUserState } from '@/lib/clearUserState';
+import {
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut as firebaseSignOut,
+  updateProfile,
+  type User as FirebaseUser,
+} from 'firebase/auth';
+import {
+  firebaseConfigured,
+  firebaseErrorMessage,
+  getFirebaseAuth,
+} from '@/lib/firebase';
+import { apiFetch } from '@/lib/api';
 
 // Minimal functional wiring to self-hosted Better Auth (Stage 1.9 fix).
 // Existing UI unchanged (Stage 2A redesign still held); only the
@@ -23,6 +41,9 @@ interface AuthContextType {
   isLoading: boolean;
   signUp: (email: string, password: string, name?: string) => Promise<{ error: Error | null; needsVerification: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signInWithGoogle: () => Promise<{ error: Error | null }>;
+  sendPasswordReset: (email: string) => Promise<{ error: Error | null }>;
+  firebaseEnabled: boolean;
   signOut: () => Promise<void>;
 }
 
@@ -109,6 +130,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
+  const firebaseEnabled = firebaseConfigured();
+
+  const checkAccess = useCallback(async () => {
+    try {
+      const data = await apiFetch<{ state?: string }>('/api/bootstrap');
+      setAccessState(data.state === 'role_pending' ? 'role_pending' : 'ok');
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      setAccessState(code === 'role_pending' ? 'role_pending' : 'unknown');
+    }
+  }, []);
+
+  const applyFirebaseUser = useCallback(
+    async (fbUser: FirebaseUser | null): Promise<CampusUser | null> => {
+      if (!fbUser || !fbUser.emailVerified) {
+        applySession(null);
+        if (!fbUser) setAccessState('unknown');
+        return null;
+      }
+      const nextUser: CampusUser = {
+        id: fbUser.uid,
+        email: fbUser.email ?? '',
+        user_metadata: { name: fbUser.displayName ?? undefined },
+      };
+      applySession(nextUser);
+      await checkAccess();
+      return nextUser;
+    },
+    [applySession, checkAccess],
+  );
+
   const refreshSession = useCallback(async (): Promise<CampusUser | null> => {
     try {
       const response = await authFetch('/api/auth/get-session');
@@ -152,6 +204,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applySession]);
 
   useEffect(() => {
+    const fbAuth = getFirebaseAuth();
+    if (fbAuth) {
+      const unsubscribe = onAuthStateChanged(fbAuth, (fbUser) => {
+        void applyFirebaseUser(fbUser).finally(() => setIsLoading(false));
+      });
+      return unsubscribe;
+    }
     let mounted = true;
     refreshSession().finally(() => {
       if (mounted) setIsLoading(false);
@@ -159,9 +218,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       mounted = false;
     };
-  }, [refreshSession]);
+  }, [refreshSession, applyFirebaseUser]);
 
   const signUp = async (email: string, password: string, name?: string) => {
+    const fbAuth = getFirebaseAuth();
+    if (fbAuth) {
+      try {
+        const credential = await createUserWithEmailAndPassword(fbAuth, email, password);
+        if (name) await updateProfile(credential.user, { displayName: name });
+        await sendEmailVerification(credential.user);
+        await firebaseSignOut(fbAuth);
+        applySession(null);
+        return { error: null, needsVerification: true };
+      } catch (error) {
+        return { error: new Error(firebaseErrorMessage(error)), needsVerification: false };
+      }
+    }
     try {
       const response = await authFetch('/api/auth/sign-up/email', {
         email,
@@ -189,6 +261,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn = async (email: string, password: string) => {
+    const fbAuth = getFirebaseAuth();
+    if (fbAuth) {
+      try {
+        const credential = await signInWithEmailAndPassword(fbAuth, email, password);
+        if (!credential.user.emailVerified) {
+          await sendEmailVerification(credential.user).catch(() => undefined);
+          await firebaseSignOut(fbAuth);
+          return { error: new Error(EMAIL_NOT_VERIFIED_MESSAGE) };
+        }
+        await applyFirebaseUser(credential.user);
+        queryClient.invalidateQueries();
+        return { error: null };
+      } catch (error) {
+        return { error: new Error(firebaseErrorMessage(error)) };
+      }
+    }
     try {
       const response = await authFetch('/api/auth/sign-in/email', { email, password });
       if (!response.ok) return { error: await errorFrom(response) };
@@ -200,7 +288,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const signInWithGoogle = async () => {
+    const fbAuth = getFirebaseAuth();
+    if (!fbAuth) return { error: new Error('Google sign in is not configured yet.') };
+    try {
+      const credential = await signInWithPopup(fbAuth, new GoogleAuthProvider());
+      await applyFirebaseUser(credential.user);
+      queryClient.invalidateQueries();
+      return { error: null };
+    } catch (error) {
+      return { error: new Error(firebaseErrorMessage(error)) };
+    }
+  };
+
+  const sendPasswordReset = async (email: string) => {
+    const fbAuth = getFirebaseAuth();
+    if (!fbAuth) return { error: new Error('Password reset is not configured yet.') };
+    try {
+      await sendPasswordResetEmail(fbAuth, email);
+      return { error: null };
+    } catch (error) {
+      // Do not reveal whether the account exists.
+      const code = (error as { code?: string }).code;
+      if (code === 'auth/user-not-found') return { error: null };
+      return { error: new Error(firebaseErrorMessage(error)) };
+    }
+  };
+
   const signOut = async () => {
+    const fbAuth = getFirebaseAuth();
+    if (fbAuth?.currentUser) {
+      try {
+        await firebaseSignOut(fbAuth);
+      } finally {
+        applySession(null);
+        setAccessState('unknown');
+        await clearUserState();
+        queryClient.clear();
+      }
+      return;
+    }
     try {
       await requestSignOut();
     } finally {
@@ -212,7 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isLoading, accessState, signUp, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, session, isLoading, accessState, signUp, signIn, signInWithGoogle, sendPasswordReset, firebaseEnabled, signOut }}>
       {children}
     </AuthContext.Provider>
   );

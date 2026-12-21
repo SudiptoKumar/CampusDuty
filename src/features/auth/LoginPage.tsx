@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Loader2, Eye, EyeOff, BookOpen, CalendarDays, Users, Mail, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthShell, AuthField, authInputClass } from './AuthShell';
+import { GoogleButton } from './GoogleButton';
 
 const benefits = [
   { icon: BookOpen, label: 'Smart timetable management' },
@@ -72,6 +73,7 @@ export function LoginPage() {
         </p>
       )}
 
+      <div className="mt-6 space-y-5"><GoogleButton /></div>
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <AuthField id="email" label="Email address" icon={Mail}>
           <Input

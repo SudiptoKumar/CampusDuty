@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner';
 import { MIN_PASSWORD_LENGTH, isPasswordLongEnough, passwordStrength as getPasswordStrength } from '@/lib/password';
 import { AuthShell, AuthField, authInputClass } from './AuthShell';
+import { GoogleButton } from './GoogleButton';
 
 const PENDING_TOKEN_KEY = 'pending-import-token';
 const PENDING_CODE_KEY = 'pending-import-code';
@@ -93,6 +94,7 @@ export function SignupPage() {
         </div>
       )}
 
+      <div className="mt-6 space-y-5"><GoogleButton /></div>
       <form onSubmit={handleSubmit} className="mt-6 space-y-5">
         <AuthField id="name" label="Full name" icon={User}>
           <Input
