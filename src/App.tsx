@@ -18,7 +18,7 @@ import { useIsUserBlocked, useMaintenanceMode } from "@/hooks/useAdminActions";
 import { usePermission } from "@/hooks/usePermission";
 
 // Eagerly loaded auth pages (needed immediately)
-import { ForgotPasswordPage, LoginPage, SignupPage } from "@/features/auth";
+import { AuthActionPage, ForgotPasswordPage, LoginPage, SignupPage } from "@/features/auth";
 
 // Lazy loaded feature pages for code-splitting
 const BentoDashboard = lazy(() => import("@/features/dashboard/BentoDashboard"));
@@ -157,6 +157,9 @@ function AppRoutes() {
         <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
         <Route path="/forgot-password" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />
         <Route path="/signup" element={<PublicRoute><SignupPage /></PublicRoute>} />
+        {/* Firebase email action links (verify, reset, recover). No PublicRoute:
+            a signed-in user opening the link must still complete the action. */}
+        <Route path="/auth/action" element={<AuthActionPage />} />
         
         {/* Protected routes */}
         <Route path="/" element={<ProtectedRoute><AppShell><BentoDashboard /></AppShell></ProtectedRoute>} />
