@@ -108,6 +108,12 @@ export function LoginPage() {
           </button>
         </AuthField>
 
+        <div className="flex justify-end">
+          <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+            Forgot password?
+          </Link>
+        </div>
+
         <Button
           type="submit"
           disabled={isLoading}
