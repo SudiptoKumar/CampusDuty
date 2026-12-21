@@ -53,7 +53,6 @@ export function LoginPage() {
           in one calm place.
         </>
       }
-      heroText="Classes, tasks, attendance and grades - exact, symmetrical, premium."
       benefits={benefits}
     >
       <h2 className="font-display text-3xl font-bold">Welcome back</h2>

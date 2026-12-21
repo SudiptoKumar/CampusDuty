@@ -78,7 +78,6 @@ export function SignupPage() {
           academic journey.
         </>
       }
-      heroText="Join students organizing classes, tasks, attendance and grades in one calm place."
       benefits={benefits}
     >
       <h2 className="font-display text-3xl font-bold">Create your account</h2>

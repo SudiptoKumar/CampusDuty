@@ -18,7 +18,7 @@ export function AuthShell({
   children,
 }: {
   heroTitle: ReactNode;
-  heroText: string;
+  heroText?: string;
   benefits: AuthBenefit[];
   children: ReactNode;
 }) {
@@ -43,7 +43,9 @@ export function AuthShell({
           <h1 className="mt-7 font-display text-4xl font-bold leading-[1.12] lg:mt-0 lg:text-5xl">
             {heroTitle}
           </h1>
-          <p className="mt-3 max-w-md text-base leading-relaxed text-emerald-50/85">{heroText}</p>
+          {heroText ? (
+            <p className="mt-3 max-w-md text-base leading-relaxed text-emerald-50/85">{heroText}</p>
+          ) : null}
 
           <ul className="mt-10 hidden space-y-3 lg:block">
             {benefits.map(({ icon: Icon, label }) => (
