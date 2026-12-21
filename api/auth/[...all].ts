@@ -1,8 +1,8 @@
 // Better Auth catch-all handler for Vercel Functions (Stage 1.8).
 // Serves /api/auth/* (sign-up/email, sign-in/email, sign-out,
 // get-session, verify-email, request-password-reset, reset-password,
-// send-verification-email). The specific /api/auth/session route keeps
-// precedence for the app-facing session probe.
+// send-verification-email). Session probe is get-session here plus
+// /api/bootstrap (no separate session function: 12-function limit).
 //
 // Wrapper responsibilities beyond Better Auth itself:
 // - Origin allowlist on mutating requests (CSRF defence in depth;
