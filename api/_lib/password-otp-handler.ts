@@ -7,7 +7,7 @@ import {
 } from "./password-otp.js";
 import { bodyTooLarge, parseOrigin } from "./security.js";
 
-export function createPasswordOtpHandler(action: "request" | "reset") {
+export function createPasswordOtpHandler() {
   return async (req: ApiRequest, res: ApiResponse): Promise<void> => {
     if (req.method !== "POST") return methodNotAllowed(res, "POST");
     const origin = req.headers.origin;
@@ -22,6 +22,11 @@ export function createPasswordOtpHandler(action: "request" | "reset") {
     if (body === INVALID_JSON || !body || typeof body !== "object") {
       return send(res, 400, { error: "invalid_json" });
     }
+    const input = body as Record<string, unknown>;
+    const action = input.action;
+    if (action !== "request" && action !== "reset") {
+      return send(res, 400, { error: "invalid_action" });
+    }
     const configured = passwordOtpDepsFromEnv();
     if (configured.ok === false) {
       return send(res, 503, {
@@ -31,7 +36,6 @@ export function createPasswordOtpHandler(action: "request" | "reset") {
       });
     }
     try {
-      const input = body as Record<string, unknown>;
       const result =
         action === "request"
           ? await requestPasswordOtp(configured.deps, { email: input.email })
