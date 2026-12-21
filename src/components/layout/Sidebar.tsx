@@ -21,6 +21,8 @@ import { usePermission } from '@/hooks/usePermission';
 import { NotificationPanel } from './NotificationPanel';
 import { useUnreadClassroomPosts } from '@/hooks/useUnreadClassroomPosts';
 import { useUnreadNotificationCount } from '@/hooks/useAppNotifications';
+import { useProfile } from '@/hooks/useProfile';
+import { displayNameFromSources, firstName, nameInitials } from '@/lib/display-name';
 
 interface NavItem {
   path: string;
@@ -51,6 +53,7 @@ export function Sidebar() {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { isAdmin } = usePermission('cr');
+  const { data: profile } = useProfile();
   
   // Get unread counts for notification dots
   const { data: classroomData } = useUnreadClassroomPosts();
@@ -69,13 +72,9 @@ export function Sidebar() {
     return false;
   };
   
-  const displayName = user?.user_metadata?.name || user?.email || 'Campus Duty';
-  const initials = displayName
-    .split(/[\s@.]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'CD';
+  const fullName = displayNameFromSources(user?.user_metadata?.name, profile?.name, user?.email);
+  const displayName = firstName(fullName, 'Campus Duty');
+  const initials = nameInitials(fullName);
 
   const itemClass = (isActive: boolean) =>
     cn(
