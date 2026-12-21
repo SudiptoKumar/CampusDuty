@@ -19,6 +19,7 @@ import {
   getFirebaseAuth,
 } from '@/lib/firebase';
 import { apiFetch } from '@/lib/api';
+import { cleanDisplayName } from '@/lib/display-name';
 
 // Minimal functional wiring to self-hosted Better Auth (Stage 1.9 fix).
 // Existing UI unchanged (Stage 2A redesign still held); only the
@@ -152,7 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextUser: CampusUser = {
         id: fbUser.uid,
         email: fbUser.email ?? '',
-        user_metadata: { name: fbUser.displayName ?? undefined },
+        user_metadata: { name: cleanDisplayName(fbUser.displayName) || undefined },
       };
       applySession(nextUser);
       await checkAccess();
@@ -178,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextUser: CampusUser = {
         id: data.user.id,
         email: data.user.email,
-        user_metadata: { name: data.user.name },
+        user_metadata: { name: cleanDisplayName(data.user.name) || undefined },
       };
       applySession(nextUser);
       // Clear access state instead of a blank dashboard: a migrated
@@ -225,7 +226,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (fbAuth) {
       try {
         const credential = await createUserWithEmailAndPassword(fbAuth, email, password);
-        if (name) await updateProfile(credential.user, { displayName: name });
+        const displayName = cleanDisplayName(name);
+        if (displayName) {
+          await updateProfile(credential.user, { displayName });
+          await credential.user.reload();
+        }
         await sendEmailVerification(credential.user);
         await firebaseSignOut(fbAuth);
         applySession(null);
@@ -238,7 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const response = await authFetch('/api/auth/sign-up/email', {
         email,
         password,
-        name: name || 'Student',
+        name: cleanDisplayName(name) || 'Student',
         callbackURL: window.location.origin,
       });
       if (!response.ok) return { error: await errorFrom(response), needsVerification: false };
