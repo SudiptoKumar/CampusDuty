@@ -22,6 +22,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ProfileEditSheet } from './components/ProfileEditSheet';
 import { ProfileShareSheet } from './components/ProfileShareSheet';
 import { EmptyState, PageHeader, pageCardClassName } from '@/components/shared';
+import { displayNameFromSources, firstName, nameInitials } from '@/lib/display-name';
 
 interface SocialLinks {
   instagram?: string;
@@ -54,7 +55,9 @@ export function ProfilePage() {
   if (isLoading) return <ProfilePageSkeleton />;
   if (!profile) return null;
 
-  const initials = profile.name?.split(' ').map(n => n[0]).join('').slice(0, 2) || 'U';
+  const fullName = displayNameFromSources(user?.user_metadata?.name, profile.name);
+  const profileFirstName = firstName(fullName, 'Student');
+  const initials = nameInitials(fullName, 'U');
   const socialLinks = (profile.social_links || {}) as SocialLinks;
   const activeSocials = SOCIAL_PLATFORMS.filter(p => socialLinks[p.key as keyof SocialLinks]);
   const skills = (profile as any).skills as string[] | null;
@@ -89,32 +92,32 @@ export function ProfilePage() {
     <div className="pb-24">
       {/* Solid token banner */}
       <div className="mx-4 mt-4 md:mx-6">
-        <div aria-hidden="true" className="h-[120px] rounded-2xl bg-primary" />
+        <div aria-hidden="true" className="h-[72px] rounded-2xl bg-primary" />
       </div>
 
       {/* Header Section */}
       <motion.div
-        className="-mt-10 space-y-3 px-4 md:px-6"
+        className="-mt-10 space-y-3 px-4 pt-12 md:px-6"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
       >
         <PageHeader
           leading={
             <Avatar className="h-20 w-20 shrink-0 border-4 border-background shadow-sm">
-              <AvatarImage src={profile.avatar_url || undefined} alt={profile.name} />
+              <AvatarImage src={profile.avatar_url || undefined} alt={fullName} />
               <AvatarFallback className="bg-primary/10 text-xl font-bold text-primary">{initials}</AvatarFallback>
             </Avatar>
           }
           title={
             <span className="flex flex-wrap items-center gap-2.5">
-              {profile.name}
+              {profileFirstName}
               <Badge variant={roleBadgeVariant} className="gap-1 text-[10px]">
                 <RoleIcon className="h-3 w-3" />
                 {role}
               </Badge>
             </span>
           }
-          description={profile.username ? `@${profile.username}` : role}
+          description={profile.username ? `@${profile.username}` : fullName}
           actions={<>
             <Button className="h-10 gap-1.5 rounded-xl px-4 text-xs font-medium" onClick={() => setEditSheetOpen(true)}>
               <Edit className="h-3.5 w-3.5" /> Edit Profile
@@ -352,7 +355,7 @@ function InfoItem({ label, value, privacy }: { label: string; value: string; pri
 function ProfilePageSkeleton() {
   return (
     <div className="pb-24">
-      <div className="mx-4 mt-4"><Skeleton className="h-[120px] rounded-2xl" /></div>
+      <div className="mx-4 mt-4"><Skeleton className="h-[72px] rounded-2xl" /></div>
       <div className="px-4 -mt-12 space-y-4">
         <Skeleton className="h-20 w-20 rounded-full" />
         <Skeleton className="h-7 w-40" />
