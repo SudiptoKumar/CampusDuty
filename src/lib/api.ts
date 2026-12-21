@@ -7,6 +7,8 @@
  * plain field path (letters/digits/underscore/dot) is dropped, so a
  * value can never leak into a toast or log through this channel.
  */
+import { firebaseIdToken } from './firebase';
+
 export function sanitizeIssueFields(issues: unknown): string[] {
   if (!Array.isArray(issues)) return [];
   const fields: string[] = [];
@@ -45,11 +47,15 @@ export async function apiFetch<T>(path: string, init?: {
   body?: Record<string, unknown>;
 }): Promise<T> {
   let response: Response;
+  const idToken = await firebaseIdToken();
   try {
     response = await fetch(path, {
       method: init?.method ?? (init?.body ? 'POST' : 'GET'),
       credentials: 'same-origin',
-      headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: {
+        ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+      },
       body: init?.body ? JSON.stringify(init.body) : undefined,
     });
   } catch {

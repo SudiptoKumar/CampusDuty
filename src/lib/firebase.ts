@@ -1,0 +1,72 @@
+// Firebase Auth only (sign-in). Campus Duty data stays in Neon;
+// the server maps the Firebase UID to the existing Neon user UUID.
+import { getApp, getApps, initializeApp } from 'firebase/app';
+import { getAuth, type Auth } from 'firebase/auth';
+
+const config = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID as string | undefined,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as
+    | string
+    | undefined,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as
+    | string
+    | undefined,
+};
+
+export function firebaseConfigured(): boolean {
+  return Boolean(config.apiKey && config.authDomain && config.projectId && config.appId);
+}
+
+let auth: Auth | null = null;
+
+export function getFirebaseAuth(): Auth | null {
+  if (!firebaseConfigured()) return null;
+  if (!auth) {
+    const app = getApps().length ? getApp() : initializeApp(config);
+    auth = getAuth(app);
+  }
+  return auth;
+}
+
+/** Current Firebase ID token for API Authorization, or null. */
+export async function firebaseIdToken(): Promise<string | null> {
+  const instance = getFirebaseAuth();
+  if (!instance?.currentUser) return null;
+  try {
+    return await instance.currentUser.getIdToken();
+  } catch {
+    return null;
+  }
+}
+
+export function firebaseErrorMessage(error: unknown): string {
+  const code = (error as { code?: string } | null)?.code ?? '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Email or password is not correct.';
+    case 'auth/email-already-in-use':
+      return 'An account already exists for this email. Sign in instead.';
+    case 'auth/weak-password':
+      return 'Password must be at least 8 characters.';
+    case 'auth/invalid-email':
+      return 'Enter a valid email address.';
+    case 'auth/too-many-requests':
+      return 'Too many attempts. Wait a few minutes and try again.';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Google sign in was cancelled.';
+    case 'auth/popup-blocked':
+      return 'Popup was blocked. Allow popups for this site and try again.';
+    case 'auth/network-request-failed':
+      return 'Network problem. Check your connection and try again.';
+    case 'auth/unauthorized-domain':
+      return 'This domain is not authorized in Firebase yet.';
+    default:
+      return 'Sign in failed. Please try again.';
+  }
+}
