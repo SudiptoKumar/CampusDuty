@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import health from "../../api/health";
-import session from "../../api/auth/session";
+import session from "../../api/bootstrap";
 import { bearerToken } from "../../api/_lib/auth";
 import { taskCreateSchema, taskPatchSchema } from "../../api/_lib/validate";
 
@@ -36,7 +36,7 @@ describe("api foundation", () => {
     expect(state.body).toMatchObject({ status: "not_configured" });
   });
 
-  it("session returns 401 with no bearer token", async () => {
+  it("bootstrap returns 401 with no bearer token", async () => {
     process.env.SUPABASE_URL = "https://example.supabase.co";
     process.env.SUPABASE_ANON_KEY = "publishable-test-key";
     const { res, state } = mockRes();
@@ -44,7 +44,7 @@ describe("api foundation", () => {
     expect(state.status).toBe(401);
   });
 
-  it("session defaults to better-auth: no cookie is 401, no Supabase fallback", async () => {
+  it("bootstrap defaults to better-auth: no cookie is 401, no Supabase fallback", async () => {
     delete process.env.AUTH_MODE;
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_ANON_KEY;

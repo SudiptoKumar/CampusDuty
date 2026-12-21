@@ -362,6 +362,14 @@ describe("readiness health", () => {
     ]);
   });
 
+  it("DATABASE_URL fallback satisfies auth env when AUTH_DATABASE_URL absent", async () => {
+    const { AUTH_DATABASE_URL: _authDatabaseUrl, ...withoutAuthDb } = complete;
+    const report = await evaluateHealth(withoutAuthDb, async () => []);
+    expect(report.ready).toBe(true);
+    expect(report.missing).toEqual([]);
+    expect(report.configured.betterAuth).toBe(true);
+  });
+
   it("complete env + present objects is ready", async () => {
     const report = await evaluateHealth(complete, async () => []);
     expect(report.ready).toBe(true);

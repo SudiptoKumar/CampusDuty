@@ -6,7 +6,9 @@ describe('auth routing + schema alignment', () => {
     expect(existsSync('api/auth/sign-up/email.ts')).toBe(true);
     expect(existsSync('api/auth/sign-in/email.ts')).toBe(true);
     expect(existsSync('api/auth/[...all].ts')).toBe(true);
-    expect(existsSync('api/auth/session.ts')).toBe(true);
+    // Removed to stay within Vercel Hobby 12-function limit;
+    // frontend uses Better Auth get-session + /api/bootstrap.
+    expect(existsSync('api/auth/session.ts')).toBe(false);
   });
   it('schema canonical auth, cd_auth is role, rate_limit present', () => {
     const code = readFileSync('api/_lib/better-auth.ts', 'utf8');

@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { describe, expect, it } from "vitest";
 import { decideAccess } from "../../api/_lib/access";
+import { resolveAuthDatabaseUrl } from "../../api/_lib/auth-database-url";
 import {
   authMode,
   hasSessionCookie,
@@ -309,7 +310,7 @@ describe("handler config: origins, cookies, rate limits", () => {
         BETTER_AUTH_URL: ORIGIN,
       }),
     ).toEqual([]);
-    // DATABASE_URL (cd_runtime) never substitutes for cd_auth.
+    // DATABASE_URL is the fallback when AUTH_DATABASE_URL is absent.
     expect(
       missingAuthEnv({
         DATABASE_URL: "postgres://runtime@example.test/db",
@@ -317,7 +318,19 @@ describe("handler config: origins, cookies, rate limits", () => {
         APP_ORIGIN: ORIGIN,
         BETTER_AUTH_URL: ORIGIN,
       }),
-    ).toEqual(["AUTH_DATABASE_URL"]);
+    ).toEqual([]);
+    expect(
+      resolveAuthDatabaseUrl({
+        AUTH_DATABASE_URL: "postgres://auth@example.test/db",
+        DATABASE_URL: "postgres://app@example.test/db",
+      }),
+    ).toBe("postgres://auth@example.test/db");
+    expect(
+      resolveAuthDatabaseUrl({
+        AUTH_DATABASE_URL: "  ",
+        DATABASE_URL: "postgres://app@example.test/db",
+      }),
+    ).toBe("postgres://app@example.test/db");
   });
 
   it("rejects mutating requests from an untrusted origin", async () => {
