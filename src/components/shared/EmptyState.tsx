@@ -1,5 +1,4 @@
 import { ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 interface EmptyStateProps {
@@ -13,16 +12,12 @@ interface EmptyStateProps {
 export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
   return (
     <div className={cn('empty-state', className)}>
-      <motion.div
-        className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-4 text-muted-foreground"
-        animate={{ y: [0, -6, 0] }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-      >
+      <div className="mb-4 grid h-16 w-16 place-items-center rounded-[20px] border border-border bg-muted text-muted-foreground">
         {icon}
-      </motion.div>
-      <h3 className="text-lg font-semibold mb-1">{title}</h3>
+      </div>
+      <h3 className="mb-1 text-lg font-bold tracking-tight">{title}</h3>
       {description && (
-        <p className="text-sm text-muted-foreground max-w-xs mb-4">{description}</p>
+        <p className="mb-5 max-w-xs text-sm leading-relaxed text-muted-foreground">{description}</p>
       )}
       {action}
     </div>
