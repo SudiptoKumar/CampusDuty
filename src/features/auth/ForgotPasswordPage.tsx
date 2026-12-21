@@ -47,7 +47,8 @@ export function ForgotPasswordPage() {
     setFormError(null);
     setNotice(null);
     try {
-      const result = await postJson('/api/auth/forgot-password/request-otp', {
+      const result = await postJson('/api/auth/forgot-password', {
+        action: 'request',
         email: email.trim(),
       });
       if (!result.ok) {
@@ -85,7 +86,8 @@ export function ForgotPasswordPage() {
     }
     setIsLoading(true);
     try {
-      const result = await postJson('/api/auth/forgot-password/reset', {
+      const result = await postJson('/api/auth/forgot-password', {
+        action: 'reset',
         email: email.trim(),
         code,
         newPassword,
