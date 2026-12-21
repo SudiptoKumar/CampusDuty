@@ -18,7 +18,7 @@ import { useIsUserBlocked, useMaintenanceMode } from "@/hooks/useAdminActions";
 import { usePermission } from "@/hooks/usePermission";
 
 // Eagerly loaded auth pages (needed immediately)
-import { LoginPage, SignupPage } from "@/features/auth";
+import { ForgotPasswordPage, LoginPage, SignupPage } from "@/features/auth";
 
 // Lazy loaded feature pages for code-splitting
 const BentoDashboard = lazy(() => import("@/features/dashboard/BentoDashboard"));
@@ -155,6 +155,7 @@ function AppRoutes() {
       <Routes>
         {/* Auth routes */}
         <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
+        <Route path="/forgot-password" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />
         <Route path="/signup" element={<PublicRoute><SignupPage /></PublicRoute>} />
         
         {/* Protected routes */}
