@@ -29,6 +29,8 @@ import {
   ExamCountdownTile,
 } from './components/bento';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { displayNameFromSources, firstName as getFirstName } from '@/lib/display-name';
 
 function getGreeting(hour: number) {
   if (hour < 12) return 'Good morning';
@@ -46,6 +48,7 @@ const quickActions = [
 const STREAK_MILESTONES = [7, 14, 30, 60, 100, 180, 365];
 
 export function BentoDashboard() {
+  const { user } = useAuth();
   const { data: profile, isLoading: profileLoading, error: profileError, refetch: refetchProfile } = useProfile();
   const { isLoading: roleLoading } = usePermission('student');
   const { data: classes } = useClasses();
@@ -113,7 +116,7 @@ export function BentoDashboard() {
     );
   }
 
-  const firstName = profile?.name?.split(' ')[0] || 'there';
+  const firstName = getFirstName(displayNameFromSources(user?.user_metadata?.name, profile?.name));
   const pendingTaskCount = (tasks ?? []).filter((t) => !t.is_completed).length;
   const subjectOf = (subjectId: string) => subjects?.find((s) => s.id === subjectId);
 
