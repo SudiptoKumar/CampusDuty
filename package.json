@@ -60,7 +60,6 @@
     "drizzle-orm": "^0.45.4",
     "embla-carousel-react": "^8.6.0",
     "firebase": "13.5.1",
-    "firebase-admin": "^14.7.0",
     "framer-motion": "^12.29.0",
     "html-to-image": "^1.11.13",
     "input-otp": "^1.4.2",
