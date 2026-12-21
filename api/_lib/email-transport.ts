@@ -26,12 +26,14 @@
 import { createHash } from "node:crypto";
 
 export interface AuthEmailMessage {
-  kind: "verification" | "reset-password";
+  kind: "verification" | "reset-password" | "password-otp";
   to: string;
   /** Full action URL containing the single-use token. */
   url: string;
   token: string;
   userId: string;
+  /** One-time code for password-otp. Never stored in outbox token/url. */
+  code?: string;
 }
 
 export interface AuthEmailTransport {
@@ -211,6 +213,22 @@ export function renderAuthEmail(message: AuthEmailMessage): {
   textContent: string;
   htmlContent: string;
 } {
+  if (message.kind === "password-otp") {
+    const code = message.code ?? "";
+    const footer =
+      "This code expires in 10 minutes and can be used once. " +
+      "If you did not request it, ignore this email.";
+    return {
+      subject: "Your Campus Duty recovery code",
+      textContent: `Use this code to reset your Campus Duty password:\n\n${code}\n\n${footer}\n`,
+      htmlContent:
+        `<!doctype html><html><body>` +
+        `<p>Use this code to reset your Campus Duty password:</p>` +
+        `<p style="font-size:32px;font-weight:700;letter-spacing:6px">${escapeHtml(code)}</p>` +
+        `<p>${escapeHtml(footer)}</p>` +
+        `</body></html>`,
+    };
+  }
   const verification = message.kind === "verification";
   const subject = verification
     ? "Verify your Campus Duty email"

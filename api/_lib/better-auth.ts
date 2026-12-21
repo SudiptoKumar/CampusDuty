@@ -4,11 +4,9 @@
 //   only builds the auth instance so tests can inject an in-memory
 //   adapter, a capture email transport, and a stub access checker.
 // - Production database: pg Pool on AUTH_DATABASE_URL (cd_auth role,
-//   auth schema only). There is NO fallback to DATABASE_URL: the app
-//   runtime role (cd_runtime) must have zero access to these tables,
-//   and cd_auth must have zero access to public app tables; see
-//   db/migrations/0003_better_auth.sql. Missing AUTH_DATABASE_URL is
-//   an honest not_configured, never a silent role substitution.
+//   auth schema only) when configured, keeping least privilege. If
+//   AUTH_DATABASE_URL is missing or blank, DATABASE_URL is the
+//   fallback so sign-in still works with only the main connection.
 // - Database-backed sessions in HttpOnly Secure SameSite=Lax cookies,
 //   cookie cache disabled, CSRF/origin checks left ON, trusted origins
 //   from APP_ORIGIN / BETTER_AUTH_URL only.
@@ -21,6 +19,7 @@ import type { BetterAuthOptions } from "better-auth";
 import { PostgresDialect } from "kysely";
 import { Pool } from "pg";
 import { decideAccess, dependencyMissingDecision } from "./access.js";
+import { resolveAuthDatabaseUrl } from "./auth-database-url.js";
 import { pgSignupProvisioner } from "./provision-signup.js";
 import type { SignupProvisioner } from "./provision-signup.js";
 import type { AccessDecision } from "./access.js";
@@ -382,9 +381,9 @@ export function missingAuthEnv(
   env: Record<string, string | undefined>,
 ): string[] {
   const missing: string[] = [];
-  // cd_auth connection only; DATABASE_URL (cd_runtime) is not a
-  // substitute and must never be used for the auth schema.
-  if (!env.AUTH_DATABASE_URL) missing.push("AUTH_DATABASE_URL");
+  // Prefer cd_auth via AUTH_DATABASE_URL; DATABASE_URL is the
+  // fallback when the auth-specific connection is not configured.
+  if (!resolveAuthDatabaseUrl(env)) missing.push("AUTH_DATABASE_URL");
   if (!env.BETTER_AUTH_SECRET) missing.push("BETTER_AUTH_SECRET");
   const appOrigin = parseOrigin(env.APP_ORIGIN);
   const authOrigin = parseOrigin(env.BETTER_AUTH_URL);
@@ -450,7 +449,7 @@ export function getCampusAuth(
   if (cachedAuth) return cachedAuth;
   const missing = missingAuthEnv(env);
   if (missing.length > 0) throw new AuthNotConfiguredError(missing);
-  const connectionString = env.AUTH_DATABASE_URL as string;
+  const connectionString = resolveAuthDatabaseUrl(env) as string;
   const pool = new Pool({ connectionString, max: 5 });
   // missingAuthEnv above guarantees both are set and origin-equal.
   const baseURL = parseOrigin(env.BETTER_AUTH_URL) as string;

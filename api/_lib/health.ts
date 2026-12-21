@@ -7,6 +7,7 @@
 // values, connection strings or driver error text.
 import { Pool } from "pg";
 import { authMode } from "./auth.js";
+import { resolveAuthDatabaseUrl } from "./auth-database-url.js";
 import type { AuthMode } from "./auth.js";
 import { missingAuthEnv } from "./better-auth.js";
 import { missingEmailEnv } from "./email-transport.js";
@@ -68,10 +69,10 @@ async function probeOne(
 }
 
 /**
- * Live object probe. App DB (cd_runtime): profiles, user_roles and
- * cd_private.provision_user. Auth DB (cd_auth): every auth table
- * plus the 0006 outbox columns. Each side is probed only when its
- * connection string is present; absence is reported by env name in
+ * Live object probe. App DB: profiles, user_roles and
+ * cd_private.provision_user. Auth DB: every auth table plus the
+ * 0006 outbox columns, using AUTH_DATABASE_URL when set and
+ * DATABASE_URL as fallback. Absence is reported by env name in
  * evaluateHealth instead.
  */
 export const probeDatabases: DbProbe = async (env) => {
@@ -98,9 +99,10 @@ export const probeDatabases: DbProbe = async (env) => {
       })),
     );
   }
-  if (env.AUTH_DATABASE_URL) {
+  const authDatabaseUrl = resolveAuthDatabaseUrl(env);
+  if (authDatabaseUrl) {
     missing.push(
-      ...(await probeOne(env.AUTH_DATABASE_URL, "auth_database", async (pool) => {
+      ...(await probeOne(authDatabaseUrl, "auth_database", async (pool) => {
         const tables = await pool.query(
           `SELECT table_name FROM information_schema.tables
             WHERE table_schema = 'auth'`,
