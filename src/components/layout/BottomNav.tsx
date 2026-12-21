@@ -27,11 +27,11 @@ export function BottomNav({ fabAction, fabLabel }: { fabAction: string; fabLabel
         to={path}
         aria-current={isActive ? 'page' : undefined}
         className={cn(
-          'flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl text-xs transition-colors',
-          isActive ? 'font-bold text-primary' : 'font-medium text-muted-foreground'
+          'flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl text-[11px] leading-none transition-colors active:scale-95',
+          isActive ? 'bg-primary/10 font-bold text-primary' : 'font-medium text-muted-foreground'
         )}
       >
-        <Icon className="h-5 w-5" aria-hidden="true" />
+        <Icon className="h-5 w-5" strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
         {label}
       </NavLink>
     );
