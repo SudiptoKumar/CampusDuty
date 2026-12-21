@@ -18,6 +18,13 @@ import { createClient } from "@supabase/supabase-js";
 import { AuthNotConfiguredError, getCampusAuth } from "./better-auth.js";
 import type { ApiRequest } from "./http.js";
 import { validateClaims } from "./jwt.js";
+import {
+  firebaseProjectId,
+  isFirebaseToken,
+  resolveFirebaseUser,
+  verifyFirebaseIdToken,
+} from "./firebase-auth.js";
+import type { FirebaseClaims, ResolvedIdentity } from "./firebase-auth.js";
 
 export interface AuthedUser {
   id: string;
@@ -71,13 +78,13 @@ export type AuthResult =
   | { ok: true; user: AuthedUser }
   | { ok: false; status: 401 | 503; error: string; missing?: string[] };
 
-export type AuthMode = "better-auth" | "legacy" | "dual";
+export type AuthMode = "better-auth" | "legacy" | "dual" | "firebase";
 
 export function authMode(
   env: Record<string, string | undefined> = process.env,
 ): AuthMode {
   const mode = env.AUTH_MODE?.trim().toLowerCase();
-  if (mode === "legacy" || mode === "dual") return mode;
+  if (mode === "legacy" || mode === "dual" || mode === "firebase") return mode;
   // Unset, "better-auth", or unrecognized: Better Auth only. Legacy
   // Supabase JWT requires an explicit AUTH_MODE=legacy|dual.
   return "better-auth";
@@ -133,6 +140,12 @@ export interface RequireUserDeps {
   getSession?: SessionGetter;
   /** Injectable for tests; defaults to the Supabase JWT path. */
   legacy?: (req: ApiRequest) => Promise<AuthResult>;
+  /** Injectable for tests; defaults to Firebase JWKS verification. */
+  firebaseVerify?: (token: string) => Promise<FirebaseClaims | null>;
+  /** Injectable for tests; defaults to Neon identity mapping. */
+  firebaseResolve?: (
+    claims: FirebaseClaims,
+  ) => Promise<ResolvedIdentity | null>;
 }
 
 async function betterAuthSessionUser(
@@ -172,6 +185,54 @@ async function betterAuthSessionUser(
   }
 }
 
+/**
+ * Firebase Auth leg: Bearer ID token verified against Google JWKS,
+ * then mapped to the Neon user UUID. Unverified email is refused
+ * (verification mail is sent by Firebase). Better Auth cookie
+ * sessions keep working as fallback during the switch.
+ */
+async function firebaseUser(
+  req: ApiRequest,
+  deps: RequireUserDeps,
+): Promise<AuthResult | null> {
+  const env = deps.env ?? process.env;
+  if (!firebaseProjectId(env)) return null;
+  const token = bearerToken(req);
+  if (!token || !isFirebaseToken(token, env)) return null;
+  const claims = deps.firebaseVerify
+    ? await deps.firebaseVerify(token)
+    : await verifyFirebaseIdToken(token, { env });
+  if (!claims) return { ok: false, status: 401, error: "unauthorized" };
+  if (!claims.emailVerified) {
+    return { ok: false, status: 401, error: "email_not_verified" };
+  }
+  let resolved: ResolvedIdentity | null;
+  try {
+    resolved = deps.firebaseResolve
+      ? await deps.firebaseResolve(claims)
+      : await resolveFirebaseUser(claims, env);
+  } catch {
+    return {
+      ok: false,
+      status: 503,
+      error: "not_configured",
+      missing: ["db:cd_private.resolve_firebase_user"],
+    };
+  }
+  if (!resolved) {
+    return { ok: false, status: 503, error: "not_configured", missing: ["DATABASE_URL"] };
+  }
+  return {
+    ok: true,
+    user: {
+      id: resolved.userId,
+      email: claims.email,
+      name: claims.name,
+      origin: resolved.created ? "new-signup" : "imported-or-unknown",
+    },
+  };
+}
+
 export async function requireUser(
   req: ApiRequest,
   deps: RequireUserDeps = {},
@@ -180,6 +241,11 @@ export async function requireUser(
   const mode = authMode(env);
 
   if (mode !== "legacy") {
+    const firebase = await firebaseUser(req, deps);
+    if (firebase) return firebase;
+    if (mode === "firebase") {
+      return { ok: false, status: 401, error: "unauthorized" };
+    }
     const session = await betterAuthSessionUser(req, deps);
     if (session) return session;
     if (mode === "better-auth") {

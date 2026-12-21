@@ -11,6 +11,7 @@ import { resolveAuthDatabaseUrl } from "./auth-database-url.js";
 import type { AuthMode } from "./auth.js";
 import { missingAuthEnv } from "./better-auth.js";
 import { missingEmailEnv } from "./email-transport.js";
+import { firebaseProjectId } from "./firebase-auth.js";
 
 export interface HealthReport {
   ready: boolean;
@@ -18,6 +19,7 @@ export interface HealthReport {
     database: boolean;
     supabaseAuth: boolean;
     betterAuth: boolean;
+    firebaseAuth: boolean;
     emailTransport: boolean;
     authMode: AuthMode;
   };
@@ -146,6 +148,7 @@ export async function evaluateHealth(
         (env.SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_ANON_KEY),
     ),
     betterAuth: authMissing.length === 0,
+    firebaseAuth: Boolean(firebaseProjectId(env)),
     emailTransport: emailMissing.length === 0,
     authMode: mode,
   };
@@ -162,6 +165,10 @@ export async function evaluateHealth(
     if (!(env.SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_ANON_KEY)) {
       missing.push("SUPABASE_PUBLISHABLE_KEY");
     }
+  } else if (mode === "firebase" || configured.firebaseAuth) {
+    // Firebase sends verification/reset mail itself; no Brevo or
+    // Better Auth env is required for sign-in.
+    if (!configured.firebaseAuth) missing.push("FIREBASE_PROJECT_ID");
   } else if (mode === "dual") {
     if (betterAuthLeg.length > 0 && !configured.supabaseAuth) {
       missing.push(...betterAuthLeg);
