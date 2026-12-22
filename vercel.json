@@ -4,6 +4,18 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/resources/:table/:id",
+      "destination": "/api/resources?table=:table&id=:id"
+    },
+    {
+      "source": "/api/resources/:table",
+      "destination": "/api/resources?table=:table"
+    },
+    {
+      "source": "/api/rpc/:name",
+      "destination": "/api/rpc?name=:name"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
