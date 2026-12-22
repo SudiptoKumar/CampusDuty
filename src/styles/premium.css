@@ -45,3 +45,80 @@ img{user-select:none;-webkit-user-drag:none}
 @media(max-width:767px){[role="dialog"]{border-radius:24px 24px 0 0!important;padding-bottom:calc(16px+env(safe-area-inset-bottom))}}
 .empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 24px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button:active,a:active{transform:none}}
+
+/* Contrast pass 2026-12-22: WCAG 2.2 AA measured, tokens only.
+   Normal text 4.5:1, large text and meaningful icons/borders 3:1.
+   Core ink already passed; muted, placeholder, semantic 500-level
+   text on light, input boundaries and dark destructive did not. */
+:root{
+  --cd-muted:#465349;--cd-line:#d3dcd3;
+  --primary:142 76% 25%;--accent:142 76% 25%;--ring:142 76% 25%;
+  --sidebar-primary:142 76% 25%;--sidebar-ring:142 76% 25%;
+  --muted:140 12% 91%;--muted-foreground:140 8% 34%;
+  --border:140 12% 80%;--input:140 8% 52%;
+  --sidebar-border:140 12% 80%;
+  --destructive:0 72% 45%;--destructive-foreground:0 0% 100%;
+  --cd-warn-text:#92400e;--cd-yellow-text:#854d0e;--cd-orange-text:#9a3412;
+  --cd-green-text:#166534;--cd-emerald-text:#065f46;--cd-red-text:#b91c1c;
+  --cd-blue-text:#1d4ed8;--cd-purple-text:#7e22ce;--cd-pink-text:#be185d;
+  --accent-coral:15 80% 42%;--accent-peach:25 85% 38%;--accent-lavender:262 55% 45%;
+  --accent-mint:160 70% 28%;--accent-sky:200 85% 35%;--accent-honey:40 90% 32%;
+  --accent-rose:340 75% 42%;--accent-cyan:190 90% 28%;--accent-pink:330 75% 42%;
+  --accent-orange:25 85% 38%;
+  --subject-red:0 70% 42%;--subject-orange:25 85% 38%;--subject-yellow:45 90% 32%;
+  --subject-green:150 65% 30%;--subject-teal:175 70% 28%;--subject-blue:210 80% 42%;
+  --subject-indigo:240 55% 48%;--subject-purple:270 55% 45%;--subject-pink:330 70% 42%;
+}
+.dark{
+  --cd-muted:#b7c2ba;--cd-line:#39423b;
+  --primary:142 71% 45%;--accent:142 71% 45%;--ring:142 71% 45%;
+  --sidebar-primary:142 71% 45%;--sidebar-ring:142 71% 45%;
+  --muted:140 6% 15%;--muted-foreground:140 8% 72%;
+  --border:140 6% 28%;--input:140 8% 42%;--sidebar-border:140 6% 28%;
+  --destructive:0 80% 68%;--destructive-foreground:0 0% 9%;
+  --cd-warn-text:#fbbf24;--cd-yellow-text:#facc15;--cd-orange-text:#fb923c;
+  --cd-green-text:#4ade80;--cd-emerald-text:#34d399;--cd-red-text:#f87171;
+  --cd-blue-text:#60a5fa;--cd-purple-text:#c084fc;--cd-pink-text:#f472b6;
+  --accent-coral:15 85% 68%;--accent-peach:25 90% 68%;--accent-lavender:262 70% 75%;
+  --accent-mint:160 60% 60%;--accent-sky:200 85% 68%;--accent-honey:40 95% 62%;
+  --accent-rose:340 80% 72%;--accent-cyan:190 85% 62%;--accent-pink:330 80% 72%;
+  --accent-orange:25 90% 68%;
+  --subject-red:0 80% 70%;--subject-orange:25 90% 65%;--subject-yellow:45 95% 60%;
+  --subject-green:150 60% 58%;--subject-teal:175 65% 55%;--subject-blue:210 85% 70%;
+  --subject-indigo:240 75% 75%;--subject-purple:270 75% 75%;--subject-pink:330 80% 72%;
+}
+/* Semantic status text/icons: 500-level hues fail on light surfaces
+   (amber 2.15, green 2.28, yellow 1.92, orange 2.80, red 3.76,
+   blue 3.68 on white). Token shades pass on card and own tint. */
+.text-amber-400,.text-amber-500,.text-amber-600,.text-amber-700{color:var(--cd-warn-text)}
+.text-yellow-500,.text-yellow-600{color:var(--cd-yellow-text)}
+.text-orange-400,.text-orange-500{color:var(--cd-orange-text)}
+.text-green-400,.text-green-500,.text-green-600{color:var(--cd-green-text)}
+.text-emerald-400,.text-emerald-500{color:var(--cd-emerald-text)}
+.text-red-300,.text-red-400,.text-red-500,.text-red-600{color:var(--cd-red-text)}
+.text-blue-400,.text-blue-500,.text-blue-600,.text-sky-500,.text-indigo-500{color:var(--cd-blue-text)}
+.text-purple-500,.text-violet-500{color:var(--cd-purple-text)}
+.text-pink-500{color:var(--cd-pink-text)}
+.hover\:text-blue-500:hover,.hover\:text-sky-500:hover{color:var(--cd-blue-text)}
+.hover\:text-pink-500:hover{color:var(--cd-pink-text)}
+/* White text on solid status fills must pass too. */
+.bg-green-500{background-color:#15803d}
+.bg-amber-500{background-color:#b45309}
+.bg-yellow-500{background-color:#a16207}
+.bg-orange-500{background-color:#c2410c}
+.bg-red-500{background-color:#dc2626}
+.bg-emerald-500{background-color:#047857}
+/* Faded muted text failed everywhere (50% opacity = 2.06 light,
+   3.02 dark). Meaningful muted text uses the full muted token. */
+.text-muted-foreground\/20,.text-muted-foreground\/30,.text-muted-foreground\/40,
+.text-muted-foreground\/50,.text-muted-foreground\/60,.text-muted-foreground\/70,
+.text-muted-foreground\/80{color:hsl(var(--muted-foreground))}
+.text-primary\/30,.text-primary\/40,.text-primary\/60,.text-primary\/70,
+.text-primary\/80{color:hsl(var(--primary))}
+.text-destructive\/70,.text-destructive\/80{color:hsl(var(--destructive))}
+.text-foreground\/50,.text-foreground\/80{color:hsl(var(--foreground))}
+.text-sidebar-foreground\/70{color:hsl(var(--sidebar-foreground))}
+/* Placeholder is text: full muted token, no extra fading. */
+input::placeholder,textarea::placeholder{color:var(--cd-muted);opacity:1}
+/* Disabled stays readable and clearly inactive. */
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.72}
