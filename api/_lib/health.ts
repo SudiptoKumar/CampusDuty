@@ -90,13 +90,22 @@ export const probeDatabases: DbProbe = async (env) => {
                       JOIN pg_namespace n ON n.oid = p.pronamespace
                      WHERE n.nspname = 'cd_private'
                        AND p.proname = 'provision_user'
-                  ) AS provision_user`,
+                  ) AS provision_user,
+                  to_regclass('public.firebase_identities') AS firebase_identities,
+                  EXISTS (
+                    SELECT 1 FROM pg_proc p
+                      JOIN pg_namespace n ON n.oid = p.pronamespace
+                     WHERE n.nspname = 'cd_private'
+                       AND p.proname = 'resolve_firebase_user'
+                  ) AS resolve_firebase_user`,
         );
         const row = result.rows[0] ?? {};
         const absent: string[] = [];
         if (!row.profiles) absent.push("db:public.profiles");
         if (!row.user_roles) absent.push("db:public.user_roles");
         if (!row.provision_user) absent.push("db:cd_private.provision_user");
+        if (!row.firebase_identities) absent.push("db:public.firebase_identities");
+        if (!row.resolve_firebase_user) absent.push("db:cd_private.resolve_firebase_user");
         return absent;
       })),
     );
