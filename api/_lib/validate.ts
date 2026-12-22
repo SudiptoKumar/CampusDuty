@@ -79,6 +79,9 @@ const taskFields = {
     .optional(),
   subjectId: z.uuid().nullable().optional(),
   notes: z.string().max(4000).nullable().optional(),
+  // Repeat rule (daily/weekly/monthly from the forms). Shared by
+  // create + patch: create lacked it, so Add Task repeat was dropped.
+  recurrenceRule: z.string().trim().max(200).nullable().optional(),
 };
 
 export const taskCreateSchema = z
@@ -106,7 +109,7 @@ export const taskPatchSchema = z
       is_completed: z.boolean().optional(), completed: z.boolean().optional(),
     }).passthrough()).max(100).optional(),
     attachments: z.array(z.unknown()).max(20).optional(),
-    recurrenceRule: z.string().max(200).nullable().optional(),
+    recurrenceRule: taskFields.recurrenceRule,
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {

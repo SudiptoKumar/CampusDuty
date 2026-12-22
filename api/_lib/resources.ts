@@ -197,7 +197,13 @@ export async function resourceInsert(tx: UserTx, table: string, userId: string, 
       return sql`${v}`;
     });
     const cols = sql.join(keys.map((k) => sql.raw(`"${k}"`)), sql`, `);
-    out.push(...rowsOf(await tx.execute(sql`INSERT INTO ${ident(table)} (${cols}) VALUES (${sql.join(vals, sql`, `)}) RETURNING *`)));
+    // Junction rows are unique per pair (subject/class + teacher):
+    // re-linking an already-linked teacher must be a no-op, not a
+    // unique-violation 500 that fails the whole subject edit save.
+    const conflict = table === "subject_teachers" || table === "class_teachers"
+      ? sql` ON CONFLICT DO NOTHING`
+      : sql``;
+    out.push(...rowsOf(await tx.execute(sql`INSERT INTO ${ident(table)} (${cols}) VALUES (${sql.join(vals, sql`, `)})${conflict} RETURNING *`)));
   }
   return out;
 }
