@@ -7,14 +7,9 @@ export function useAllSubjectTeachers() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('subject_teachers')
-        .select(`
-          subject_id,
-          teachers (
-            id,
-            first_name,
-            last_name
-          )
-        `);
+        // teachers(*) is the compat client's join marker (see
+        // useSubjectTeachers); the spaced form never attached.
+        .select('subject_id, teacher_id, teachers(*)');
       
       if (error) throw error;
       

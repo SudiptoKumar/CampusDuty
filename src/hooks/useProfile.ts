@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { apiFetch, mapProfile } from '@/lib/api';
 import { profilePatchBody } from '@/integrations/supabase/client';
+import { applyProfileUpdate, revertProfileUpdate } from './profileOptimistic';
 import type { Database } from '@/integrations/supabase/types';
 
 type Profile = Database['public']['Tables']['profiles']['Row'];
@@ -25,6 +26,7 @@ export function useProfile() {
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const queryKey = ['profile', user?.id] as const;
   return useMutation({
     mutationFn: async (updates: ProfileUpdate) => {
       if (!user) throw new Error('Not authenticated');
@@ -35,11 +37,25 @@ export function useUpdateProfile() {
       });
       return mapProfile(data.profile) as unknown as Profile;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
-      toast.success('Settings saved');
+    // Flip the UI immediately; the PATCH saves in the background.
+    // No invalidate/refetch on success: the optimistic value already
+    // matches what was sent, and a refetch was what made every
+    // Settings/privacy toggle feel stuck. A later mount/focus
+    // refetch reconciles with the server.
+    onMutate: async (updates) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<Profile | null>(queryKey);
+      queryClient.setQueryData<Profile | null>(queryKey, (old) =>
+        applyProfileUpdate(old as Record<string, unknown> | null, updates as Record<string, unknown>) as Profile | null);
+      return { previous };
     },
-    onError: (error) => {
+    onError: (error, updates, context) => {
+      queryClient.setQueryData<Profile | null>(queryKey, (old) =>
+        revertProfileUpdate(
+          old as Record<string, unknown> | null,
+          context?.previous as Record<string, unknown> | null | undefined,
+          updates as Record<string, unknown>,
+        ) as Profile | null);
       toast.error('Failed to save settings: ' + error.message);
     },
   });

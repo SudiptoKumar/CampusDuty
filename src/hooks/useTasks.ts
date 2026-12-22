@@ -93,7 +93,7 @@ export function useToggleTaskComplete() {
             await createTask({
               title: data.title, subject_id: data.subject_id, due_date: nextDate,
               due_time: data.due_time, type: data.type, priority: data.priority,
-              notes: data.notes,
+              notes: data.notes, recurrence_rule: rule,
             });
             queryClient.invalidateQueries({ queryKey: ['tasks'] });
             toast.success('Next recurring task created');
