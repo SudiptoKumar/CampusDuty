@@ -57,7 +57,7 @@ export function useAvatarUpload() {
         .getPublicUrl(fileName);
       
       // Add cache buster to force refresh
-      const urlWithCacheBuster = `${publicUrl}?t=${Date.now()}`;
+      const urlWithCacheBuster = publicUrl.startsWith('data:') ? publicUrl : `${publicUrl}?t=${Date.now()}`;
       console.log('[Avatar Upload] Public URL:', urlWithCacheBuster);
       
       // Update profile with new avatar URL

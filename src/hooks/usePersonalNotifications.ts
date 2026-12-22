@@ -57,7 +57,7 @@ export function usePersonalNotifications() {
       if (actorIds.length > 0) {
         const { data: profiles } = await supabase.rpc('get_public_profiles', { _user_ids: actorIds });
         const profileMap = new Map(
-          (profiles || []).map((p: any) => [p.user_id, { name: p.name, avatar_url: p.avatar_url }])
+          ((profiles || []) as any[]).map((p: any) => [p.user_id, { name: p.name, avatar_url: p.avatar_url }])
         );
         for (const n of notifications) {
           const profile = profileMap.get(n.actor_id);
