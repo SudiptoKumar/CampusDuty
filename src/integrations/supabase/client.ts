@@ -1,8 +1,9 @@
 // Neon-backed compatibility client. The app was built on Supabase
 // PostgREST; Supabase is dead and every input must hit Neon. This
 // shim keeps the .from().select().eq() surface used across hooks
-// and routes it to /api/resources/:table (generic CRUD, RLS) and
-// /api/rpc/:name. No Supabase network calls, no anon key.
+// and routes it to /api/resources?table=:table (generic CRUD, RLS)
+// and /api/rpc?name=:name. Single-segment query routes only:
+// Vercel api/[...path] matches one segment, multi-segment 404s. No Supabase network calls, no anon key.
 import { apiFetch, mapProfile } from '@/lib/api';
 
 type Row = Record<string, unknown>;
@@ -111,14 +112,14 @@ class Builder implements PromiseLike<{ data: any; error: any; count?: number }> 
           return { data: this.singleMode ? row : [row], error: null };
         }
       }
-      const base = `/api/resources/${this.table}`;
+      const base = `/api/resources?table=${encodeURIComponent(this.table)}`;
       let rows: Row[] = [];
       if (this.mode === 'select') {
         const q = new URLSearchParams();
         if (this.filters.length) q.set('filters', JSON.stringify(this.filters));
         if (this.orderSpec) q.set('order', `${this.orderSpec.col}.${this.orderSpec.asc ? 'asc' : 'desc'}`);
         if (this.limitN) q.set('limit', String(this.limitN));
-        const data = await apiFetch<{ rows: Row[] }>(`${base}?${q.toString()}`);
+        const data = await apiFetch<{ rows: Row[] }>(q.toString() ? `${base}&${q.toString()}` : base);
         rows = data.rows ?? [];
         rows = await this.attachJoins(rows);
       } else if (this.mode === 'insert' || this.mode === 'upsert') {
@@ -155,7 +156,7 @@ class Builder implements PromiseLike<{ data: any; error: any; count?: number }> 
     ];
     for (const [marker, table, fk] of joins) {
       if (!this.selectCols.includes(marker) || !rows.length) continue;
-      const data = await apiFetch<{ rows: Row[] }>(`/api/resources/${table}`).catch(() => ({ rows: [] }));
+      const data = await apiFetch<{ rows: Row[] }>(`/api/resources?table=${encodeURIComponent(table)}`).catch(() => ({ rows: [] }));
       const byId = new Map((data.rows ?? []).map((r) => [r.id, r]));
       const key = table;
       rows = rows.map((r) => ({ ...r, [key]: byId.get(r[fk] as string) ?? null }));
@@ -199,7 +200,7 @@ export const supabase = {
   from: (table: string) => new Builder(table),
   rpc: async (name: string, args?: Row): Promise<{ data: any; error: any }> => {
     try {
-      const data = await apiFetch<Row>(`/api/rpc/${name}`, { body: args ?? {} });
+      const data = await apiFetch<Row>(`/api/rpc?name=${encodeURIComponent(name)}`, { body: args ?? {} });
       return { data: (data as Row).data ?? data, error: null };
     } catch (e) {
       return { data: null, error: e as Error };

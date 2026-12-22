@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 import { cn } from '@/lib/utils';
+import { copyText, shareText } from '@/lib/share';
 import type { Database } from '@/integrations/supabase/types';
 
 type Task = Database['public']['Tables']['tasks']['Row'];
@@ -316,14 +317,22 @@ export function TaskDetailSheet({ task, open, onOpenChange, onEdit }: TaskDetail
                 <Trash2 className="w-5 h-5" />
               </Button>
               <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label="Copy task"
-                onClick={async () => { await navigator.clipboard.writeText(`${task.title} - ${task.due_date}`); toast.success('Task copied'); }}>
+                onClick={async () => {
+                  const ok = await copyText(`${task.title} - ${task.due_date}`);
+                  if (ok) toast.success('Task copied');
+                  else toast.error('Could not copy task');
+                }}>
                 <Copy className="w-5 h-5" />
               </Button>
               <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label="Share task"
                 onClick={async () => {
-                  const text = `${task.title} - ${task.due_date}`;
-                  if (navigator.share) await navigator.share({ title: task.title, text }).catch(() => undefined);
-                  else { await navigator.clipboard.writeText(text); toast.success('Task copied to share'); }
+                  // Every outcome toasts: the old handler swallowed
+                  // share/clipboard rejections with no feedback.
+                  const outcome = await shareText(task.title, `${task.title} - ${task.due_date}`);
+                  if (outcome === 'shared') toast.success('Task shared');
+                  else if (outcome === 'copied') toast.success('Task copied to share');
+                  else if (outcome === 'cancelled') toast('Share cancelled');
+                  else toast.error('Could not share task');
                 }}>
                 <Share2 className="w-5 h-5" />
               </Button>

@@ -112,6 +112,9 @@ export const tasks = pgTable("tasks", {
   priority: text("priority").notNull(),
   isCompleted: boolean("is_completed").notNull(),
   notes: text("notes"),
+  // Column exists in db (0001/0002 recurrence_rule); without this
+  // mapping select() never returned it and patch set() dropped it.
+  recurrenceRule: text("recurrence_rule"),
   subtasks: jsonb("subtasks").notNull(),
   attachments: jsonb("attachments").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),

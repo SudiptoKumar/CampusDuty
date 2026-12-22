@@ -23,6 +23,12 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [exportImportSheetOpen, setExportImportSheetOpen] = useState(false);
+  // TTS is a client-side preference in localStorage (TaskDetailSheet
+  // listens for 'tts-toggle'). It must be local state: binding the
+  // switch to profile data meant it never flipped on tap.
+  const [ttsEnabled, setTtsEnabled] = useState(
+    () => localStorage.getItem('campus-duty-tts-enabled') !== 'false',
+  );
   
   if (isLoading) {
     return (
@@ -225,14 +231,13 @@ export function SettingsPage() {
                 </p>
               </div>
               <Switch
-                checked={profile.theme !== '__tts_disabled__'}
+                aria-label="Text-to-Speech"
+                checked={ttsEnabled}
                 onCheckedChange={(checked) => {
-                  // Store TTS preference in localStorage since it's a client-side feature
+                  setTtsEnabled(checked);
                   localStorage.setItem('campus-duty-tts-enabled', checked ? 'true' : 'false');
-                  // Force re-render by dispatching a storage event
                   window.dispatchEvent(new Event('tts-toggle'));
                 }}
-                defaultChecked={localStorage.getItem('campus-duty-tts-enabled') !== 'false'}
               />
             </div>
             {!('speechSynthesis' in window) && (

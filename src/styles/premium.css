@@ -122,3 +122,44 @@ img{user-select:none;-webkit-user-drag:none}
 input::placeholder,textarea::placeholder{color:var(--cd-muted);opacity:1}
 /* Disabled stays readable and clearly inactive. */
 button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.72}
+
+/* Dark contrast round 2 2026-12-22: tokens only, no layout change.
+   Root causes measured in the local dark render (393, mocked):
+   1. tokens.css :root:not(.light) (specificity 0,2,0) beat premium
+      .dark (0,1,0), so --cd-surface resolved to neutral #262626:
+      dashboard cd-cards grey-on-black, off the green-black ladder.
+      :root.dark ties that specificity and premium imports last.
+   2. Dark card 10% on bg 6% separated by only 1.10:1 and
+      border-border/50 by 1.25:1: Mini Store cards read invisible.
+   3. Dialog/sheet/drawer/popover/input surfaces relied on layered
+      utilities plus inherited colour only, so any light-token leak
+      whitened the sheet while text stayed light. The explicit
+      unlayered token rules below pin surface and ink together. */
+:root.dark{
+  --cd-surface:#1c211d;--cd-background:#0f1110;--cd-surface-muted:#232a25;
+  --cd-text:#f4f6f4;--cd-text-muted:#b7c2ba;--cd-border:#4a564d;--cd-line:#4a564d;
+  --card:140 6% 13%;--popover:140 6% 14%;
+  --secondary:140 6% 17%;--muted:140 6% 18%;
+  --border:140 6% 34%;--sidebar-border:140 6% 34%;
+}
+:root.light{--cd-surface:#fff;--cd-background:#f7f7f5;--cd-text:#171918;--cd-border:#d3dcd3}
+/* Sheets, dialogs, drawers, popovers, menus, toasts: dark surface
+   and light ink as one token pair, never one without the other.
+   The sidebar drawer keeps its own sidebar tokens. */
+.dark [role="dialog"]:not(.bg-sidebar),.dark [role="alertdialog"],
+.dark [data-vaul-drawer],.dark [data-sonner-toast],
+.dark [data-radix-popper-content-wrapper]>*{
+  background-color:hsl(var(--popover));color:hsl(var(--popover-foreground));
+  border-color:hsl(var(--border));
+}
+/* Cards (Mini Store grid, dashboard tiles): fill, ink and full
+   border together; border/50 was 1.25:1 against the card. */
+.dark .bg-card{background-color:hsl(var(--card));color:hsl(var(--card-foreground))}
+.dark .cd-card,.dark .surface-card{background-color:var(--cd-surface);color:var(--cd-ink);border-color:var(--cd-line)}
+.dark .border-border\/50{border-color:hsl(var(--border))}
+/* Search and form inputs (Notes search): typed text and placeholder
+   pinned to the dark input surface, not inherited or faded. */
+.dark input.bg-background,.dark textarea.bg-background,.dark select.bg-background{
+  background-color:hsl(var(--background));color:hsl(var(--foreground));
+}
+.dark input::placeholder,.dark textarea::placeholder{color:var(--cd-muted);opacity:1}

@@ -8,6 +8,7 @@ import {
   RESOURCES, cleanFilters, cleanRow, resourceDelete, resourceInsert,
   resourceList, resourceUpdate,
 } from "./_lib/resources.js";
+import { resolveCatchallRoute } from "./_lib/route.js";
 
 // Catchall: generic Neon resources + rpc compat. No new Vercel
 // function files (Hobby 12 limit). Unknown paths stay JSON 404.
@@ -130,9 +131,9 @@ async function rpc(tx: Parameters<Parameters<typeof withUserDb>[1]>[0],
 
 async function inner(req: ApiRequest, res: ApiResponse): Promise<void> {
   const parts = pathOf(req);
-  const isResource = parts[0] === "api" && parts[1] === "resources" && parts[2];
-  const isRpc = parts[0] === "api" && parts[1] === "rpc" && parts[2];
-  if (!isResource && !isRpc) return send(res, 404, { error: "not_found" });
+  const route = resolveCatchallRoute(parts, queryOf(req));
+  if (!route) return send(res, 404, { error: "not_found" });
+  const isRpc = route.kind === "rpc";
   if (!guardRequest(req, res)) return;
   const auth = await requireUser(req);
   if (auth.ok === false) {
@@ -142,12 +143,12 @@ async function inner(req: ApiRequest, res: ApiResponse): Promise<void> {
   const body = (parseBody(req) ?? {}) as Record<string, unknown>;
   const result = await withUserDb(auth.user, async (tx) => {
     if (isRpc) {
-      return { status: 200, data: await rpc(tx, auth.user.id, parts[2], body) };
+      return { status: 200, data: await rpc(tx, auth.user.id, route.kind === "rpc" ? route.name : "", body) };
     }
-    const table = parts[2];
+    const table = route.kind === "resource" ? route.table : "";
     const cfg = RESOURCES[table];
     if (!cfg) return { status: 404, data: { error: "unknown_resource" } };
-    const id = parts[3];
+    const id = route.kind === "resource" ? route.id : undefined;
     const q = queryOf(req);
     let filters = cleanFilters(table, body.filters);
     try {

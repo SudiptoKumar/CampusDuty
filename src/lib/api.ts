@@ -146,8 +146,10 @@ const TASK_TYPES = ['homework', 'exam', 'assignment', 'reminder'];
  * isCompleted (a new task always starts uncompleted, server-set), so
  * sending the form's is_completed:false made every Add Task fail with
  * 400 validation_failed. isCompleted is therefore patch-only.
- * Legacy-only fields (subtasks, attachments, recurrence_rule, color,
- * user_id, id) are never forwarded in either mode.
+ * recurrence_rule is forwarded in BOTH modes: it was patch-only, so
+ * a repeat picked in Add Task was silently dropped on create and
+ * never persisted. Legacy-only fields (subtasks, attachments on
+ * create, color, user_id, id) are never forwarded.
  */
 export function taskBody(
   input: Row,
@@ -183,7 +185,12 @@ export function taskBody(
   }
   if (mode === 'patch' && input.subtasks !== undefined) body.subtasks = input.subtasks;
   if (mode === 'patch' && input.attachments !== undefined) body.attachments = input.attachments;
-  if (mode === 'patch' && input.recurrence_rule !== undefined) body.recurrenceRule = input.recurrence_rule;
+  if (input.recurrence_rule !== undefined) {
+    body.recurrenceRule =
+      typeof input.recurrence_rule === 'string' && input.recurrence_rule.trim() !== ''
+        ? input.recurrence_rule.trim()
+        : null;
+  }
   if (mode === 'patch' && input.is_completed !== undefined) {
     body.isCompleted = input.is_completed;
   }

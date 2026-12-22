@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ProfilePrivacySettings } from './ProfilePrivacySettings';
+import { NONE_VALUE, clearableSelectValue, nullableFromSelect } from './clearableSelect';
 import { ImageCropperDialog } from '@/components/shared/ImageCropperDialog';
 
 interface SocialLinks {
@@ -234,16 +235,22 @@ export function ProfileEditSheet({ open, onOpenChange }: ProfileEditSheetProps) 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="faculty" className="flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" />Faculty</Label>
-                <Select value={profile.faculty || ''} onValueChange={(value) => handleUpdate({ faculty: value || null })}>
+                <Select value={clearableSelectValue(profile.faculty)} onValueChange={(value) => handleUpdate({ faculty: nullableFromSelect(value) })}>
                   <SelectTrigger id="faculty"><SelectValue placeholder="Select" /></SelectTrigger>
-                  <SelectContent>{FACULTIES.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}</SelectContent>
+                  <SelectContent>
+                    <SelectItem value={NONE_VALUE}>None</SelectItem>
+                    {FACULTIES.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+                  </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="semester" className="flex items-center gap-1.5"><GraduationCap className="w-3.5 h-3.5" />Semester</Label>
-                <Select value={profile.semester?.toString() || ''} onValueChange={(value) => handleUpdate({ semester: value ? parseInt(value) : null })}>
+                <Select value={clearableSelectValue(profile.semester)} onValueChange={(value) => handleUpdate({ semester: value === NONE_VALUE ? null : parseInt(value) })}>
                   <SelectTrigger id="semester"><SelectValue placeholder="Select" /></SelectTrigger>
-                  <SelectContent>{SEMESTERS.map((s) => <SelectItem key={s} value={s.toString()}>Semester {s}</SelectItem>)}</SelectContent>
+                  <SelectContent>
+                    <SelectItem value={NONE_VALUE}>None</SelectItem>
+                    {SEMESTERS.map((s) => <SelectItem key={s} value={s.toString()}>Semester {s}</SelectItem>)}
+                  </SelectContent>
                 </Select>
               </div>
             </div>
@@ -283,9 +290,12 @@ export function ProfileEditSheet({ open, onOpenChange }: ProfileEditSheetProps) 
           {/* Blood Group */}
           <div className="space-y-2">
             <Label htmlFor="blood_group" className="flex items-center gap-1.5"><Droplets className="w-3.5 h-3.5 text-red-400" />Blood Group</Label>
-            <Select value={profile.blood_group || ''} onValueChange={(value) => handleUpdate({ blood_group: value || null })}>
+            <Select value={clearableSelectValue(profile.blood_group)} onValueChange={(value) => handleUpdate({ blood_group: nullableFromSelect(value) })}>
               <SelectTrigger id="blood_group"><SelectValue placeholder="Select blood group" /></SelectTrigger>
-              <SelectContent>{BLOOD_GROUPS.map((bg) => <SelectItem key={bg} value={bg}>{bg}</SelectItem>)}</SelectContent>
+              <SelectContent>
+                <SelectItem value={NONE_VALUE}>None</SelectItem>
+                {BLOOD_GROUPS.map((bg) => <SelectItem key={bg} value={bg}>{bg}</SelectItem>)}
+              </SelectContent>
             </Select>
           </div>
           
