@@ -27,7 +27,31 @@ export function validationIssueFields(error: z.ZodError): string[] {
 export const profilePatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),
-    avatarUrl: z.url().max(2048).nullable().optional(),
+    avatarUrl: z.string().max(400_000).nullable().optional()
+      .refine((v) => v == null || v.startsWith("data:image/") || /^https?:\/\//.test(v), { message: "avatar" }),
+    username: z.string().trim().max(40).nullable().optional(),
+    headline: z.string().trim().max(160).nullable().optional(),
+    bio: z.string().max(2000).nullable().optional(),
+    faculty: z.enum(["Agriculture","CSE","FBA","Fisheries","ESDM","NFS","LLA"]).nullable().optional(),
+    semester: z.number().int().min(1).max(12).nullable().optional(),
+    classId: z.string().trim().max(40).nullable().optional(),
+    regNumber: z.string().trim().max(40).nullable().optional(),
+    bloodGroup: z.string().trim().max(10).nullable().optional(),
+    location: z.string().trim().max(120).nullable().optional(),
+    department: z.string().trim().max(120).nullable().optional(),
+    university: z.string().trim().max(160).nullable().optional(),
+    phone: z.string().trim().max(30).nullable().optional(),
+    website: z.string().trim().max(300).nullable().optional(),
+    skills: z.array(z.string().max(60)).max(50).nullable().optional(),
+    socialLinks: z.record(z.string(), z.string().max(300)).nullable().optional(),
+    gradingSystem: z.enum(["numeric_10","numeric_20","numeric_100","letter"]).optional(),
+    showBio: z.boolean().optional(), showHeadline: z.boolean().optional(),
+    showFaculty: z.boolean().optional(), showSemester: z.boolean().optional(),
+    showClassId: z.boolean().optional(), showRegNumber: z.boolean().optional(),
+    showBloodGroup: z.boolean().optional(), showLocation: z.boolean().optional(),
+    showEmail: z.boolean().optional(), showSkills: z.boolean().optional(),
+    showSocialLinks: z.boolean().optional(), showStats: z.boolean().optional(),
+    showAchievements: z.boolean().optional(),
     theme: z.enum(["light", "dark", "system"]).optional(),
     primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
     startOfWeek: z.union([z.literal(0), z.literal(1)]).optional(),
@@ -77,6 +101,12 @@ export const taskPatchSchema = z
     type: z.enum(["homework", "exam", "assignment", "reminder"]).optional(),
     priority: z.enum(["low", "medium", "high"]).optional(),
     isCompleted: z.boolean().optional(),
+    subtasks: z.array(z.object({
+      id: z.string().max(80), title: z.string().max(240),
+      is_completed: z.boolean().optional(), completed: z.boolean().optional(),
+    }).passthrough()).max(100).optional(),
+    attachments: z.array(z.unknown()).max(20).optional(),
+    recurrenceRule: z.string().max(200).nullable().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {
