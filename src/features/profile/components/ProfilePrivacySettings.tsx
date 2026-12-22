@@ -86,7 +86,10 @@ export function ProfilePrivacySettings() {
               </div>
               <div className="flex items-center gap-2">
                 {isVisible ? <Eye className="w-4 h-4 text-muted-foreground" /> : <EyeOff className="w-4 h-4 text-muted-foreground" />}
-                <Switch id={setting.key} checked={isVisible} onCheckedChange={(checked) => handleToggle(setting.key, checked)} disabled={updateProfile.isPending} />
+                {/* Not disabled while saving: useUpdateProfile flips the
+                    cached profile optimistically and reverts on error,
+                    so every switch stays tappable during a save. */}
+                <Switch id={setting.key} checked={isVisible} onCheckedChange={(checked) => handleToggle(setting.key, checked)} />
               </div>
             </div>
           );
