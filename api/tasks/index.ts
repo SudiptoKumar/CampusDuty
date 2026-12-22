@@ -34,7 +34,9 @@ async function inner(req: ApiRequest, res: ApiResponse): Promise<void> {
       subjectId: parsed.data.subjectId ?? null, title: parsed.data.title,
       dueDate: parsed.data.dueDate, dueTime: parsed.data.dueTime ?? null,
       type: parsed.data.type, priority: parsed.data.priority, isCompleted: false,
-      notes: parsed.data.notes ?? null, subtasks: [], attachments: [],
+      notes: parsed.data.notes ?? null,
+      recurrenceRule: parsed.data.recurrenceRule ?? null,
+      subtasks: [], attachments: [],
       createdAt: now, updatedAt: now,
     }).returning();
     return { kind: "created" as const, rows };
