@@ -126,7 +126,7 @@ export function SettingsPage() {
                 <p className="text-sm text-muted-foreground">Choose your week start day</p>
               </div>
               <Select 
-                value={profile.start_of_week.toString()} 
+                value={(profile.start_of_week ?? 1).toString()} 
                 onValueChange={(v) => handleUpdate({ start_of_week: parseInt(v) })}
               >
                 <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
@@ -154,7 +154,7 @@ export function SettingsPage() {
                 <p className="text-sm text-muted-foreground">Auto-set end time when adding classes</p>
               </div>
               <Select 
-                value={profile.default_class_duration.toString()} 
+                value={(profile.default_class_duration ?? 90).toString()} 
                 onValueChange={(v) => handleUpdate({ default_class_duration: parseInt(v) })}
               >
                 <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
@@ -194,7 +194,7 @@ export function SettingsPage() {
                 </p>
               </div>
               <Select 
-                value={profile.class_alert_minutes.toString()} 
+                value={(profile.class_alert_minutes ?? 5).toString()} 
                 onValueChange={(v) => handleUpdate({ class_alert_minutes: parseInt(v) })}
               >
                 <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
