@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { PRIMARY_COLORS } from '@/lib/mockData';
 import { Check, Moon, Sun, Monitor, Loader2, Bell, Share2, FileJson, KeyRound, WifiOff, Volume2, Settings as SettingsIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { applyThemeClass } from '@/lib/theme';
 import { NotificationToggle, PageHeader, pageCardClassName } from '@/components/shared';
 import { ShareDataSheet } from './ShareDataSheet';
 import { ExportImportSheet } from './ExportImportSheet';
@@ -76,7 +77,7 @@ export function SettingsPage() {
                   return (
                     <button
                       key={theme.value}
-                      onClick={() => handleUpdate({ theme: theme.value })}
+                      onClick={() => { applyThemeClass(theme.value); handleUpdate({ theme: theme.value }); }}
                       className={cn(
                         'flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border p-4 transition-colors',
                         profile.theme === theme.value 

@@ -1,5 +1,5 @@
 // Pure security helpers, unit-tested without a live database.
-export const MAX_BODY_BYTES = 16_384;
+export const MAX_BODY_BYTES = 524_288; // avatar data URL + notes
 export function bodyTooLarge(body: unknown): boolean {
   if (body == null) return false;
   const s = typeof body === "string" ? body : JSON.stringify(body);

@@ -262,6 +262,24 @@ export function ProfileEditSheet({ open, onOpenChange }: ProfileEditSheetProps) 
             )}
           </div>
           
+          {/* Contact */}
+          <div className="grid grid-cols-2 gap-3">
+            {([
+              ['department', 'Department', 'e.g. Finance'],
+              ['university', 'University', 'e.g. PSTU'],
+              ['phone', 'Phone', 'e.g. 01XXXXXXXXX'],
+              ['website', 'Website', 'https://example.com'],
+              ['location', 'Location', 'e.g. Patuakhali'],
+            ] as const).map(([key, label, placeholder]) => (
+              <div key={key} className="space-y-2">
+                <Label htmlFor={key}>{label}</Label>
+                <Input id={key} defaultValue={(profile as any)[key] || ''}
+                  onBlur={(e) => handleUpdate({ [key]: e.target.value.trim() || null })}
+                  placeholder={placeholder} maxLength={160} />
+              </div>
+            ))}
+          </div>
+
           {/* Blood Group */}
           <div className="space-y-2">
             <Label htmlFor="blood_group" className="flex items-center gap-1.5"><Droplets className="w-3.5 h-3.5 text-red-400" />Blood Group</Label>

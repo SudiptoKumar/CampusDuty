@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { UserCheck, MoreVertical, Pencil, Trash2, Loader2, Calendar } from 'lucide-react';
+import { UserCheck, MoreVertical, Pencil, Trash2, Loader2, Calendar, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AddAttendanceForm } from './components/AddAttendanceForm';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useAttendance, useDeleteAttendance } from '@/hooks/useAttendance';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -50,6 +52,7 @@ export function AttendancePage() {
   const [view, setView] = useState<'stats' | 'records'>('stats');
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editRecord, setEditRecord] = useState<Attendance | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   
   const getSubject = (id: string) => subjects?.find((s) => s.id === id);
   
@@ -177,6 +180,7 @@ export function AttendancePage() {
         title="Attendance"
         description={`${attendance?.length ?? 0} record${(attendance?.length ?? 0) !== 1 ? 's' : ''}`}
         className="mb-6"
+        actions={<Button className="h-11 rounded-xl px-4" onClick={() => setAddOpen(true)}><Plus className="mr-1 h-4 w-4" />Mark Attendance</Button>}
       />
       
       <Tabs value={view} onValueChange={(v) => setView(v as 'stats' | 'records')}>
@@ -259,6 +263,21 @@ export function AttendancePage() {
       </Tabs>
       
       {/* Delete Confirmation */}
+      {isMobile ? (
+        <Sheet open={addOpen} onOpenChange={setAddOpen}>
+          <SheetContent side="bottom" className="h-auto max-h-[90vh] rounded-t-2xl overflow-y-auto">
+            <SheetHeader><SheetTitle>Mark Attendance</SheetTitle></SheetHeader>
+            <div className="pt-4 pb-8"><AddAttendanceForm onClose={() => setAddOpen(false)} /></div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={addOpen} onOpenChange={setAddOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader><DialogTitle>Mark Attendance</DialogTitle></DialogHeader>
+            <AddAttendanceForm onClose={() => setAddOpen(false)} />
+          </DialogContent>
+        </Dialog>
+      )}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

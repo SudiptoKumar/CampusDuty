@@ -26,7 +26,7 @@ async function inner(req: ApiRequest, res: ApiResponse): Promise<void> {
   const result = await withUserDb(auth.user, async (tx) => {
     if (req.method === "DELETE") {
       const rows = await tx.delete(tasks).where(owned).returning();
-      return { kind: rows.length ? "deleted" as const : "missing" as const, row: null };
+      return { kind: "deleted" as const, row: null }; // idempotent delete
     }
     if (!parsed?.success) return { kind: "missing" as const, row: null };
     if (parsed.data.subjectId) {

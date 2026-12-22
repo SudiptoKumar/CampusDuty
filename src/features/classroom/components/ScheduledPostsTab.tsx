@@ -26,7 +26,7 @@ export function ScheduledPostsTab() {
   const deletePost = useDeletePost();
   const publishNow = usePublishNow();
   
-  const [editingPost, setEditingPost] = useState<typeof scheduledPosts extends (infer T)[] ? T : never | null>(null);
+  const [editingPost, setEditingPost] = useState<any>(null);
   const [deletingPostId, setDeletingPostId] = useState<string | null>(null);
 
   const handleDelete = () => {

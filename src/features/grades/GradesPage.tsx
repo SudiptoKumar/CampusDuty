@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { GraduationCap, MoreVertical, Pencil, Trash2, Loader2 } from 'lucide-react';
+import { GraduationCap, MoreVertical, Pencil, Trash2, Loader2, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AddGradeForm } from './components/AddGradeForm';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useTerms } from '@/hooks/useTerms';
 import { useGrades, useDeleteGrade } from '@/hooks/useGrades';
@@ -51,6 +53,7 @@ export function GradesPage() {
   
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editGrade, setEditGrade] = useState<Grade | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   
   const getSubject = (id: string) => subjects?.find((s) => s.id === id);
   
@@ -145,6 +148,7 @@ export function GradesPage() {
         title="Grades"
         description={`${grades?.length ?? 0} grade${(grades?.length ?? 0) !== 1 ? 's' : ''} recorded`}
         className="mb-6"
+        actions={<Button className="h-11 rounded-xl px-4" onClick={() => setAddOpen(true)}><Plus className="mr-1 h-4 w-4" />Add Grade</Button>}
       />
 
       <Tabs defaultValue="grades" className="w-full">
@@ -231,6 +235,21 @@ export function GradesPage() {
           <GPASimulator />
         </TabsContent>
       </Tabs>
+      {isMobile ? (
+        <Sheet open={addOpen} onOpenChange={setAddOpen}>
+          <SheetContent side="bottom" className="h-auto max-h-[90vh] rounded-t-2xl overflow-y-auto">
+            <SheetHeader><SheetTitle>Add Grade</SheetTitle></SheetHeader>
+            <div className="pt-4 pb-8"><AddGradeForm onClose={() => setAddOpen(false)} /></div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={addOpen} onOpenChange={setAddOpen}>
+          <DialogContent className="max-w-md">
+            <DialogHeader><DialogTitle>Add Grade</DialogTitle></DialogHeader>
+            <AddGradeForm onClose={() => setAddOpen(false)} />
+          </DialogContent>
+        </Dialog>
+      )}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

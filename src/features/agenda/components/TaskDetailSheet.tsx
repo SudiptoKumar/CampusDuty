@@ -12,7 +12,9 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { useSubjects } from '@/hooks/useSubjects';
-import { useToggleTaskComplete, useDeleteTask } from '@/hooks/useTasks';
+import { useToggleTaskComplete, useDeleteTask, useUpdateTask } from '@/hooks/useTasks';
+import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
 import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
@@ -54,6 +56,8 @@ export function TaskDetailSheet({ task, open, onOpenChange, onEdit }: TaskDetail
   const { data: subjects } = useSubjects();
   const toggleTask = useToggleTaskComplete();
   const deleteTask = useDeleteTask();
+  const updateTask = useUpdateTask();
+  const [newSubtask, setNewSubtask] = useState('');
   const { speak, pause, resume, stop, isSpeaking, isPaused, isSupported } = useTextToSpeech();
   const [ttsEnabled, setTtsEnabled] = useState(() => localStorage.getItem('campus-duty-tts-enabled') !== 'false');
 
@@ -262,6 +266,11 @@ export function TaskDetailSheet({ task, open, onOpenChange, onEdit }: TaskDetail
                       <Checkbox
                         checked={subtask.completed}
                         className="w-5 h-5"
+                        aria-label={`Mark subtask ${subtask.title}`}
+                        onCheckedChange={() => updateTask.mutate({
+                          id: task.id,
+                          subtasks: subtasks.map((x) => x.id === subtask.id ? { ...x, completed: !x.completed } : x),
+                        } as never)}
                       />
                       <span className={cn(
                         "text-sm",
@@ -274,10 +283,19 @@ export function TaskDetailSheet({ task, open, onOpenChange, onEdit }: TaskDetail
                 </div>
               ) : null}
               
-              <button className="flex items-center gap-3 py-2 text-primary hover:text-primary/80 transition-colors">
-                <Plus className="w-5 h-5" />
-                <span className="text-sm font-medium">Add subtask</span>
-              </button>
+              <div className="flex items-center gap-2 py-2">
+                <Input value={newSubtask} onChange={(e) => setNewSubtask(e.target.value)}
+                  placeholder="Add subtask" aria-label="Add subtask" className="h-11"
+                  onKeyDown={(e) => { if (e.key === 'Enter') document.getElementById('add-subtask-btn')?.click(); }} />
+                <Button id="add-subtask-btn" className="h-11 shrink-0" disabled={!newSubtask.trim()}
+                  onClick={() => {
+                    updateTask.mutate({ id: task.id, subtasks: [...subtasks,
+                      { id: crypto.randomUUID(), title: newSubtask.trim(), completed: false }] } as never);
+                    setNewSubtask('');
+                  }}>
+                  <Plus className="w-4 h-4 mr-1" /> Add subtask
+                </Button>
+              </div>
             </motion.div>
           </div>
           
@@ -297,18 +315,16 @@ export function TaskDetailSheet({ task, open, onOpenChange, onEdit }: TaskDetail
               >
                 <Trash2 className="w-5 h-5" />
               </Button>
-              <Button 
-                variant="ghost" 
-                size="icon"
-                className="text-muted-foreground"
-              >
+              <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label="Copy task"
+                onClick={async () => { await navigator.clipboard.writeText(`${task.title} - ${task.due_date}`); toast.success('Task copied'); }}>
                 <Copy className="w-5 h-5" />
               </Button>
-              <Button 
-                variant="ghost" 
-                size="icon"
-                className="text-muted-foreground"
-              >
+              <Button variant="ghost" size="icon" className="text-muted-foreground" aria-label="Share task"
+                onClick={async () => {
+                  const text = `${task.title} - ${task.due_date}`;
+                  if (navigator.share) await navigator.share({ title: task.title, text }).catch(() => undefined);
+                  else { await navigator.clipboard.writeText(text); toast.success('Task copied to share'); }
+                }}>
                 <Share2 className="w-5 h-5" />
               </Button>
             </div>

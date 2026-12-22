@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import { applyThemeClass } from "./lib/theme";
 import "./styles/tokens.css";
 import "./index.css";
 import "./styles/globals.css";
@@ -14,15 +15,7 @@ const cachedTheme = localStorage.getItem('campus-duty-theme');
 const cachedPrimaryColor = localStorage.getItem('campus-duty-primary-color');
 
 // Default to light theme (Bright) for new users
-if (!cachedTheme || cachedTheme === 'light') {
-  document.documentElement.classList.add('light');
-} else if (cachedTheme === 'system') {
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  if (!prefersDark) {
-    document.documentElement.classList.add('light');
-  }
-}
-// 'dark' requires no light class
+applyThemeClass(cachedTheme ?? 'light');
 
 if (cachedPrimaryColor) {
   // Convert hex to HSL and apply

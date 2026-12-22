@@ -136,7 +136,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const checkAccess = useCallback(async () => {
     try {
-      const data = await apiFetch<{ state?: string }>('/api/bootstrap');
+      const data = await apiFetch<{ state?: string; user?: { id: string; email: string } }>('/api/bootstrap');
+      if (data.user?.id) {
+        setUser((prev) => prev && prev.id !== data.user!.id ? { ...prev, id: data.user!.id } : prev);
+        setSession((prev) => prev && prev.user.id !== data.user!.id
+          ? { user: { ...prev.user, id: data.user!.id } } : prev);
+        lastUserIdRef.current = data.user.id;
+      }
       setAccessState(data.state === 'role_pending' ? 'role_pending' : 'ok');
     } catch (error) {
       const code = (error as { code?: string }).code;

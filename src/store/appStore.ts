@@ -19,6 +19,7 @@ import {
   mockGrades,
   generateId 
 } from '@/lib/mockData';
+import { applyThemeClass } from '@/lib/theme';
 
 // Default settings
 const defaultSettings: AppSettings = {
@@ -109,11 +110,7 @@ export const useAppStore = create<AppState>()(
         
         // Apply theme
         if (newSettings.theme) {
-          if (newSettings.theme === 'light') {
-            document.documentElement.classList.add('light');
-          } else {
-            document.documentElement.classList.remove('light');
-          }
+          applyThemeClass(newSettings.theme);
         }
       },
       
@@ -272,9 +269,5 @@ export const initializeTheme = () => {
   }
   
   // Apply theme
-  if (settings.theme === 'light') {
-    document.documentElement.classList.add('light');
-  } else {
-    document.documentElement.classList.remove('light');
-  }
+  applyThemeClass(settings.theme);
 };

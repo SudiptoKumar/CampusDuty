@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useProfile } from '@/hooks/useProfile';
+import { applyThemeClass } from '@/lib/theme';
 
 // Convert hex color to HSL string for CSS variables
 function hexToHSL(hex: string): string {
@@ -39,27 +40,7 @@ function hexToHSL(hex: string): string {
 
 // Apply theme class to document and cache it
 function applyTheme(theme: string): void {
-  const root = document.documentElement;
-  
-  // Cache to localStorage for instant load on refresh
-  localStorage.setItem('campus-duty-theme', theme);
-  
-  const updateDOM = () => {
-    if (theme === 'light') {
-      root.classList.add('light');
-    } else if (theme === 'dark') {
-      root.classList.remove('light');
-    } else if (theme === 'system') {
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (prefersDark) {
-        root.classList.remove('light');
-      } else {
-        root.classList.add('light');
-      }
-    }
-  };
-
-  // Use View Transitions API for smooth crossfade if supported
+  const updateDOM = () => applyThemeClass(theme);
   if (document.startViewTransition) {
     document.startViewTransition(updateDOM);
   } else {

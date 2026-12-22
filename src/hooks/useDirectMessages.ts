@@ -70,7 +70,7 @@ export function useConversations(contextType?: string) {
       if (otherIds.length > 0) {
         const { data: profiles } = await supabase.rpc('get_public_profiles', { _user_ids: otherIds });
         const profileMap = new Map(
-          (profiles || []).map((p: any) => [p.user_id, { name: p.name, username: p.username, avatar_url: p.avatar_url }])
+          ((profiles || []) as any[]).map((p: any) => [p.user_id, { name: p.name, username: p.username, avatar_url: p.avatar_url }])
         );
         for (const conv of conversations) {
           const profile = profileMap.get(conv.other_user_id);

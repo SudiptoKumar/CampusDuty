@@ -41,6 +41,7 @@ const AddTeacherPage = lazy(() => import("@/features/teachers/components/AddTeac
 const TeacherDetailPage = lazy(() => import("@/features/teachers/TeacherDetailPage").then(m => ({ default: m.TeacherDetailPage })));
 const SettingsPage = lazy(() => import("@/features/settings/SettingsPage"));
 const ProfilePage = lazy(() => import("@/features/profile").then(m => ({ default: m.ProfilePage })));
+const IdCardPage = lazy(() => import("@/features/profile/IdCardPage"));
 const PublicProfilePage = lazy(() => import("@/features/profile").then(m => ({ default: m.PublicProfilePage })));
 const ImportPage = lazy(() => import("@/features/import/ImportPage"));
 const ImportByCodePage = lazy(() => import("@/features/import/ImportByCodePage").then(m => ({ default: m.ImportByCodePage })));
@@ -184,6 +185,7 @@ function AppRoutes() {
         
         
         <Route path="/profile" element={<ProtectedRoute><AppShell><ProfilePage /></AppShell></ProtectedRoute>} />
+        <Route path="/id-card" element={<ProtectedRoute><AppShell><IdCardPage /></AppShell></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><AppShell><SettingsPage /></AppShell></ProtectedRoute>} />
         <Route path="/whats-new" element={<ProtectedRoute><AppShell><WhatsNewPage /></AppShell></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute><AppShell><AdminPage /></AppShell></ProtectedRoute>} />
