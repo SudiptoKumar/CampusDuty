@@ -96,6 +96,18 @@ export function mapProfile(row: Row): Row {
     primary_color: row.primaryColor ?? '#5F6AF7',
     visit_streak: row.visitStreak ?? 0,
     total_visits: row.totalVisits ?? 0,
+    class_id: row.classId ?? null,
+    reg_number: row.regNumber ?? null,
+    blood_group: row.bloodGroup ?? null,
+    social_links: row.socialLinks ?? null,
+    grading_system: row.gradingSystem ?? 'numeric_100',
+    show_bio: row.showBio ?? true, show_headline: row.showHeadline ?? true,
+    show_faculty: row.showFaculty ?? true, show_semester: row.showSemester ?? true,
+    show_class_id: row.showClassId ?? false, show_reg_number: row.showRegNumber ?? false,
+    show_blood_group: row.showBloodGroup ?? false, show_location: row.showLocation ?? false,
+    show_email: row.showEmail ?? false, show_skills: row.showSkills ?? true,
+    show_social_links: row.showSocialLinks ?? true, show_stats: row.showStats ?? true,
+    show_achievements: row.showAchievements ?? true,
     onboarding_completed: row.profileSetupCompleted ?? false,
     profile_setup_completed: row.profileSetupCompleted ?? false,
   };
@@ -169,6 +181,9 @@ export function taskBody(
         ? null
         : input.notes;
   }
+  if (mode === 'patch' && input.subtasks !== undefined) body.subtasks = input.subtasks;
+  if (mode === 'patch' && input.attachments !== undefined) body.attachments = input.attachments;
+  if (mode === 'patch' && input.recurrence_rule !== undefined) body.recurrenceRule = input.recurrence_rule;
   if (mode === 'patch' && input.is_completed !== undefined) {
     body.isCompleted = input.is_completed;
   }
