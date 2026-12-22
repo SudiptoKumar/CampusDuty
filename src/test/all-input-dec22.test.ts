@@ -49,7 +49,7 @@ describe("profile all fields", () => {
 });
 
 describe("compat shim routes to Neon resources", () => {
-  it("teacher insert posts to /api/resources/teachers", async () => {
+  it("teacher insert posts single-segment /api/resources?table=teachers", async () => {
     const fetchMock = vi.fn(async (_url: string) => new Response(
       JSON.stringify({ rows: [{ id: "t1", first_name: "A" }] }),
       { status: 201, headers: { "Content-Type": "application/json" } }));
@@ -58,13 +58,13 @@ describe("compat shim routes to Neon resources", () => {
       .insert({ first_name: "A", last_name: "B", user_id: "firebase-uid" }).select().single();
     expect(error).toBeNull();
     expect(data.first_name).toBe("A");
-    expect(String(fetchMock.mock.calls[0][0])).toContain("/api/resources/teachers");
+    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/resources?table=teachers");
   });
   it("notes list filters encoded", async () => {
     const fetchMock = vi.fn(async (_url: string) => new Response(JSON.stringify({ rows: [] }),
       { headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     await supabase.from("notes").select("*").eq("user_id", UID).order("created_at", { ascending: false });
-    expect(String(fetchMock.mock.calls[0][0])).toContain("/api/resources/notes?");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/api/resources?table=notes&filters=");
   });
 });
