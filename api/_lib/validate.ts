@@ -29,6 +29,15 @@ export const profilePatchSchema = z
     name: z.string().trim().min(1).max(120).optional(),
     avatarUrl: z.url().max(2048).nullable().optional(),
     theme: z.enum(["light", "dark", "system"]).optional(),
+    primaryColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+    startOfWeek: z.union([z.literal(0), z.literal(1)]).optional(),
+    showWeekends: z.boolean().optional(),
+    defaultClassDuration: z.union([
+      z.literal(45), z.literal(60), z.literal(90), z.literal(120),
+    ]).optional(),
+    classAlertMinutes: z.union([
+      z.literal(5), z.literal(10), z.literal(15), z.literal(30),
+    ]).optional(),
     profileSetupCompleted: z.boolean().optional(),
   })
   .strict()

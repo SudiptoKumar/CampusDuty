@@ -32,6 +32,15 @@ export function useUpdateProfile() {
       if (u.name !== undefined) body.name = u.name;
       if (u.avatar_url !== undefined) body.avatarUrl = u.avatar_url;
       if (u.theme !== undefined) body.theme = u.theme;
+      if (u.primary_color !== undefined) body.primaryColor = u.primary_color;
+      if (u.start_of_week !== undefined) body.startOfWeek = u.start_of_week;
+      if (u.show_weekends !== undefined) body.showWeekends = u.show_weekends;
+      if (u.default_class_duration !== undefined) {
+        body.defaultClassDuration = u.default_class_duration;
+      }
+      if (u.class_alert_minutes !== undefined) {
+        body.classAlertMinutes = u.class_alert_minutes;
+      }
       if (u.profile_setup_completed !== undefined) {
         body.profileSetupCompleted = u.profile_setup_completed;
       }
