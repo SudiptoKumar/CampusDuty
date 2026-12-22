@@ -45,7 +45,7 @@ export function ProfilePage() {
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ProfileTab>('about');
   const { user } = useAuth();
-  const { data: profile, isLoading } = useProfile();
+  const { data: profile, isLoading, error: profileError, refetch: refetchProfile } = useProfile();
   const { isAdmin, isCR } = usePermission('cr');
   const { data: achievements } = useAchievements();
   const { data: tasks } = useTasks();
@@ -53,7 +53,20 @@ export function ProfilePage() {
   const { data: bookmarks } = useBookmarks();
 
   if (isLoading) return <ProfilePageSkeleton />;
-  if (!profile) return null;
+  if (!profile) {
+    return (
+      <div className="mx-auto max-w-md p-6 text-center" role="alert">
+        <h1 className="text-xl font-semibold">Profile could not load</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {profileError?.message ?? 'Your profile is not available yet.'}
+        </p>
+        <button type="button" onClick={() => { void refetchProfile(); }}
+          className="mt-6 min-h-[44px] rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground">
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   const fullName = displayNameFromSources(user?.user_metadata?.name, profile.name);
   const profileFirstName = firstName(fullName, 'Student');

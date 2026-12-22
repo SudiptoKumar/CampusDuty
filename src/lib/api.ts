@@ -27,18 +27,25 @@ export class ApiError extends Error {
   readonly code: string;
   /** Validation field names from the server (never values). */
   readonly issues: string[];
-  constructor(status: number, code: string, issues?: unknown) {
+  readonly missing: string[];
+  constructor(status: number, code: string, issues?: unknown, missing?: unknown) {
     const fields = sanitizeIssueFields(issues);
+    const missingNames = sanitizeIssueFields(
+      Array.isArray(missing)
+        ? missing.map((m) => String(m).replace(/[^A-Za-z0-9_.]/g, '_'))
+        : [],
+    );
     super(
       code === 'role_pending'
         ? 'Account pending approval: an admin must assign your role.'
         : code === 'validation_failed' && fields.length > 0
           ? `Please check these fields: ${fields.join(', ')}`
-          : `Request failed (${status}): ${code}`,
+          : `Request failed (${status}): ${code}${missingNames.length ? ` (${missingNames.join(', ')})` : ''}`,
     );
     this.status = status;
     this.code = code;
     this.issues = fields;
+    this.missing = missingNames;
   }
 }
 
@@ -62,10 +69,10 @@ export async function apiFetch<T>(path: string, init?: {
     throw new ApiError(0, 'network_unavailable');
   }
   const data = (await response.json().catch(() => null)) as
-    | (T & { error?: string; issues?: unknown })
+    | (T & { error?: string; issues?: unknown; missing?: unknown })
     | null;
   if (!response.ok) {
-    throw new ApiError(response.status, data?.error ?? 'unknown_error', data?.issues);
+    throw new ApiError(response.status, data?.error ?? 'unknown_error', data?.issues, data?.missing);
   }
   return data as T;
 }

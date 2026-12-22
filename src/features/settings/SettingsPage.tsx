@@ -17,16 +17,30 @@ import { ExportImportSheet } from './ExportImportSheet';
 
 export function SettingsPage() {
   const { signOut } = useAuth();
-  const { data: profile, isLoading } = useProfile();
+  const { data: profile, isLoading, error: profileError, refetch: refetchProfile } = useProfile();
   const updateProfile = useUpdateProfile();
   const navigate = useNavigate();
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [exportImportSheetOpen, setExportImportSheetOpen] = useState(false);
   
-  if (isLoading || !profile) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+  if (!profile) {
+    return (
+      <div className="mx-auto max-w-md p-6 text-center" role="alert">
+        <h1 className="text-xl font-semibold">Settings could not load</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          {profileError?.message ?? 'Your profile is not available yet.'}
+        </p>
+        <button type="button" onClick={() => { void refetchProfile(); }}
+          className="mt-6 min-h-[44px] rounded-2xl bg-primary px-5 text-sm font-semibold text-primary-foreground">
+          Try again
+        </button>
       </div>
     );
   }

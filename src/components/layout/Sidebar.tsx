@@ -13,6 +13,8 @@ import {
   Shield,
   StickyNote,
   Store,
+  ClipboardCheck,
+  ChartColumn,
   ShoppingBag
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -40,6 +42,8 @@ const navItems: NavItem[] = [
   { path: '/calendar', label: 'Calendar', icon: Calendar },
   { path: '/timetable', label: 'Timetable', icon: Clock },
   { path: '/subjects', label: 'Subjects', icon: BookOpen },
+  { path: '/attendance', label: 'Attendance', icon: ClipboardCheck },
+  { path: '/grades', label: 'Grades', icon: ChartColumn },
   { path: '/teachers', label: 'Teachers', icon: Users },
   { path: '/tools', label: 'Mini Store', icon: Store },
   { path: '/marketplace', label: 'Marketplace', icon: ShoppingBag },

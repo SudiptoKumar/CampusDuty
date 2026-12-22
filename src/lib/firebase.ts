@@ -34,7 +34,11 @@ export function getFirebaseAuth(): Auth | null {
 /** Current Firebase ID token for API Authorization, or null. */
 export async function firebaseIdToken(): Promise<string | null> {
   const instance = getFirebaseAuth();
-  if (!instance?.currentUser) return null;
+  if (!instance) return null;
+  if (!instance.currentUser) {
+    await instance.authStateReady().catch(() => undefined);
+  }
+  if (!instance.currentUser) return null;
   try {
     return await instance.currentUser.getIdToken();
   } catch {

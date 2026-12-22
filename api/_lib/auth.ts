@@ -211,7 +211,12 @@ async function firebaseUser(
     resolved = deps.firebaseResolve
       ? await deps.firebaseResolve(claims)
       : await resolveFirebaseUser(claims, env);
-  } catch {
+  } catch (error) {
+    const code = (error as { code?: unknown })?.code;
+    console.error(
+      "firebase resolve failed",
+      typeof code === "string" && /^[A-Za-z0-9_]{1,16}$/.test(code) ? code : "unknown",
+    );
     return {
       ok: false,
       status: 503,
