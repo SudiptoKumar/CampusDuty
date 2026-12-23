@@ -139,8 +139,23 @@ export async function resourceList(tx: UserTx, table: string, userId: string,
     // direct_messages: sender or receiver; handled by RLS + caller filter
     if (table !== "direct_messages") all.push({ col: cfg.owner, op: "eq", val: userId });
   }
-  const orderCol = order && (cfg.cols[order.col] || ["created_at","updated_at","id"].includes(order.col))
-    ? order.col : "created_at";
+  // Tables without created_at: ordering by it errors, and inside a
+  // transaction that error aborts the tx so a retry cannot recover
+  // (study_room_members has joined_at; its member list always read
+  // empty). Order those by a column they actually have.
+  const NO_CREATED_AT: Record<string, string> = {
+    study_room_members: "joined_at",
+    achievements: "id",
+    user_notification_reads: "id",
+    import_history: "id",
+    system_settings: "id",
+  };
+  const fallbackCol = NO_CREATED_AT[table] ?? "created_at";
+  const orderCol = order && (cfg.cols[order.col]
+      || ["updated_at","id"].includes(order.col)
+      || (order.col === "created_at" && !NO_CREATED_AT[table])
+      || order.col === fallbackCol)
+    ? order.col : fallbackCol;
   const dir = order?.asc === false ? "DESC" : "ASC";
   const lim = Math.min(Math.max(limit, 1), 1000);
   if (table === "profiles") {

@@ -28,3 +28,11 @@ describe("Dec 23 retest fails", () => {
     expect(page).toContain("Save Changes");
   });
 });
+
+describe("study room members list ordering", () => {
+  it("never orders study_room_members by created_at (joined_at instead)", () => {
+    const resources = read("api/_lib/resources.ts");
+    expect(resources).toContain('study_room_members: "joined_at"');
+    expect(resources).toContain("NO_CREATED_AT");
+  });
+});
