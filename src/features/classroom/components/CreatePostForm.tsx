@@ -295,7 +295,7 @@ export function CreatePostForm() {
                 ? 'text-primary bg-primary/10'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
-            title={visibility === 'everyone' ? 'Public' : 'Private'}
+            title={visibility === 'everyone' ? 'Visible to everyone' : 'Admins only'}
           >
             {visibility === 'everyone' ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
           </button>

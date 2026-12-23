@@ -1,5 +1,6 @@
 import { clientKey, send } from "./http.js";
 import type { ApiRequest, ApiResponse } from "./http.js";
+import { createHash } from "node:crypto";
 import { rateLimit } from "./ratelimit.js";
 import { bodyTooLarge, parseOrigin, sanitizedDbError } from "./security.js";
 
@@ -37,6 +38,28 @@ export function mutationOriginAllowed(
   return appEnv === "" || NO_ORIGIN_ENVS.has(appEnv);
 }
 
+/**
+ * Rate policy per bucket, not one 60/min IP bucket for everything:
+ * normal navigation fires dozens of resource reads a minute and a
+ * shared campus IP must not 429 Profile/Settings. Reads are
+ * generous and keyed per signed-in user (hash of the bearer token,
+ * never the token itself) falling back to IP; writes are tighter;
+ * auth endpoints stay strictest and IP-keyed.
+ */
+export function rateLimitPolicy(req: ApiRequest): { key: string; limit: number } {
+  const method = (req.method ?? "GET").toUpperCase();
+  const path = (req.url ?? "").split("?")[0];
+  const ip = clientKey(req);
+  if (path.startsWith("/api/auth")) return { key: `auth:${ip}`, limit: 30 };
+  const auth = req.headers.authorization ?? req.headers.Authorization;
+  const token = Array.isArray(auth) ? auth[0] : auth;
+  const who = token
+    ? `u:${createHash("sha256").update(token).digest("hex").slice(0, 16)}`
+    : `ip:${ip}`;
+  if (!MUTATING_METHODS.has(method)) return { key: `read:${who}`, limit: 600 };
+  return { key: `write:${who}`, limit: 180 };
+}
+
 // Returns false when the request was already answered (403/429/413).
 export function guardRequest(
   req: ApiRequest,
@@ -47,7 +70,8 @@ export function guardRequest(
     send(res, 403, { error: "origin_not_allowed" });
     return false;
   }
-  const rl = rateLimit(clientKey(req));
+  const policy = rateLimitPolicy(req);
+  const rl = rateLimit(policy.key, policy.limit);
   if (!rl.allowed) {
     res.setHeader("Retry-After", String(rl.retryAfterSec));
     send(res, 429, { error: "rate_limited" });

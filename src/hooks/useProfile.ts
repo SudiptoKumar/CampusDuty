@@ -4,10 +4,18 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { apiFetch, mapProfile } from '@/lib/api';
 import { profilePatchBody } from '@/integrations/supabase/client';
 import { applyProfileUpdate, revertProfileUpdate } from './profileOptimistic';
+import { createProfileSaveQueue } from './profileSaveQueue';
 import type { Database } from '@/integrations/supabase/types';
 
 type Profile = Database['public']['Tables']['profiles']['Row'];
 type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
+
+const profileSaveQueue = createProfileSaveQueue<Profile>(async (body) => {
+  const data = await apiFetch<{ profile: Record<string, unknown> }>('/api/profile', {
+    method: 'PATCH', body,
+  });
+  return mapProfile(data.profile) as unknown as Profile;
+});
 
 export function useProfile() {
   const { user } = useAuth();
@@ -32,10 +40,9 @@ export function useUpdateProfile() {
       if (!user) throw new Error('Not authenticated');
       const body = profilePatchBody(updates as Record<string, unknown>);
       if (Object.keys(body).length === 0) return null as unknown as Profile;
-      const data = await apiFetch<{ profile: Record<string, unknown> }>('/api/profile', {
-        method: 'PATCH', body,
-      });
-      return mapProfile(data.profile) as unknown as Profile;
+      // Debounced + sequential: burst autosaves merge, last value
+      // per field wins, never parallel PATCHes racing each other.
+      return profileSaveQueue.enqueue(body);
     },
     // Flip the UI immediately; the PATCH saves in the background.
     // No invalidate/refetch on success: the optimistic value already
@@ -60,3 +67,4 @@ export function useUpdateProfile() {
     },
   });
 }
+

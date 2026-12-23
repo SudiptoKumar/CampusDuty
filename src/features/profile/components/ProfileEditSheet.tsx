@@ -55,10 +55,13 @@ export function ProfileEditSheet({ open, onOpenChange }: ProfileEditSheetProps) 
   const [cropperOpen, setCropperOpen] = useState(false);
   const [selectedImageSrc, setSelectedImageSrc] = useState<string | null>(null);
   
+  const dirtyRef = useRef({ bio: false, headline: false });
   useEffect(() => {
-    if (profile?.bio !== undefined) setLocalBio(profile.bio || '');
+    // Sync from server only for fields the user is not editing;
+    // an optimistic save for another field must not reset typed bio.
+    if (!dirtyRef.current.bio && profile?.bio !== undefined) setLocalBio(profile.bio || '');
     if (profile?.social_links) setSocialLinks(profile.social_links as SocialLinks);
-    if ((profile as any)?.headline !== undefined) setLocalHeadline((profile as any).headline || '');
+    if (!dirtyRef.current.headline && (profile as any)?.headline !== undefined) setLocalHeadline((profile as any).headline || '');
     if ((profile as any)?.skills !== undefined) setLocalSkills((profile as any).skills || []);
   }, [profile?.bio, profile?.social_links, (profile as any)?.headline, (profile as any)?.skills]);
   
@@ -208,8 +211,8 @@ export function ProfileEditSheet({ open, onOpenChange }: ProfileEditSheetProps) 
             <Input
               id="headline"
               value={localHeadline}
-              onChange={(e) => setLocalHeadline(e.target.value)}
-              onBlur={() => handleUpdate({ headline: localHeadline || null })}
+              onChange={(e) => { dirtyRef.current.headline = true; setLocalHeadline(e.target.value); }}
+              onBlur={() => { dirtyRef.current.headline = false; handleUpdate({ headline: localHeadline || null }); }}
               placeholder="e.g. Business Student | Tech Enthusiast"
               maxLength={120}
             />
@@ -302,7 +305,7 @@ export function ProfileEditSheet({ open, onOpenChange }: ProfileEditSheetProps) 
           {/* Bio */}
           <div className="space-y-2">
             <Label htmlFor="bio">Bio</Label>
-            <Textarea id="bio" value={localBio} onChange={(e) => setLocalBio(e.target.value)} onBlur={() => handleUpdate({ bio: localBio || null })} placeholder="Tell us about yourself..." rows={3} maxLength={160} className="resize-none" />
+            <Textarea id="bio" value={localBio} onChange={(e) => { dirtyRef.current.bio = true; setLocalBio(e.target.value); }} onBlur={() => { dirtyRef.current.bio = false; handleUpdate({ bio: localBio || null }); }} placeholder="Tell us about yourself..." rows={3} maxLength={160} className="resize-none" />
             <p className="text-xs text-muted-foreground text-right">{localBio.length}/160</p>
           </div>
 
