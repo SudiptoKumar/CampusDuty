@@ -65,10 +65,14 @@ export function useCreateStudyRoom() {
         .single();
       if (error) throw error;
       // Auto-join creator
-      await supabase.from('study_room_members').insert({ room_id: data.id, user_id: user.id });
+      const { error: memberError } = await supabase.from('study_room_members').insert({ room_id: data.id, user_id: user.id });
+      if (memberError) throw memberError;
       return data;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['study-rooms'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['study-rooms'] });
+      qc.invalidateQueries({ queryKey: ['study-room-members'] });
+    },
   });
 }
 

@@ -134,9 +134,16 @@ export function GradesPage() {
   };
 
   if (isLoading) {
+    // Skeleton immediately (header + rows), never a blank/spinner
+    // page while grades/calendar data loads.
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="p-4 md:p-6 lg:p-8 pb-24" aria-busy="true" aria-label="Loading Grades">
+        <div className="mb-6 h-11 w-48 animate-pulse rounded-xl bg-muted" />
+        <div className="space-y-3">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-20 animate-pulse rounded-2xl bg-muted" />
+          ))}
+        </div>
       </div>
     );
   }

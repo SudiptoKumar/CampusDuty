@@ -49,7 +49,10 @@ export const RESOURCES: Record<string, ResourceConfig> = {
   marketplace_listings: { owner: "user_id", publicRead: true, cols: c("title description price:n category condition status image_urls:a seller_name seller_username seller_faculty seller_semester:n") },
   tutor_profiles: { owner: "user_id", publicRead: true, cols: c("tutor_name tutor_username tutor_faculty tutor_semester:n subjects:a rate availability bio is_active:b") },
   study_rooms: { owner: "created_by", publicRead: true, cols: c("name invite_code video_link max_members:n is_active:b") },
-  study_room_members: { owner: "user_id", cols: c("room_id:u") },
+  // publicRead only lifts the app-level owner filter so a room's
+// member list returns every member; RLS (0012) still scopes rows
+// to members of that room / its creator.
+  study_room_members: { owner: "user_id", publicRead: true, cols: c("room_id:u") },
   shared_links: { owner: "user_id", cols: c("title data:j include_subjects:b include_teachers:b include_classes:b expires_at share_code") },
   import_history: { owner: "user_id", cols: c("shared_link_id:u") },
   user_roles: { owner: "user_id", readOnly: true, cols: c("role") },

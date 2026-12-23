@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { formatDistanceToNow, differenceInSeconds } from 'date-fns';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Pin, Trash2, BadgeCheck, Edit2, FileText, Download, MoreHorizontal, Bookmark, Share2, Lock, User, Mail, ThumbsUp, MessageSquare, ChevronDown, ChevronUp } from 'lucide-react';
+import { Pin, Trash2, BadgeCheck, Edit2, FileText, Download, MoreHorizontal, Bookmark, Share2, Lock, User, Mail, ThumbsUp, MessageSquare, ChevronDown, ChevronUp, Globe } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -97,7 +97,10 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
   const canEdit = isOwnPost || isAdmin;
   const canPin = isCR || isAdmin;
   const isBookmarked = bookmarks.some(b => b.post_id === post.id);
-  const isPrivate = post.visibility === 'private';
+  // Visibility values are 'everyone' | 'admin' (legacy 'private');
+  // anything not everyone is restricted, never label it public.
+  const isPrivate = !!post.visibility && post.visibility !== 'everyone';
+  const visibilityLabel = isPrivate ? 'Admins only' : 'Everyone';
 
   // Measure content height for truncation
   useEffect(() => {
@@ -287,7 +290,10 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
             )}
             <span className="text-muted-foreground">•</span>
             <span className="text-xs text-muted-foreground">{timeAgo}</span>
-            {isPrivate && <Lock className="h-3 w-3 text-muted-foreground" />}
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground" title={`Visible to: ${visibilityLabel}`}>
+              {isPrivate ? <Lock className="h-3 w-3" /> : <Globe className="h-3 w-3" />}
+              {visibilityLabel}
+            </span>
           </div>
           <p className="text-xs text-muted-foreground truncate leading-tight mt-0.5">
             {post.author?.headline || roleLabel || ''}
