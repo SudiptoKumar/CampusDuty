@@ -204,9 +204,18 @@ export async function resourceInsert(tx: UserTx, table: string, userId: string, 
     // re-linking an already-linked teacher must be a no-op, not a
     // unique-violation 500 that fails the whole subject edit save.
     const conflict = table === "subject_teachers" || table === "class_teachers"
+      || table === "study_room_members"
       ? sql` ON CONFLICT DO NOTHING`
       : sql``;
-    out.push(...rowsOf(await tx.execute(sql`INSERT INTO ${ident(table)} (${cols}) VALUES (${sql.join(vals, sql`, `)})${conflict} RETURNING *`)));
+    const inserted = rowsOf(await tx.execute(sql`INSERT INTO ${ident(table)} (${cols}) VALUES (${sql.join(vals, sql`, `)})${conflict} RETURNING *`));
+    out.push(...inserted);
+    // Creator auto-joins their study room in the same transaction:
+    // a separate client insert left rooms with 0 members when it
+    // failed or timed out after the room row was already created.
+    if (table === "study_rooms" && inserted[0]?.id) {
+      await tx.execute(sql`INSERT INTO public.study_room_members (room_id, user_id)
+        VALUES (${inserted[0].id}::uuid, ${userId}::uuid) ON CONFLICT DO NOTHING`);
+    }
   }
   return out;
 }

@@ -120,8 +120,8 @@ export default function StudyRoomApp() {
           <CardContent className="space-y-3">
             <Input placeholder="Room name" value={roomName} onChange={e => setRoomName(e.target.value)} />
             <Input placeholder="Video call link (optional)" value={videoLink} onChange={e => setVideoLink(e.target.value)} />
-            <Button onClick={handleCreate} disabled={createRoom.isPending} className="w-full">
-              <Plus className="w-4 h-4 mr-2" /> Create
+            <Button onClick={handleCreate} disabled={createRoom.isPending || !roomName.trim()} className="w-full">
+              <Plus className="w-4 h-4 mr-2" /> {createRoom.isPending ? 'Creating...' : 'Create'}
             </Button>
           </CardContent>
         </Card>

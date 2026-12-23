@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useMarketplaceListings, useMyListings, useCreateListing, useDeleteListing, useUpdateListingStatus } from '@/hooks/useMarketplace';
+import { useMarketplaceListings, useMyListings, useCreateListing, useUpdateListing, useDeleteListing, useUpdateListingStatus } from '@/hooks/useMarketplace';
 import { useUnreadMessageCount } from '@/hooks/useDirectMessages';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { motion } from 'framer-motion';
-import { Search, X, Plus, ShoppingBag, Tag, Trash2, Eye, EyeOff, Loader2, MessageCircle, Inbox } from 'lucide-react';
+import { Search, X, Plus, ShoppingBag, Tag, Trash2, Eye, EyeOff, Loader2, MessageCircle, Inbox, Pencil } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -87,6 +87,7 @@ function ListingCard({ listing, isOwner, onDelete, onToggleStatus, onMessage }: 
         )}
         {isOwner && (
           <>
+            <EditListingSheet listing={listing} />
             <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={onToggleStatus}>
               {listing.status === 'active' ? <EyeOff className="w-3 h-3 mr-1" /> : <Eye className="w-3 h-3 mr-1" />}
               {listing.status === 'active' ? 'Hide' : 'Show'}
@@ -141,6 +142,61 @@ function CreateListingSheet() {
           </div>
           <Button onClick={handleSubmit} disabled={!form.title.trim() || createListing.isPending} className="w-full">
             {createListing.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null} Post Listing
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function EditListingSheet({ listing }: { listing: any }) {
+  const updateListing = useUpdateListing();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({
+    title: listing.title ?? '',
+    description: listing.description ?? '',
+    price: listing.price != null ? String(listing.price) : '',
+    category: listing.category ?? 'other',
+    condition: listing.condition ?? 'used',
+  });
+
+  const handleSubmit = () => {
+    if (!form.title.trim()) return;
+    updateListing.mutate(
+      { id: listing.id, title: form.title.trim(), description: form.description || undefined, price: parseFloat(form.price) || 0, category: form.category, condition: form.condition },
+      { onSuccess: () => setOpen(false) }
+    );
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="sm" className="h-7 text-xs">
+          <Pencil className="w-3 h-3 mr-1" /> Edit
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="bottom" className="rounded-t-2xl max-h-[85vh] overflow-y-auto">
+        <SheetHeader><SheetTitle>Edit Listing</SheetTitle></SheetHeader>
+        <div className="space-y-4 mt-4">
+          <div><Label>Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="e.g. Calculus Textbook" /></div>
+          <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Details about the item..." rows={3} /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label>Price (৳)</Label><Input type="number" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} placeholder="0 = Free" /></div>
+            <div><Label>Condition</Label>
+              <Select value={form.condition} onValueChange={v => setForm(f => ({ ...f, condition: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{CONDITIONS.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div><Label>Category</Label>
+            <Select value={form.category} onValueChange={v => setForm(f => ({ ...f, category: v }))}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>{CATEGORIES.filter(c => c.value !== 'all').map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <Button onClick={handleSubmit} disabled={!form.title.trim() || updateListing.isPending} className="w-full">
+            {updateListing.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null} Save Changes
           </Button>
         </div>
       </SheetContent>
