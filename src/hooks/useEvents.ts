@@ -58,6 +58,22 @@ export function useCreateEvent() {
   });
 }
 
+export function useUpdateEvent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...event }: { id: string; title: string; description?: string | null; event_date: string; start_time?: string | null; end_time?: string | null; location?: string | null; event_type: string }) => {
+      const { data, error } = await supabase.from('campus_events').update(event).eq('id', id).select();
+      if (error) throw error;
+      if (!data?.length) throw new Error('Event not updated');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['campus_events'] });
+      toast.success('Event updated!');
+    },
+    onError: () => toast.error('Failed to update event'),
+  });
+}
+
 export function useDeleteEvent() {
   const queryClient = useQueryClient();
   return useMutation({

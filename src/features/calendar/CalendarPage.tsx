@@ -4,7 +4,8 @@ import { motion } from 'framer-motion';
 import { useTasks, useToggleTaskComplete } from '@/hooks/useTasks';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useClasses } from '@/hooks/useClasses';
-import { useCampusEvents, useCreateEvent, useDeleteEvent, type CampusEvent } from '@/hooks/useEvents';
+import { useCampusEvents, useCreateEvent, useUpdateEvent, useDeleteEvent, type CampusEvent } from '@/hooks/useEvents';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { usePermission } from '@/hooks/usePermission';
 import { useCurrentTimeUpdate, timeToMinutes, formatTimeDisplay, getClassStatus, getEffectiveEndMinutes } from '@/hooks/useCurrentTimeUpdate';
 import { cn } from '@/lib/utils';
@@ -15,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronLeft, ChevronRight, Loader2, ArrowRight, CalendarDays, Clock, MapPin, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, ArrowRight, CalendarDays, Clock, MapPin, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { PageHeader, pageCardClassName } from '@/components/shared/PageHeader';
 
 // Event type colors
@@ -34,6 +35,7 @@ const getEventColor = (type: string, eventType: 'task' | 'class') => {
 };
 
 export function CalendarPage() {
+  const { user } = useAuth();
   const { data: tasks, isLoading: tasksLoading } = useTasks();
   const { data: subjects } = useSubjects();
   const { data: classes, isLoading: classesLoading } = useClasses();
@@ -449,10 +451,13 @@ export function CalendarPage() {
                           )}
                         </div>
                       </div>
-                      {canCreateEvent && (
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => deleteEvent.mutate(event.id)}>
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
+                      {canCreateEvent && event.created_by === user?.id && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <EditEventSheet event={event} />
+                          <Button variant="ghost" size="icon" aria-label="Delete event" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => deleteEvent.mutate(event.id)}>
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -523,6 +528,68 @@ function CreateEventSheet({ date }: { date: Date }) {
           </div>
           <Button onClick={handleSubmit} disabled={!form.title.trim() || createEvent.isPending} className="w-full">
             {createEvent.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null} Create Event
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+
+function EditEventSheet({ event }: { event: CampusEvent }) {
+  const updateEvent = useUpdateEvent();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({
+    title: event.title,
+    description: event.description ?? '',
+    event_date: event.event_date?.slice(0, 10) ?? '',
+    start_time: event.start_time?.slice(0, 5) ?? '',
+    end_time: event.end_time?.slice(0, 5) ?? '',
+    location: event.location ?? '',
+    event_type: event.event_type || 'general',
+  });
+
+  const handleSubmit = () => {
+    if (!form.title.trim() || !form.event_date) return;
+    updateEvent.mutate(
+      { id: event.id, title: form.title.trim(), description: form.description || null, event_date: form.event_date, start_time: form.start_time || null, end_time: form.end_time || null, location: form.location || null, event_type: form.event_type },
+      { onSuccess: () => setOpen(false) }
+    );
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Edit event" className="h-7 w-7 text-muted-foreground">
+          <Pencil className="w-3.5 h-3.5" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="bottom" className="rounded-t-2xl max-h-[85vh] overflow-y-auto">
+        <SheetHeader><SheetTitle>Edit Event</SheetTitle></SheetHeader>
+        <div className="space-y-4 mt-4">
+          <div><Label>Title *</Label><Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Event name" /></div>
+          <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
+          <div><Label>Date *</Label><Input type="date" value={form.event_date} onChange={e => setForm(f => ({ ...f, event_date: e.target.value }))} /></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><Label>Start Time</Label><Input type="time" value={form.start_time} onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))} /></div>
+            <div><Label>End Time</Label><Input type="time" value={form.end_time} onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))} /></div>
+          </div>
+          <div><Label>Location</Label><Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} placeholder="Room / Building" /></div>
+          <div><Label>Type</Label>
+            <Select value={form.event_type} onValueChange={v => setForm(f => ({ ...f, event_type: v }))}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="general">General</SelectItem>
+                <SelectItem value="workshop">Workshop</SelectItem>
+                <SelectItem value="seminar">Seminar</SelectItem>
+                <SelectItem value="holiday">Holiday</SelectItem>
+                <SelectItem value="sports">Sports</SelectItem>
+                <SelectItem value="cultural">Cultural</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button onClick={handleSubmit} disabled={!form.title.trim() || !form.event_date || updateEvent.isPending} className="w-full">
+            {updateEvent.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null} Save Changes
           </Button>
         </div>
       </SheetContent>

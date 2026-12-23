@@ -64,9 +64,8 @@ export function useCreateStudyRoom() {
         .select()
         .single();
       if (error) throw error;
-      // Auto-join creator
-      const { error: memberError } = await supabase.from('study_room_members').insert({ room_id: data.id, user_id: user.id });
-      if (memberError) throw memberError;
+      // Creator auto-join happens server-side in the same
+      // transaction as the room insert (api/_lib/resources.ts).
       return data;
     },
     onSuccess: () => {

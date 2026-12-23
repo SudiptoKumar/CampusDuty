@@ -90,6 +90,22 @@ export function useCreateListing() {
   });
 }
 
+export function useUpdateListing() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...listing }: { id: string; title: string; description?: string; price: number; category: string; condition: string }) => {
+      const { data, error } = await supabase.from('marketplace_listings').update(listing).eq('id', id).select();
+      if (error) throw error;
+      if (!data?.length) throw new Error('Listing not updated');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['marketplace'] });
+      toast.success('Listing updated!');
+    },
+    onError: () => toast.error('Failed to update listing'),
+  });
+}
+
 export function useDeleteListing() {
   const queryClient = useQueryClient();
   return useMutation({
