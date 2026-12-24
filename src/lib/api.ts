@@ -8,6 +8,7 @@
  * value can never leak into a toast or log through this channel.
  */
 import { firebaseIdToken } from './firebase';
+import { fetchWithTimeout, withTimeout } from './timeout';
 
 export function sanitizeIssueFields(issues: unknown): string[] {
   if (!Array.isArray(issues)) return [];
@@ -68,9 +69,10 @@ export async function apiFetch<T>(path: string, init?: {
     try {
       const { Capacitor, CapacitorHttp } = await import('@capacitor/core');
       if (Capacitor.isNativePlatform()) {
-        const native = await CapacitorHttp.request({
+        const native = await withTimeout(CapacitorHttp.request({
           url: `${apiBase}${path}`, method, headers: { ...headers, Origin: 'https://localhost' }, data: init?.body,
-        });
+          connectTimeout: 8000, readTimeout: 12000,
+        }), 15000, 'API request');
         const data = native.data as (T & { error?: string; issues?: unknown; missing?: unknown }) | null;
         if (native.status < 200 || native.status >= 300) {
           throw new ApiError(native.status, data?.error ?? 'unknown_error', data?.issues, data?.missing);
@@ -84,14 +86,14 @@ export async function apiFetch<T>(path: string, init?: {
   }
   let response: Response;
   try {
-    response = await fetch(path, {
+    response = await fetchWithTimeout(path, {
       method, credentials: 'same-origin', headers,
       body: init?.body ? JSON.stringify(init.body) : undefined,
-    });
+    }, 8000);
   } catch {
     throw new ApiError(0, 'network_unavailable');
   }
-  const data = (await response.json().catch(() => null)) as
+  const data = (await withTimeout(response.json(), 5000, 'API body').catch(() => null)) as
     | (T & { error?: string; issues?: unknown; missing?: unknown })
     | null;
   if (!response.ok) {

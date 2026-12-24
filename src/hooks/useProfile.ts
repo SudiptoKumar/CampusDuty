@@ -18,7 +18,7 @@ const profileSaveQueue = createProfileSaveQueue<Profile>(async (body) => {
 });
 
 export function useProfile() {
-  const { user } = useAuth();
+  const { user, authVerified } = useAuth();
   return useQuery({
     queryKey: ['profile', user?.id],
     queryFn: async (): Promise<Profile | null> => {
@@ -26,8 +26,8 @@ export function useProfile() {
       const data = await apiFetch<{ profile: Record<string, unknown> }>('/api/profile');
       return mapProfile(data.profile) as unknown as Profile;
     },
-    enabled: !!user,
-    retry: 1,
+    enabled: !!user && authVerified,
+    retry: 0,
   });
 }
 

@@ -21,6 +21,7 @@ import {
 import { apiFetch } from '@/lib/api';
 import { cleanDisplayName } from '@/lib/display-name';
 import { requestPremiumAuthEmail } from '@/lib/auth-email';
+import { fetchWithTimeout, withTimeout } from '@/lib/timeout';
 
 // Minimal functional wiring to self-hosted Better Auth (Stage 1.9 fix).
 // Existing UI unchanged (Stage 2A redesign still held); only the
@@ -41,6 +42,12 @@ interface AuthContextType {
   accessState: AccessState;
   session: CampusSession | null;
   isLoading: boolean;
+  /** Set when auth boot exceeded its hard deadline. */
+  bootError: string | null;
+  retryBoot: () => void;
+  /** True only after Firebase/session actually resolved this boot.
+   *  Cached identity alone never starts sync or user queries. */
+  authVerified: boolean;
   signUp: (email: string, password: string, name?: string) => Promise<{ error: Error | null; needsVerification: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signInWithGoogle: () => Promise<{ error: Error | null }>;
@@ -56,12 +63,12 @@ async function authFetch(path: string, body?: Record<string, unknown>): Promise<
   // never reach the server, leaving sign-in stuck. Use API base.
   const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '');
   const url = apiBase && !window.location.origin.startsWith(apiBase) ? `${apiBase}${path}` : path;
-  return fetch(url, {
+  return fetchWithTimeout(url, {
     method: body === undefined ? 'GET' : 'POST',
     credentials: 'same-origin',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  }, 10000);
 }
 
 export const EMAIL_NOT_VERIFIED_MESSAGE =
@@ -130,17 +137,52 @@ async function purgeOfflineQueue(ids: (string | null | undefined)[]): Promise<vo
   } catch { /* clearUserState still removes the web queue keys */ }
 }
 
+export const CACHED_USER_KEY = 'campus-duty-cached-user';
+export const BOOT_TIMEOUT_MS = 6000;
+
+/** Last signed-in identity for instant cached home. UI only:
+ *  every API call still requires a real Firebase/session token,
+ *  and a resolved signed-out state clears it immediately. */
+export function readCachedUser(): CampusUser | null {
+  try {
+    const raw = localStorage.getItem(CACHED_USER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CampusUser;
+    return parsed && typeof parsed.id === 'string' && typeof parsed.email === 'string'
+      ? parsed : null;
+  } catch { return null; }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<CampusUser | null>(null);
-  const [session, setSession] = useState<CampusSession | null>(null);
+  const [user, setUser] = useState<CampusUser | null>(() => readCachedUser());
+  const [session, setSession] = useState<CampusSession | null>(() => {
+    const cached = readCachedUser();
+    return cached ? { user: cached } : null;
+  });
   const [isLoading, setIsLoading] = useState(true);
+  const [bootError, setBootError] = useState<string | null>(null);
+  const [bootAttempt, setBootAttempt] = useState(0);
+  const retryBoot = useCallback(() => {
+    setBootError(null);
+    setIsLoading(true);
+    setBootAttempt((n) => n + 1);
+  }, []);
   const [accessState, setAccessState] = useState<AccessState>('unknown');
   const queryClient = useQueryClient();
-  const lastUserIdRef = useRef<string | null>(null);
+  const lastUserIdRef = useRef<string | null>(readCachedUser()?.id ?? null);
+  const lastEmailRef = useRef<string | null>(readCachedUser()?.email ?? null);
+  const [authVerified, setAuthVerified] = useState(false);
 
   const applySession = useCallback(
     (nextUser: CampusUser | null) => {
-      if (lastUserIdRef.current && lastUserIdRef.current !== nextUser?.id) {
+      // Same person can carry two ids (Firebase uid, then Neon id
+      // after bootstrap): same email means no purge, or every
+      // restart would delete their own offline queue.
+      const samePerson = Boolean(
+        nextUser && lastEmailRef.current
+        && nextUser.email.toLowerCase() === lastEmailRef.current.toLowerCase(),
+      );
+      if (lastUserIdRef.current && lastUserIdRef.current !== nextUser?.id && !samePerson) {
         // Sign-out or account switch: purge the previous user's
         // offline queue and drop its in-memory state.
         void purgeOfflineQueue([lastUserIdRef.current]);
@@ -148,11 +190,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.clear();
       }
       lastUserIdRef.current = nextUser?.id ?? null;
+      lastEmailRef.current = nextUser?.email ?? null;
       setUser(nextUser);
       setSession(nextUser ? { user: nextUser } : null);
     },
     [queryClient],
   );
+
+  useEffect(() => {
+    try {
+      if (user) localStorage.setItem(CACHED_USER_KEY, JSON.stringify(user));
+      else localStorage.removeItem(CACHED_USER_KEY);
+    } catch { /* storage unavailable */ }
+  }, [user]);
 
   const firebaseEnabled = firebaseConfigured();
 
@@ -165,6 +215,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession((prev) => prev && prev.user.id !== data.user!.id
           ? { user: { ...prev.user, id: data.user!.id } } : prev);
         lastUserIdRef.current = data.user.id;
+        lastEmailRef.current = data.user.email;
         if (previousId && previousId !== data.user.id) {
           // Same person, new id (Firebase uid -> Neon id): move
           // any queued changes instead of stranding them.
@@ -187,6 +238,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const applyFirebaseUser = useCallback(
     async (fbUser: FirebaseUser | null): Promise<CampusUser | null> => {
+      setAuthVerified(true);
       if (!fbUser || !fbUser.emailVerified) {
         applySession(null);
         if (!fbUser) setAccessState('unknown');
@@ -198,7 +250,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user_metadata: { name: cleanDisplayName(fbUser.displayName) || undefined },
       };
       applySession(nextUser);
-      await checkAccess();
+      // Access check runs in background: a slow/hung /api/bootstrap
+      // must never hold the boot skeleton (it has its own timeout).
+      void checkAccess();
       return nextUser;
     },
     [applySession, checkAccess],
@@ -209,6 +263,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const response = await authFetch('/api/auth/get-session');
       if (!response.ok) {
         applySession(null);
+        setAuthVerified(true);
         return null;
       }
       const data = (await response.json()) as {
@@ -216,6 +271,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } | null;
       if (!data?.user) {
         applySession(null);
+        setAuthVerified(true);
         return null;
       }
       const nextUser: CampusUser = {
@@ -224,6 +280,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user_metadata: { name: cleanDisplayName(data.user.name) || undefined },
       };
       applySession(nextUser);
+      setAuthVerified(true);
       // Clear access state instead of a blank dashboard: a migrated
       // role-less account gets 403 role_pending from /api/profile
       // until an admin grants a role. New signups are provisioned
@@ -247,21 +304,52 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [applySession]);
 
   useEffect(() => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      setBootError(null);
+      setIsLoading(false);
+    };
+    // Hard deadline: whatever hangs (Firebase persistence, session
+    // fetch, API), boot ends here. Cached user goes home, no cached
+    // user gets the error/retry screen, never infinite skeleton.
+    const deadline = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      setBootError('Sign in check took too long. Check your connection and try again.');
+      setIsLoading(false);
+    }, BOOT_TIMEOUT_MS);
     const fbAuth = getFirebaseAuth();
     if (fbAuth) {
-      const unsubscribe = onAuthStateChanged(fbAuth, (fbUser) => {
-        void applyFirebaseUser(fbUser).finally(() => setIsLoading(false));
-      });
-      return unsubscribe;
+      const unsubscribe = onAuthStateChanged(
+        fbAuth,
+        (fbUser) => {
+          void withTimeout(applyFirebaseUser(fbUser), BOOT_TIMEOUT_MS, 'Auth boot')
+            .catch(() => undefined)
+            .finally(finish);
+        },
+        () => {
+          setBootError('Sign in check failed. Check your connection and try again.');
+          finish();
+        },
+      );
+      return () => {
+        clearTimeout(deadline);
+        unsubscribe();
+      };
     }
     let mounted = true;
-    refreshSession().finally(() => {
-      if (mounted) setIsLoading(false);
-    });
+    void withTimeout(refreshSession(), BOOT_TIMEOUT_MS, 'Session check')
+      .catch(() => null)
+      .finally(() => {
+        if (mounted) finish();
+      });
     return () => {
       mounted = false;
+      clearTimeout(deadline);
     };
-  }, [refreshSession, applyFirebaseUser]);
+  }, [refreshSession, applyFirebaseUser, bootAttempt]);
 
   const signUp = async (email: string, password: string, name?: string) => {
     const fbAuth = getFirebaseAuth();
@@ -403,7 +491,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isLoading, accessState, signUp, signIn, signInWithGoogle, sendPasswordReset, firebaseEnabled, signOut }}>
+    <AuthContext.Provider value={{ user, session, isLoading, bootError, retryBoot, authVerified, accessState, signUp, signIn, signInWithGoogle, sendPasswordReset, firebaseEnabled, signOut }}>
       {children}
     </AuthContext.Provider>
   );

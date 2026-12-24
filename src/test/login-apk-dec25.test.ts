@@ -15,7 +15,7 @@ describe('login color + APK sign-in Dec25', () => {
     const fb = read('src/lib/firebase.ts');
     expect(fb).toContain("campusduty-93118.firebaseapp.com");
     expect(fb).toContain("projectId:");
-    expect((fb.match(/\?\? '/g) ?? []).length).toBeGreaterThanOrEqual(6);
+    expect((fb.match(/\|\| '/g) ?? []).length).toBeGreaterThanOrEqual(6);
   });
 
   it('auth fetch uses API base on native instead of capacitor localhost', () => {

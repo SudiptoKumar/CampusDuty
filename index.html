@@ -63,6 +63,23 @@
   <body>
     <a href="#main-content" class="cd-skip">Skip to main content</a>
     <div id="root"><main class="cd-boot" style="min-height:100dvh;font-family:Inter,system-ui,sans-serif;box-sizing:border-box" role="status" aria-label="Loading Campus Duty"><div class="cd-boot-inner" style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;max-width:768px;margin:0 auto;padding:24px 20px;box-sizing:border-box"><img src="/logo.svg" width="88" height="88" alt="" style="border-radius:22%;box-shadow:0 16px 40px rgba(11,61,36,.18)"><p style="font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:20px 0 0">Campus Duty</p><p class="cd-boot-sub" style="font-size:14px;margin:6px 0 0">Student planner</p><div class="cd-boot-track" style="width:132px;height:4px;border-radius:999px;margin-top:28px;overflow:hidden"><span style="display:block;width:44px;height:100%;border-radius:999px;background:#15803d"></span></div><div aria-hidden="true" style="width:100%;margin-top:32px;display:flex;flex-direction:column;gap:12px"><div class="cd-boot-row" style="display:flex;gap:12px;padding:16px;border-radius:16px;text-align:left"><span class="cd-boot-block" style="width:44px;height:44px;border-radius:50%;flex-shrink:0"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><span class="cd-boot-block" style="display:block;height:14px;width:112px;border-radius:6px"></span><span class="cd-boot-block" style="display:block;height:14px;border-radius:6px"></span><span class="cd-boot-block" style="display:block;height:14px;width:75%;border-radius:6px"></span></span></div><div class="cd-boot-row" style="display:flex;gap:12px;padding:16px;border-radius:16px;text-align:left"><span class="cd-boot-block" style="width:44px;height:44px;border-radius:50%;flex-shrink:0"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><span class="cd-boot-block" style="display:block;height:14px;width:112px;border-radius:6px"></span><span class="cd-boot-block" style="display:block;height:14px;border-radius:6px"></span><span class="cd-boot-block" style="display:block;height:14px;width:75%;border-radius:6px"></span></span></div><div class="cd-boot-row" style="display:flex;gap:12px;padding:16px;border-radius:16px;text-align:left"><span class="cd-boot-block" style="width:44px;height:44px;border-radius:50%;flex-shrink:0"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><span class="cd-boot-block" style="display:block;height:14px;width:112px;border-radius:6px"></span><span class="cd-boot-block" style="display:block;height:14px;border-radius:6px"></span><span class="cd-boot-block" style="display:block;height:14px;width:75%;border-radius:6px"></span></span></div></div></div></main></div>
+    <script>
+      // Boot watchdog: if the JS bundle never mounts (stale cache,
+      // WebView stall), replace the skeleton with a retry action
+      // instead of loading forever.
+      setTimeout(function () {
+        var boot = document.querySelector('.cd-boot');
+        if (!boot) return;
+        var box = document.createElement('div');
+        box.style.cssText = 'margin-top:28px;text-align:left';
+        box.innerHTML = '<p style="font-size:15px;font-weight:600;margin:0">Taking too long to start</p>' +
+          '<p style="font-size:14px;margin:6px 0 16px;opacity:.75">Check your connection, then try again.</p>' +
+          '<button type="button" style="min-height:44px;padding:0 20px;border:0;border-radius:10px;background:#15803d;color:#fff;font-size:15px;font-weight:600">Try again</button>';
+        box.querySelector('button').addEventListener('click', function () { location.reload(); });
+        var inner = boot.querySelector('.cd-boot-inner');
+        if (inner) inner.appendChild(box);
+      }, 8000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

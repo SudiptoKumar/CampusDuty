@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/planner-phase1-2-dec25
+      - fix/boot-skeleton-timeout-dec25
 
 permissions:
   contents: read
@@ -33,6 +34,19 @@ jobs:
           VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
           VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      # Pinned debug signer from cache: same signer every run so
+      # APKs install over each other, private key never in repo.
+      - uses: actions/cache@v4
+        with:
+          path: android/debug.keystore
+          key: campusduty-debug-keystore-v1
+      - run: |
+          if [ ! -f android/debug.keystore ]; then
+            keytool -genkeypair -keystore android/debug.keystore -storetype PKCS12 \
+              -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10950 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
       - run: npx cap add android || true
       - run: npx cap sync android
       - name: Build debug APK candidate
