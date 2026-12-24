@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { BarChart3, Copy, PlusCircle, Trash2, Users, ChevronRight } from 'lucide-react';
+import { BarChart3, Copy, PlusCircle, Trash2, Users, ChevronRight, Loader2, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { toast } from 'sonner';
@@ -34,27 +34,36 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
   const { user } = useAuth();
   const [polls, setPolls] = useState<Poll[]>([]);
   const [voteCounts, setVoteCounts] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [countsLoading, setCountsLoading] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
 
   const [deleteTarget, setDeleteTarget] = useState<Poll | null>(null);
   const [deleting, setDeleting] = useState(false);
   const fetchSeq = useRef(0);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) { setLoading(true); return; }
     const seq = ++fetchSeq.current;
+    setLoading(true);
+    setLoadError(false);
     supabase.from('polls').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
       .then(async ({ data, error }) => {
         if (seq !== fetchSeq.current) return; // stale fetch must not resurrect
-        if (error) { toast.error('Could not load polls'); return; }
+        if (error) { setLoadError(true); setLoading(false); toast.error('Could not load polls'); return; }
         const parsed = (data || []).map(d => ({ ...d, options: d.options as any })) as Poll[];
         setPolls(parsed);
+        setLoading(false);
+        setCountsLoading(parsed.length > 0);
         const counts = await Promise.all(parsed.map(async poll => ({ id: poll.id, count: await fetchPollTotal(poll.id) })));
         if (seq !== fetchSeq.current) return;
         const map: Record<string, number> = {};
         counts.forEach(c => { map[c.id] = c.count; });
         setVoteCounts(map);
+        setCountsLoading(false);
       });
-  }, [user, refreshKey]);
+  }, [user, refreshKey, retryKey]);
 
   const totalPolls = polls.length;
   const totalVotes = Object.values(voteCounts).reduce((s, c) => s + c, 0);
@@ -101,11 +110,11 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
           <p className="text-xs font-medium opacity-80 mb-1">My Polls</p>
           <div className="flex items-end gap-6">
             <div>
-              <p className="text-3xl font-bold">{totalPolls}</p>
+              <p className="text-3xl font-bold" aria-label={loading ? "Loading polls" : undefined}>{loading ? "…" : loadError ? "-" : totalPolls}</p>
               <p className="text-[10px] opacity-70">Total Polls</p>
             </div>
             <div>
-              <p className="text-3xl font-bold">{totalVotes}</p>
+              <p className="text-3xl font-bold">{loading || countsLoading ? "…" : loadError ? "-" : totalVotes}</p>
               <p className="text-[10px] opacity-70">Total Votes</p>
             </div>
           </div>
@@ -119,7 +128,24 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
       </div>
 
       {/* Poll List */}
-      {polls.length === 0 ? (
+      {loading ? (
+        <div className="space-y-2" aria-label="Loading polls" aria-busy="true">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="h-20 animate-pulse rounded-2xl border border-border bg-muted/60" />
+          ))}
+          <p className="flex items-center gap-2 pt-1 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" /> Loading polls…
+          </p>
+        </div>
+      ) : loadError ? (
+        <div className="py-12 text-left">
+          <p className="text-sm font-medium text-foreground">Polls could not load</p>
+          <p className="mt-1 text-sm text-muted-foreground">Check your connection and try again.</p>
+          <Button onClick={() => setRetryKey(k => k + 1)} className="mt-4 min-h-11 px-5">
+            <RefreshCw className="mr-2 h-4 w-4" /> Try again
+          </Button>
+        </div>
+      ) : polls.length === 0 ? (
         <div className="text-center py-12">
           <Users className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">No polls yet. Create your first one!</p>
@@ -146,7 +172,7 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
                           {poll.options.length} options
                         </Badge>
                         <span className="text-[10px] text-muted-foreground">
-                          {voteCounts[poll.id] || 0} votes
+                          {countsLoading ? '… votes' : `${voteCounts[poll.id] || 0} votes`}
                         </span>
                         {poll.share_code && (
                           <span className="text-[10px] text-muted-foreground">

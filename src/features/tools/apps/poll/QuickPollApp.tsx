@@ -52,9 +52,21 @@ export default function QuickPollApp() {
   }, [searchParams]);
 
   const handlePollCreated = (poll: Poll) => {
+    setSelectedPoll(poll);
     setLivePoll(poll);
     setActiveTab('vote'); // show live/share temporarily
     setRefreshKey(k => k + 1);
+  };
+
+  // Live/share screen lives inside the Vote tab, so tapping Vote
+  // while it shows must leave it for the actual voting screen,
+  // and leaving to any other tab must not trap Vote on return.
+  const handleTabChange = (tab: Tab) => {
+    if (livePoll) {
+      if (tab === 'vote') setSelectedPoll(livePoll);
+      setLivePoll(null);
+    }
+    setActiveTab(tab);
   };
 
   const handleViewResults = (poll: Poll) => {
@@ -68,13 +80,14 @@ export default function QuickPollApp() {
   };
 
   const handleShare = (poll: Poll) => {
+    setSelectedPoll(poll);
     setLivePoll(poll);
-    // We'll show live view inline in vote tab
+    setActiveTab('vote');
   };
 
   const renderView = () => {
     if (activeTab === 'vote' && livePoll) {
-      return <PollLiveView poll={livePoll} onDone={() => { setLivePoll(null); setActiveTab('my-polls'); }} />;
+      return <PollLiveView poll={livePoll} onVote={() => { setSelectedPoll(livePoll); setLivePoll(null); setActiveTab('vote'); }} onDone={() => { setLivePoll(null); setActiveTab('my-polls'); }} />;
     }
     switch (activeTab) {
       case 'my-polls':
@@ -97,7 +110,7 @@ export default function QuickPollApp() {
       <div className="flex-1 px-1">
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeTab}
+            key={livePoll ? `live-${livePoll.id}` : activeTab}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
@@ -116,7 +129,7 @@ export default function QuickPollApp() {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabChange(tab.id)}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg transition-colors ${
                   isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 }`}

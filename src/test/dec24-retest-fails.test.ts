@@ -55,7 +55,9 @@ describe('Dec24 retest fails', () => {
 
   it('poll tabs do not clear selection', () => {
     const app = read('src/features/tools/apps/poll/QuickPollApp.tsx');
-    expect(app).toContain('onClick={() => setActiveTab(tab.id)}');
+    expect(app).toContain('onClick={() => handleTabChange(tab.id)}');
+    // Selection is preserved into the voting screen, live trap cleared.
+    expect(app).toContain("if (tab === 'vote') setSelectedPoll(livePoll);");
     expect(app).toContain("searchParams.get('poll')");
   });
 
