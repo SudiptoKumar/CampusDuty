@@ -54,7 +54,7 @@ export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
   const [subjectId, setSubjectId] = useState('');
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [dueTime, setDueTime] = useState('');
-  const [type] = useState<TaskType>(getInitialType());
+  const [type, setType] = useState<TaskType>(getInitialType());
   const [priority, setPriority] = useState<TaskPriority>('medium');
   const [notes, setNotes] = useState('');
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
@@ -112,6 +112,35 @@ export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
         />
       </div>
       
+      {/* Type selector: exam/assignment must be reachable from Agenda
+          itself, not only from the Overview quick-add menu. */}
+      <div className="px-1 pt-2" role="group" aria-label="Task type">
+        <p className="mb-2 text-xs font-medium text-muted-foreground">Type</p>
+        <div className="grid grid-cols-4 gap-1 rounded-xl bg-muted/50 p-1">
+          {([
+            ['homework', 'Homework'],
+            ['assignment', 'Assignment'],
+            ['exam', 'Exam'],
+            ['reminder', 'Reminder'],
+          ] as [TaskType, string][]).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={type === value}
+              onClick={() => setType(value)}
+              className={cn(
+                'min-h-11 rounded-lg px-1 text-xs font-semibold transition-colors',
+                type === value
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Action Items - List style */}
       <div className="flex-1 space-y-1 py-4">
         {/* Date Selection */}

@@ -2,31 +2,49 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/AuthProvider';
+import {
+  applyOptimistic, beginOptimistic, invalidateLists, patchById,
+  removeById, replaceTempById, rollbackOptimistic, tempId,
+  upsertById, type OptimisticContext,
+} from '@/lib/optimistic';
 import type { Database } from '@/integrations/supabase/types';
 
 type Grade = Database['public']['Tables']['grades']['Row'];
 type GradeInsert = Database['public']['Tables']['grades']['Insert'];
 type GradeUpdate = Database['public']['Tables']['grades']['Update'];
+type Ctx = OptimisticContext & { tempId?: string };
+const GRADE_KEYS = [['grades']];
+
+function assertChanged(data: unknown, count: number | undefined): void {
+  const rows = Array.isArray(data) ? data.length : data ? 1 : 0;
+  if (rows === 0 && (count === undefined || count === 0)) {
+    throw new Error('Grade was not changed. It may already be gone.');
+  }
+}
 
 export function useGrades() {
   const { user } = useAuth();
-  
+
   return useQuery({
     queryKey: ['grades', user?.id],
     queryFn: async () => {
       if (!user) return [];
-      
+
       const { data, error } = await supabase
         .from('grades')
         .select('*')
         .eq('user_id', user.id)
         .order('date', { ascending: false });
-      
+
       if (error) throw error;
       return data as Grade[];
     },
     enabled: !!user,
-    staleTime: 5 * 60 * 1000,
+    // Invalidation after every mutation forces a refetch anyway;
+    // staleTime only prevents redundant background refetches. The
+    // old 5-minute staleTime plus invalidate-on-success-only made
+    // edits look stale whenever that refetch was slow or failed.
+    staleTime: 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
   });
 }
@@ -39,33 +57,62 @@ export function useGradesByTerm(termId: string | undefined) {
 export function useCreateGrade() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  
+
   return useMutation({
     mutationFn: async (grade: Omit<GradeInsert, 'user_id'>) => {
       if (!user) throw new Error('Not authenticated');
-      
+
       const { data, error } = await supabase
         .from('grades')
         .insert({ ...grade, user_id: user.id })
         .select()
         .single();
-      
+
       if (error) throw error;
-      return data;
+      return data as Grade;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['grades'] });
+    onMutate: async (grade): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, GRADE_KEYS);
+      if (!user) return ctx;
+      const id = tempId('grade');
+      const now = new Date().toISOString();
+      applyOptimistic<Grade>(queryClient, ['grades'], (list) =>
+        upsertById(list, {
+          id,
+          user_id: user.id,
+          subject_id: grade.subject_id,
+          term_id: grade.term_id,
+          type: grade.type ?? ('written' as Grade['type']),
+          value: grade.value,
+          max_score: grade.max_score ?? 100,
+          weight: grade.weight ?? 1,
+          date: grade.date,
+          notes: grade.notes ?? null,
+          created_at: now,
+          updated_at: now,
+        }),
+      );
+      return { ...ctx, tempId: id };
+    },
+    onSuccess: (created, _grade, ctx) => {
+      if (ctx?.tempId) {
+        applyOptimistic<Grade>(queryClient, ['grades'], (list) =>
+          replaceTempById(list, ctx.tempId!, created),
+        );
+      }
       toast.success('Grade added');
     },
-    onError: (error) => {
+    onError: (error, _grade, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
       toast.error('Failed to add grade: ' + error.message);
     },
+    onSettled: () => invalidateLists(queryClient, GRADE_KEYS),
   });
 }
 
 export function useUpdateGrade() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async ({ id, ...updates }: GradeUpdate & { id: string }) => {
       const { data, error } = await supabase
@@ -74,39 +121,53 @@ export function useUpdateGrade() {
         .eq('id', id)
         .select()
         .single();
-      
+
       if (error) throw error;
-      return data;
+      return data as Grade;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['grades'] });
+    onMutate: async ({ id, ...updates }): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, GRADE_KEYS, `grade-${id}`);
+      applyOptimistic<Grade>(queryClient, ['grades'], (list) =>
+        patchById(list, id, updates as Partial<Grade>),
+      );
+      return ctx;
+    },
+    onSuccess: (updated) => {
+      applyOptimistic<Grade>(queryClient, ['grades'], (list) => upsertById(list, updated));
       toast.success('Grade updated');
     },
-    onError: (error) => {
+    onError: (error, _variables, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
       toast.error('Failed to update grade: ' + error.message);
     },
+    onSettled: () => invalidateLists(queryClient, GRADE_KEYS),
   });
 }
 
 export function useDeleteGrade() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { data, error, count } = await supabase
         .from('grades')
         .delete()
         .eq('id', id);
-      
+
       if (error) throw error;
+      assertChanged(data, count);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['grades'] });
-      toast.success('Grade deleted');
+    onMutate: async (id): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, GRADE_KEYS, `grade-${id}`);
+      applyOptimistic<Grade>(queryClient, ['grades'], (list) => removeById(list, id));
+      return ctx;
     },
-    onError: (error) => {
+    onSuccess: () => { toast.success('Grade deleted'); },
+    onError: (error, _id, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
       toast.error('Failed to delete grade: ' + error.message);
     },
+    onSettled: () => invalidateLists(queryClient, GRADE_KEYS),
   });
 }
 

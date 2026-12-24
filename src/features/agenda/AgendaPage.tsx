@@ -360,13 +360,16 @@ export function AgendaPage() {
         )}
 
         <div className="min-w-0 flex-1">
-          <h3 className={cn('flex items-center gap-2 truncate font-semibold', isCompleted && 'line-through')}>
+          <h3
+            title={task.title}
+            className={cn('flex items-start gap-2 font-semibold leading-snug', isCompleted && 'line-through')}
+          >
             <span
-              className="h-2 w-2 shrink-0 rounded-full"
+              className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: subject?.color || 'hsl(var(--primary))' }}
               aria-hidden="true"
             />
-            <span className="truncate">{task.title}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere] line-clamp-2">{task.title}</span>
           </h3>
           <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
             <TypeIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -376,7 +379,7 @@ export function AgendaPage() {
             </span>
           </p>
           {task.notes && !isCompleted && (
-            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{task.notes}</p>
+            <p className="mt-1 line-clamp-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{task.notes}</p>
           )}
         </div>
 
@@ -624,9 +627,9 @@ export function AgendaPage() {
                               aria-hidden="true"
                             />
                             <div className="min-w-0 flex-1">
-                              <h3 className="flex items-center gap-2 truncate font-semibold">
-                                <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: subject.color }} aria-hidden="true" />
-                                <span className="truncate">{subject.name}</span>
+                              <h3 title={subject.name} className="flex items-start gap-2 font-semibold leading-snug">
+                                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: subject.color }} aria-hidden="true" />
+                                <span className="min-w-0 [overflow-wrap:anywhere] line-clamp-2">{subject.name}</span>
                               </h3>
                               <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
                                 <span>{formatTime(item.classData.start_time)}</span>

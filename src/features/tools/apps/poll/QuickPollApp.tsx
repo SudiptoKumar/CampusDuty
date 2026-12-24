@@ -20,7 +20,7 @@ interface Poll {
 
 const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'my-polls', label: 'My Polls', icon: LayoutDashboard },
-  { id: 'create', label: 'Create', icon: PlusCircle },
+  { id: 'create', label: 'Create Poll', icon: PlusCircle },
   { id: 'vote', label: 'Vote', icon: Vote },
   { id: 'results', label: 'Results', icon: BarChart3 },
 ];
@@ -58,17 +58,17 @@ export default function QuickPollApp() {
     }
     switch (activeTab) {
       case 'my-polls':
-        return <MyPollsView refreshKey={refreshKey} onViewResults={handleViewResults} onVote={handleVote} onShare={handleShare} />;
+        return <MyPollsView refreshKey={refreshKey} onViewResults={handleViewResults} onVote={handleVote} onShare={handleShare} onCreate={() => setActiveTab('create')} />;
       case 'create':
         return <CreatePollView onCreated={handlePollCreated} />;
       case 'vote':
         return selectedPoll
           ? <VotingView poll={selectedPoll} onViewResults={() => handleViewResults(selectedPoll)} onBack={() => { setSelectedPoll(null); setActiveTab('my-polls'); }} />
-          : <MyPollsView refreshKey={refreshKey} onViewResults={handleViewResults} onVote={handleVote} onShare={handleShare} />;
+          : <MyPollsView refreshKey={refreshKey} onViewResults={handleViewResults} onVote={handleVote} onShare={handleShare} onCreate={() => setActiveTab('create')} />;
       case 'results':
         return selectedPoll
           ? <ResultsView poll={selectedPoll} onBack={() => { setSelectedPoll(null); setActiveTab('my-polls'); }} />
-          : <MyPollsView refreshKey={refreshKey} onViewResults={handleViewResults} onVote={handleVote} onShare={handleShare} />;
+          : <MyPollsView refreshKey={refreshKey} onViewResults={handleViewResults} onVote={handleVote} onShare={handleShare} onCreate={() => setActiveTab('create')} />;
     }
   };
 

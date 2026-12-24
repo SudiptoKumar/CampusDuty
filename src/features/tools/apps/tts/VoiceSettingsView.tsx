@@ -36,6 +36,7 @@ export default function VoiceSettingsView() {
     const sample = preferences.lang.startsWith('bn') ? 'আমি একটি পরীক্ষা বাক্য।' : 'This is a sample sentence to preview this voice.';
     const utterance = new SpeechSynthesisUtterance(sample);
     utterance.rate = preferences.speed;
+    utterance.lang = preferences.lang;
     const voice = voices.find(v => v.name === voiceName);
     if (voice) utterance.voice = voice;
     setPreviewPlaying(voiceName);
@@ -91,7 +92,14 @@ export default function VoiceSettingsView() {
         <CardContent className="p-4 space-y-2">
           <span className="text-sm font-medium text-foreground">Voice</span>
           {filteredVoices.length === 0 ? (
-            <p className="text-xs text-muted-foreground py-2">No voices available for this language</p>
+            <div className="py-2">
+              <p className="text-xs text-muted-foreground">
+                No named voices listed for this language. Playback still works with your device default voice.
+              </p>
+              <Button variant="outline" size="sm" className="mt-2 min-h-11" onClick={() => previewVoice('')}>
+                <Play className="mr-1 h-3.5 w-3.5" /> Preview default voice
+              </Button>
+            </div>
           ) : (
             <div className="space-y-1.5 max-h-[40vh] overflow-y-auto">
               {filteredVoices.map(v => {

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { BarChart3, Copy, Trash2, Users, ChevronRight } from 'lucide-react';
+import { BarChart3, Copy, PlusCircle, Trash2, Users, ChevronRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { toast } from 'sonner';
@@ -22,9 +22,10 @@ interface Props {
   onViewResults: (poll: Poll) => void;
   onVote: (poll: Poll) => void;
   onShare: (poll: Poll) => void;
+  onCreate: () => void;
 }
 
-export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare }: Props) {
+export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare, onCreate }: Props) {
   const { user } = useAuth();
   const [polls, setPolls] = useState<Poll[]>([]);
   const [voteCounts, setVoteCounts] = useState<Record<string, number>>({});
@@ -83,6 +84,12 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
               <p className="text-[10px] opacity-70">Total Votes</p>
             </div>
           </div>
+          <Button
+            onClick={onCreate}
+            className="mt-4 min-h-11 w-full bg-white font-semibold text-primary hover:bg-white/90"
+          >
+            <PlusCircle className="mr-2 h-4 w-4" /> Create Poll
+          </Button>
         </div>
       </div>
 
@@ -91,6 +98,9 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
         <div className="text-center py-12">
           <Users className="w-10 h-10 text-muted-foreground/30 mx-auto mb-2" />
           <p className="text-sm text-muted-foreground">No polls yet. Create your first one!</p>
+          <Button onClick={onCreate} className="mt-4 min-h-11 px-5">
+            <PlusCircle className="mr-2 h-4 w-4" /> Create Poll
+          </Button>
         </div>
       ) : (
         <div className="space-y-2">
@@ -121,13 +131,13 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={e => { e.stopPropagation(); onViewResults(poll); }}>
+                      <Button variant="ghost" size="icon" aria-label="View poll results" title="Results" className="h-11 w-11" onClick={e => { e.stopPropagation(); onViewResults(poll); }}>
                         <BarChart3 className="w-3.5 h-3.5" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={e => { e.stopPropagation(); copyShareLink(poll.share_code); }}>
+                      <Button variant="ghost" size="icon" aria-label="Copy poll share link" title="Copy share link" className="h-11 w-11" onClick={e => { e.stopPropagation(); copyShareLink(poll.share_code); }}>
                         <Copy className="w-3 h-3" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" onClick={e => { e.stopPropagation(); deletePoll(poll.id); }}>
+                      <Button variant="ghost" size="icon" aria-label="Delete poll" title="Delete poll" className="h-11 w-11" onClick={e => { e.stopPropagation(); deletePoll(poll.id); }}>
                         <Trash2 className="w-3 h-3 text-destructive" />
                       </Button>
                     </div>

@@ -2,11 +2,18 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { apiFetch, mapTask, taskBody } from '@/lib/api';
+import {
+  applyOptimistic, beginOptimistic, invalidateLists, isLatestSeq,
+  patchById, removeById, replaceTempById, rollbackOptimistic,
+  tempId, upsertById, type OptimisticContext,
+} from '@/lib/optimistic';
 import type { Database } from '@/integrations/supabase/types';
 
 type Task = Database['public']['Tables']['tasks']['Row'];
 type TaskInsert = Database['public']['Tables']['tasks']['Insert'];
 type TaskUpdate = Database['public']['Tables']['tasks']['Update'];
+type Ctx = OptimisticContext & { tempId?: string };
+const TASK_KEYS = [['tasks']];
 
 async function createTask(task: Record<string, unknown>): Promise<Task> {
   const data = await apiFetch<{ task: Record<string, unknown> }>('/api/tasks', {
@@ -58,11 +65,46 @@ export function useCreateTask() {
       if (!user) throw new Error('Not authenticated');
       return createTask(task as Record<string, unknown>);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    onMutate: async (task): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, TASK_KEYS);
+      if (!user) return ctx;
+      const id = tempId('task');
+      const now = new Date().toISOString();
+      applyOptimistic<Task>(queryClient, ['tasks'], (list) =>
+        upsertById(list, {
+          id,
+          user_id: user.id,
+          title: task.title,
+          subject_id: task.subject_id ?? null,
+          due_date: task.due_date,
+          due_time: task.due_time ?? null,
+          type: task.type ?? 'homework',
+          priority: task.priority ?? 'medium',
+          notes: task.notes ?? null,
+          is_completed: false,
+          recurrence_rule: task.recurrence_rule ?? null,
+          subtasks: task.subtasks ?? null,
+          attachments: task.attachments ?? null,
+          submission_status: task.submission_status ?? null,
+          created_at: now,
+          updated_at: now,
+        }),
+      );
+      return { ...ctx, tempId: id };
+    },
+    onSuccess: (created, _task, ctx) => {
+      if (ctx?.tempId) {
+        applyOptimistic<Task>(queryClient, ['tasks'], (list) =>
+          replaceTempById(list, ctx.tempId!, created),
+        );
+      }
       toast.success('Task created');
     },
-    onError: (error) => toast.error('Failed to create task: ' + error.message),
+    onError: (error, _task, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to create task: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, TASK_KEYS),
   });
 }
 
@@ -71,8 +113,21 @@ export function useUpdateTask() {
   return useMutation({
     mutationFn: async ({ id, ...updates }: TaskUpdate & { id: string }) =>
       patchTask(id, updates as Record<string, unknown>),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tasks'] }),
-    onError: (error) => toast.error('Failed to update task: ' + error.message),
+    onMutate: async ({ id, ...updates }): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, TASK_KEYS, `task-${id}`);
+      applyOptimistic<Task>(queryClient, ['tasks'], (list) =>
+        patchById(list, id, updates as Partial<Task>),
+      );
+      return ctx;
+    },
+    onSuccess: (updated) => {
+      applyOptimistic<Task>(queryClient, ['tasks'], (list) => upsertById(list, updated));
+    },
+    onError: (error, _variables, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to update task: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, TASK_KEYS),
   });
 }
 
@@ -82,26 +137,40 @@ export function useToggleTaskComplete() {
   return useMutation({
     mutationFn: async ({ id, is_completed }: { id: string; is_completed: boolean }) =>
       patchTask(id, { is_completed }),
-    onSuccess: async (data) => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    onMutate: async ({ id, is_completed }): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, TASK_KEYS, `task-${id}`);
+      applyOptimistic<Task>(queryClient, ['tasks'], (list) =>
+        patchById(list, id, { is_completed }),
+      );
+      return ctx;
+    },
+    onSuccess: async (data, _variables, ctx) => {
+      applyOptimistic<Task>(queryClient, ['tasks'], (list) => upsertById(list, data));
+      // A rapid complete/uncomplete/complete sequence must spawn
+      // at most one next recurring task: only the final tap does.
+      if (!isLatestSeq(ctx?.seqKey, ctx?.seq)) return;
       if (data.is_completed) {
         toast.success('Task completed!');
         const rule = (data as unknown as Record<string, unknown>).recurrence_rule as string | null;
         if (rule && user) {
           const nextDate = calculateNextDate(data.due_date, rule);
           if (nextDate) {
-            await createTask({
+            const next = await createTask({
               title: data.title, subject_id: data.subject_id, due_date: nextDate,
               due_time: data.due_time, type: data.type, priority: data.priority,
               notes: data.notes, recurrence_rule: rule,
             });
-            queryClient.invalidateQueries({ queryKey: ['tasks'] });
+            applyOptimistic<Task>(queryClient, ['tasks'], (list) => upsertById(list, next));
             toast.success('Next recurring task created');
           }
         }
       }
     },
-    onError: (error) => toast.error('Failed to update task: ' + error.message),
+    onError: (error, _variables, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to update task: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, TASK_KEYS),
   });
 }
 
@@ -122,11 +191,19 @@ export function useBulkUpdateTasks() {
     mutationFn: async ({ ids, updates }: { ids: string[]; updates: TaskUpdate }) => {
       for (const id of ids) await patchTask(id, updates as Record<string, unknown>);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      toast.success('Tasks updated');
+    onMutate: async ({ ids, updates }): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, TASK_KEYS);
+      applyOptimistic<Task>(queryClient, ['tasks'], (list) =>
+        ids.reduce((acc, id) => patchById(acc, id, updates as Partial<Task>), list),
+      );
+      return ctx;
     },
-    onError: (error) => toast.error('Failed to update tasks: ' + error.message),
+    onSuccess: () => { toast.success('Tasks updated'); },
+    onError: (error, _variables, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to update tasks: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, TASK_KEYS),
   });
 }
 
@@ -136,11 +213,19 @@ export function useBulkDeleteTasks() {
     mutationFn: async (ids: string[]) => {
       for (const id of ids) await apiFetch(`/api/tasks/${id}`, { method: 'DELETE' });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      toast.success('Tasks deleted');
+    onMutate: async (ids): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, TASK_KEYS);
+      applyOptimistic<Task>(queryClient, ['tasks'], (list) =>
+        ids.reduce((acc, id) => removeById(acc, id), list),
+      );
+      return ctx;
     },
-    onError: (error) => toast.error('Failed to delete tasks: ' + error.message),
+    onSuccess: () => { toast.success('Tasks deleted'); },
+    onError: (error, _ids, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to delete tasks: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, TASK_KEYS),
   });
 }
 
@@ -150,10 +235,16 @@ export function useDeleteTask() {
     mutationFn: async (id: string) => {
       await apiFetch(`/api/tasks/${id}`, { method: 'DELETE' });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] });
-      toast.success('Task deleted');
+    onMutate: async (id): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, TASK_KEYS, `task-${id}`);
+      applyOptimistic<Task>(queryClient, ['tasks'], (list) => removeById(list, id));
+      return ctx;
     },
-    onError: (error) => toast.error('Failed to delete task: ' + error.message),
+    onSuccess: () => { toast.success('Task deleted'); },
+    onError: (error, _id, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to delete task: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, TASK_KEYS),
   });
 }

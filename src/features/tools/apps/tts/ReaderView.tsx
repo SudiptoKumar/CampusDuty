@@ -30,6 +30,12 @@ export default function ReaderView() {
       return;
     }
 
+    // The API existing is what makes speech supported. getVoices()
+    // is empty on first call in several browsers (and stays empty in
+    // some WebViews) while speak() still works with the system
+    // default voice, so an empty list must never declare the browser
+    // unsupported.
+    setSynthAvailable(true);
     let attempts = 0;
     const maxAttempts = 5;
 
@@ -37,21 +43,15 @@ export default function ReaderView() {
       const v = window.speechSynthesis.getVoices();
       if (v.length > 0) {
         setVoices(v);
-        setSynthAvailable(true);
       } else if (attempts < maxAttempts) {
         attempts++;
         setTimeout(tryLoad, 600);
-      } else {
-        setVoices([]);
-        setSynthAvailable(false);
       }
     };
 
     tryLoad();
     window.speechSynthesis.onvoiceschanged = () => {
-      const v = window.speechSynthesis.getVoices();
-      setVoices(v);
-      if (v.length > 0) setSynthAvailable(true);
+      setVoices(window.speechSynthesis.getVoices());
     };
   }, []);
 
@@ -117,33 +117,33 @@ export default function ReaderView() {
     };
     utterance.onend = () => speakChunked(allSentences, endIdx);
     utterance.onerror = (e) => {
-      if (e.error !== 'interrupted') {
-        setSpeaking(false);
-        setPaused(false);
-        setCurrentSentenceIndex(-1);
-        toast.error('Speech playback failed. Try opening in a new browser tab.');
-        setSynthAvailable(false);
-      }
+      // cancel()/stop()/skip surface as 'canceled' or 'interrupted';
+      // those are normal control flow, not a support failure.
+      if (e.error === 'interrupted' || e.error === 'canceled') return;
+      setSpeaking(false);
+      setPaused(false);
+      setCurrentSentenceIndex(-1);
+      toast.error('Speech playback failed. Tap Play to try again.');
     };
 
     try {
       window.speechSynthesis.speak(utterance);
     } catch {
-      toast.error('Speech synthesis is not available.');
-      setSynthAvailable(false);
+      toast.error('Speech playback failed. Tap Play to try again.');
       return;
     }
 
-    // Timeout: if onstart hasn't fired in 1.5s, speech is blocked
+    // Watchdog: slow engines can take well over 1.5s to fire onstart.
+    // Only give up if nothing is speaking or queued after 5s, and do
+    // not mark the browser unsupported for one stalled utterance.
     setTimeout(() => {
-      if (!startFiredRef.current && !paused) {
-        window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      if (!startFiredRef.current && !synth.speaking && !synth.pending && !synth.paused) {
         setSpeaking(false);
         setCurrentSentenceIndex(-1);
-        setSynthAvailable(false);
-        toast.error('Speech not available in this context. Try opening the app in a new tab.');
+        toast.error('Speech did not start. Tap Play to try again.');
       }
-    }, 1500);
+    }, 5000);
   }, [preferences, voices, activeDoc, addListeningRecord, paused]);
 
   const play = () => {
@@ -152,10 +152,11 @@ export default function ReaderView() {
       setSynthAvailable(false);
       return;
     }
-    if (voices.length === 0) {
-      toast.error('No voices available. Try a different browser or device.');
-      return;
-    }
+    // Refresh the (possibly late-loading) voice list, but never block
+    // playback on it: with no named voice the browser uses its
+    // default voice for utterance.lang.
+    const freshVoices = window.speechSynthesis.getVoices();
+    if (freshVoices.length > 0 && freshVoices.length !== voices.length) setVoices(freshVoices);
     if (paused) { window.speechSynthesis.resume(); setPaused(false); return; }
     if (!text.trim()) return;
     window.speechSynthesis.cancel();
@@ -202,7 +203,7 @@ export default function ReaderView() {
             <div className="text-xs text-destructive">
               <p className="font-medium">Speech synthesis unavailable</p>
               <p className="mt-1 text-destructive/80">
-                This may not work in embedded previews or on some devices. Try opening the published app directly in your browser.
+                Your browser does not provide speech synthesis. Try opening Campus Duty in Chrome or Safari.
               </p>
             </div>
           </div>
@@ -224,7 +225,7 @@ export default function ReaderView() {
               className="h-7 text-xs gap-1"
               asChild
             >
-              <a href="https://campusduty.lovable.app/tools/tts" target="_blank" rel="noopener noreferrer">
+              <a href="/tools/tts" target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="w-3 h-3" /> Open in new tab
               </a>
             </Button>

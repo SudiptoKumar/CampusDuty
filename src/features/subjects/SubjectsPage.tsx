@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { useSubjects, useDeleteSubject } from '@/hooks/useSubjects';
 import { useTeachers } from '@/hooks/useTeachers';
 import { useClasses } from '@/hooks/useClasses';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { PageHeader, pageCardClassName } from '@/components/shared/PageHeader';
 import { 
@@ -44,7 +43,6 @@ export function SubjectsPage() {
   const { data: teachers } = useTeachers();
   const { data: classes } = useClasses();
   const deleteSubject = useDeleteSubject();
-  const isMobile = useIsMobile();
   
   const [deleteId, setDeleteId] = useState<string | null>(null);
   
@@ -97,7 +95,7 @@ export function SubjectsPage() {
     
     const cardContent = (
       <div 
-        className={`${pageCardClassName} flex h-full cursor-pointer gap-3 p-4 group sm:p-5`}
+        className={`${pageCardClassName} flex h-full min-w-0 cursor-pointer gap-3 overflow-hidden p-4 group sm:p-5`}
         onClick={() => navigate(`/subjects/${subject.id}`)}
       >
         <div 
@@ -108,13 +106,19 @@ export function SubjectsPage() {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="truncate font-semibold text-foreground">
+            <h3
+              title={subject.name}
+              className="min-w-0 flex-1 font-semibold leading-snug text-foreground [overflow-wrap:anywhere] line-clamp-2"
+            >
               {subject.name}
             </h3>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button 
-                  className={`p-1 rounded-lg hover:bg-muted transition-all ${!isMobile ? 'opacity-0 group-hover:opacity-100' : ''}`}
+                <button
+                  type="button"
+                  aria-label={`More actions for ${subject.name}`}
+                  title="Edit or delete subject"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-muted transition-colors"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <MoreVertical className="w-4 h-4" />
@@ -144,11 +148,11 @@ export function SubjectsPage() {
           {nextClass && (
             <div className="mt-1">
               <p className="text-xs text-muted-foreground">Next classes</p>
-              <p className="text-sm">{nextClass.day} • {nextClass.time}</p>
+              <p className="text-sm [overflow-wrap:anywhere]">{nextClass.day} • {nextClass.time}</p>
             </div>
           )}
           {!nextClass && teacher && (
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="text-xs text-muted-foreground mt-1 [overflow-wrap:anywhere] line-clamp-2">
               {teacher.first_name} {teacher.last_name}
             </p>
           )}
@@ -156,7 +160,7 @@ export function SubjectsPage() {
       </div>
     );
     
-    return <div className="h-full stagger-item">{cardContent}</div>;
+    return <div className="h-full min-w-0 stagger-item">{cardContent}</div>;
   };
 
   if (isLoading) {
@@ -177,7 +181,7 @@ export function SubjectsPage() {
       />
       
       {subjects && subjects.length > 0 ? (
-        <div className="grid items-stretch gap-3 sm:grid-cols-2">
+        <div className="grid min-w-0 items-stretch gap-3 sm:grid-cols-2">
           {subjects.map((subject) => (
             <SubjectCard key={subject.id} subject={subject} />
           ))}

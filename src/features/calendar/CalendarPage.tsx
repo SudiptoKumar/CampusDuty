@@ -18,6 +18,26 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChevronLeft, ChevronRight, Loader2, ArrowRight, CalendarDays, Clock, MapPin, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { PageHeader, pageCardClassName } from '@/components/shared/PageHeader';
+import { normalizeTimeInput } from '@/lib/time-input';
+
+// Exam is a first-class calendar type (it already has a colour above);
+// it was missing from both create and edit selects, so an exam event
+// could not be created or recognised from Calendar at all.
+const EVENT_TYPES = [
+  ['general', 'General'],
+  ['exam', 'Exam'],
+  ['workshop', 'Workshop'],
+  ['seminar', 'Seminar'],
+  ['holiday', 'Holiday'],
+  ['sports', 'Sports'],
+  ['cultural', 'Cultural'],
+] as const;
+
+function EventTypeOptions() {
+  return <>{EVENT_TYPES.map(([value, label]) => (
+    <SelectItem key={value} value={value}>{label}</SelectItem>
+  ))}</>;
+}
 
 // Event type colors
 // Token colours only (see src/styles/tokens.css + premium token remap).
@@ -517,12 +537,7 @@ function CreateEventSheet({ date }: { date: Date }) {
             <Select value={form.event_type} onValueChange={v => setForm(f => ({ ...f, event_type: v }))}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="general">General</SelectItem>
-                <SelectItem value="workshop">Workshop</SelectItem>
-                <SelectItem value="seminar">Seminar</SelectItem>
-                <SelectItem value="holiday">Holiday</SelectItem>
-                <SelectItem value="sports">Sports</SelectItem>
-                <SelectItem value="cultural">Cultural</SelectItem>
+                <EventTypeOptions />
               </SelectContent>
             </Select>
           </div>
@@ -539,26 +554,44 @@ function CreateEventSheet({ date }: { date: Date }) {
 function EditEventSheet({ event }: { event: CampusEvent }) {
   const updateEvent = useUpdateEvent();
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({
+  // Form state is re-seeded from the latest event every time the sheet
+  // opens. Seeding once at mount left stale (often blank) start/end
+  // times after a refetch, and saving then wiped the stored times.
+  const seedForm = () => ({
     title: event.title,
     description: event.description ?? '',
     event_date: event.event_date?.slice(0, 10) ?? '',
-    start_time: event.start_time?.slice(0, 5) ?? '',
-    end_time: event.end_time?.slice(0, 5) ?? '',
+    start_time: normalizeTimeInput(event.start_time),
+    end_time: normalizeTimeInput(event.end_time),
     location: event.location ?? '',
     event_type: event.event_type || 'general',
   });
+  const [form, setForm] = useState(seedForm);
+  const [timeTouched, setTimeTouched] = useState({ start_time: false, end_time: false });
+
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      setForm(seedForm());
+      setTimeTouched({ start_time: false, end_time: false });
+    }
+    setOpen(next);
+  };
 
   const handleSubmit = () => {
     if (!form.title.trim() || !form.event_date) return;
+    // A blank field the user never touched must never wipe a stored
+    // time (e.g. an unparseable legacy value); only an explicit clear
+    // sends null.
+    const start_time = form.start_time || (timeTouched.start_time ? null : normalizeTimeInput(event.start_time) || null);
+    const end_time = form.end_time || (timeTouched.end_time ? null : normalizeTimeInput(event.end_time) || null);
     updateEvent.mutate(
-      { id: event.id, title: form.title.trim(), description: form.description || null, event_date: form.event_date, start_time: form.start_time || null, end_time: form.end_time || null, location: form.location || null, event_type: form.event_type },
+      { id: event.id, title: form.title.trim(), description: form.description || null, event_date: form.event_date, start_time, end_time, location: form.location || null, event_type: form.event_type },
       { onSuccess: () => setOpen(false) }
     );
   };
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="Edit event" className="h-7 w-7 text-muted-foreground">
           <Pencil className="w-3.5 h-3.5" />
@@ -571,20 +604,15 @@ function EditEventSheet({ event }: { event: CampusEvent }) {
           <div><Label>Description</Label><Textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} /></div>
           <div><Label>Date *</Label><Input type="date" value={form.event_date} onChange={e => setForm(f => ({ ...f, event_date: e.target.value }))} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>Start Time</Label><Input type="time" value={form.start_time} onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))} /></div>
-            <div><Label>End Time</Label><Input type="time" value={form.end_time} onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))} /></div>
+            <div><Label>Start Time</Label><Input type="time" value={form.start_time} onChange={e => { setTimeTouched(t => ({ ...t, start_time: true })); setForm(f => ({ ...f, start_time: e.target.value })); }} /></div>
+            <div><Label>End Time</Label><Input type="time" value={form.end_time} onChange={e => { setTimeTouched(t => ({ ...t, end_time: true })); setForm(f => ({ ...f, end_time: e.target.value })); }} /></div>
           </div>
           <div><Label>Location</Label><Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} placeholder="Room / Building" /></div>
           <div><Label>Type</Label>
             <Select value={form.event_type} onValueChange={v => setForm(f => ({ ...f, event_type: v }))}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="general">General</SelectItem>
-                <SelectItem value="workshop">Workshop</SelectItem>
-                <SelectItem value="seminar">Seminar</SelectItem>
-                <SelectItem value="holiday">Holiday</SelectItem>
-                <SelectItem value="sports">Sports</SelectItem>
-                <SelectItem value="cultural">Cultural</SelectItem>
+                <EventTypeOptions />
               </SelectContent>
             </Select>
           </div>

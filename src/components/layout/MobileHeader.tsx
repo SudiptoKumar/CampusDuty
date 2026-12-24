@@ -23,7 +23,9 @@ const pageTitles: Record<string, string> = {
   '/announcements': 'Announcements',
   '/classroom': 'Classroom',
   '/notes': 'Notes',
-  '/tools': 'Mini Store',
+  '/tools': 'Tools',
+  '/tools/study-rooms': 'Study Rooms',
+  '/tools/quick-poll': 'Quick Poll',
 };
 
 export const MobileHeader = forwardRef<HTMLElement>((_, ref) => {

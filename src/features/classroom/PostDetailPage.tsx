@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Send } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -41,11 +41,23 @@ export function PostDetailPage() {
 
   const post = posts?.find(p => p.id === id);
 
+  // Deleting the open post removes it from the cache instantly;
+  // go back to the feed instead of flashing "Post not found".
+  const hadPostRef = useRef(false);
+  useEffect(() => {
+    if (post) hadPostRef.current = true;
+    else if (hadPostRef.current && !postsLoading) navigate('/classroom', { replace: true });
+  }, [post, postsLoading, navigate]);
+
   const handleSubmitComment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || !id) return;
-    createComment.mutate({ postId: id, content: newComment.trim() });
-    setNewComment('');
+    // Clear only on success: clearing first lost the typed
+    // comment whenever the request failed.
+    createComment.mutate(
+      { postId: id, content: newComment.trim() },
+      { onSuccess: () => setNewComment('') },
+    );
   };
 
   if (postsLoading) {
@@ -113,7 +125,7 @@ export function PostDetailPage() {
                 {comments.map(comment => (
                   <motion.div
                     key={comment.id}
-                    initial={{ opacity: 0, y: 4 }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     className="flex gap-2.5"
                   >

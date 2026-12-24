@@ -140,7 +140,12 @@ export function AttendancePage() {
           </span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className={`p-1 rounded-lg hover:bg-muted transition-all ${!isMobile ? 'opacity-0 group-hover:opacity-100' : ''}`}>
+              <button
+                type="button"
+                aria-label={`More actions for ${subject?.name || 'attendance'} record`}
+                title="Edit or delete record"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-muted transition-colors"
+              >
                 <MoreVertical className="w-4 h-4" />
               </button>
             </DropdownMenuTrigger>
@@ -239,6 +244,7 @@ export function AttendancePage() {
               icon={<UserCheck className="w-8 h-8" />}
               title="No attendance records"
               description="Start tracking your attendance for each class"
+              action={<Button className="min-h-11 px-5" onClick={() => setAddOpen(true)}><Plus className="mr-1 h-4 w-4" />Mark Attendance</Button>}
             />
           )}
         </TabsContent>
@@ -257,6 +263,7 @@ export function AttendancePage() {
               icon={<UserCheck className="w-8 h-8" />}
               title="No attendance records"
               description="Start tracking your attendance for each class"
+              action={<Button className="min-h-11 px-5" onClick={() => setAddOpen(true)}><Plus className="mr-1 h-4 w-4" />Mark Attendance</Button>}
             />
           )}
         </TabsContent>
