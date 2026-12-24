@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { UserCheck, MoreVertical, Pencil, Trash2, Loader2, Calendar, Plus } from 'lucide-react';
+import { UserCheck, MoreVertical, Pencil, Trash2, Calendar, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AddAttendanceForm } from './components/AddAttendanceForm';
 import { useSubjects } from '@/hooks/useSubjects';
@@ -44,7 +44,7 @@ import type { Database } from '@/integrations/supabase/types';
 type Attendance = Database['public']['Tables']['attendance']['Row'];
 
 export function AttendancePage() {
-  const { data: attendance, isLoading } = useAttendance();
+  const { data: attendance, isLoading, isError, refetch } = useAttendance();
   const { data: subjects } = useSubjects();
   const deleteAttendance = useDeleteAttendance();
   const isMobile = useIsMobile();
@@ -134,7 +134,7 @@ export function AttendancePage() {
           <div className="flex items-center gap-2 mt-1">
             <Calendar className="w-3 h-3 text-muted-foreground" />
             <span className="text-sm text-muted-foreground">
-              {format(new Date(record.date), 'MMM d, yyyy')}
+              {record.date && !Number.isNaN(new Date(record.date).getTime()) ? format(new Date(record.date), 'MMM d, yyyy') : 'No date'}
             </span>
           </div>
         </div>
@@ -177,10 +177,31 @@ export function AttendancePage() {
     return <div className="stagger-item">{cardContent}</div>;
   };
 
-  if (isLoading) {
+  if (isLoading && attendance === undefined) {
     return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="p-4 md:p-6 lg:p-8 pb-24" aria-busy="true" aria-label="Loading attendance">
+        <div className="h-8 w-40 animate-pulse rounded-lg bg-muted" />
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className={`${pageCardClassName} h-28 animate-pulse p-4`} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // First-load failure must not render as "0 records": that read
+  // as an error/empty page with no way to recover.
+  if (isError && attendance === undefined) {
+    return (
+      <div className="p-4 md:p-6 lg:p-8 pb-24">
+        <PageHeader icon={UserCheck} title="Attendance" description="Could not load records" className="mb-6" />
+        <EmptyState
+          icon={<UserCheck className="w-8 h-8" />}
+          title="Attendance could not load"
+          description="Check your connection and try again. Your records are safe."
+          action={<Button className="min-h-11 px-5" onClick={() => void refetch()}>Try again</Button>}
+        />
       </div>
     );
   }

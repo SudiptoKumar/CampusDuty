@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { toast } from 'sonner';
 import {
-  ImagePlus, Paperclip, Hash, Globe, Lock, Clock, Send, X, Loader2,
+  ImagePlus, Paperclip, Hash, Globe, Lock, Clock, Send, X, Loader2, BarChart3,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { usePermission } from '@/hooks/usePermission';
 import { useCreatePost } from '@/hooks/useClassroomPosts';
 import { useSubjects } from '@/hooks/useSubjects';
 import { supabase } from '@/integrations/supabase/client';
+import { Link } from 'react-router-dom';
 import MarkdownTextarea, { type MarkdownTextareaHandle } from './MarkdownTextarea';
 
 const MAX_FILE_SIZE = 3 * 1024 * 1024;
@@ -203,6 +204,19 @@ export function CreatePostForm() {
         </div>
       </div>
 
+      {/* Poll entry: always visible, not hidden behind expansion.
+          Earlier fix only added Create inside the Quick Poll tool,
+          so the composer/menu had no poll control at all. */}
+      {!expanded && (
+        <div className="border-t border-border px-3 py-2">
+          <Button asChild variant="ghost" size="sm" className="h-11 gap-2 rounded-full px-4 text-xs font-semibold">
+            <Link to="/tools/quick-poll?create=1" aria-label="Create poll">
+              <BarChart3 className="h-4 w-4" /> Poll
+            </Link>
+          </Button>
+        </div>
+      )}
+
       {/* Attachment previews */}
       {attachments.length > 0 && (
         <div className="px-4 py-2 flex flex-wrap gap-2">
@@ -338,6 +352,12 @@ export function CreatePostForm() {
               </PopoverContent>
             </Popover>
           )}
+
+          <Button asChild variant="ghost" size="sm" className="h-11 gap-1.5 rounded-full px-3 text-xs font-semibold">
+            <Link to="/tools/quick-poll?create=1" aria-label="Create poll">
+              <BarChart3 className="h-4 w-4" /> Poll
+            </Link>
+          </Button>
 
           {/* Post button */}
           <Button

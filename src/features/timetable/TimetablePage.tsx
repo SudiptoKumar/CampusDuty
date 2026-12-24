@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { format, isToday } from 'date-fns';
-import { Loader2, Calendar, CalendarDays, Users, MoreVertical, Bell, Clock, MapPin, ArrowRight } from 'lucide-react';
+import { Loader2, Calendar, CalendarDays, Users, MoreVertical, Bell, Clock, MapPin, ArrowRight, Plus, BookOpen, ClipboardCheck } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useClasses } from '@/hooks/useClasses';
@@ -196,14 +197,35 @@ export function TimetablePage() {
             >
               <Users className="w-5 h-5" />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="More options"
-              className="h-10 w-10 rounded-xl"
-            >
-              <MoreVertical className="w-5 h-5" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="More options"
+                  className="h-11 w-11 rounded-xl"
+                >
+                  <MoreVertical className="w-5 h-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="bg-popover border border-border z-50">
+                <DropdownMenuItem className="min-h-11" onSelect={() => navigate('/timetable/add')}>
+                  <Plus className="mr-2 h-4 w-4" /> Add class
+                </DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onSelect={handleGoToToday}>
+                  <Calendar className="mr-2 h-4 w-4" /> Go to today
+                </DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onSelect={() => navigate('/subjects')}>
+                  <BookOpen className="mr-2 h-4 w-4" /> Subjects
+                </DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onSelect={() => navigate('/teachers')}>
+                  <Users className="mr-2 h-4 w-4" /> Teachers
+                </DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11" onSelect={() => navigate('/attendance')}>
+                  <ClipboardCheck className="mr-2 h-4 w-4" /> Attendance
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>}
         />
         

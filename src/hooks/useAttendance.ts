@@ -33,6 +33,13 @@ export function useAttendance() {
       return data as Attendance[];
     },
     enabled: !!user,
+    // Attendance drives Overview %: never serve a stale cached
+    // list on mount (stale 0%), and retry a transient first-load
+    // failure (auth token/bootstrap race) instead of caching it.
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: 2,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 4000),
   });
 }
 
