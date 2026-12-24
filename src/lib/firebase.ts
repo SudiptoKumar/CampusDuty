@@ -4,14 +4,14 @@ import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 
 const config = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID as string | undefined,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined ?? 'AIzaSyAQEPhBzOW_i8SckYSIssp-wJzAdWT4VDs',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined ?? 'campusduty-93118.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined ?? 'campusduty-93118',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID as string | undefined ?? '1:434507089916:web:a75df1b276e7a3e9359479',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? '434507089916' as
     | string
     | undefined,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? 'campusduty-93118.firebasestorage.app' as
     | string
     | undefined,
 };
