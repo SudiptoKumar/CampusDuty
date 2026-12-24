@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
-import { CalendarDays, Bell, Palette, Paperclip, FileText, ListChecks, ChevronRight, Repeat } from 'lucide-react';
+import { CalendarDays, Bell, Paperclip, FileText, ListChecks, ChevronRight, Repeat } from 'lucide-react';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useCreateTask } from '@/hooks/useTasks';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,10 @@ import { cn } from '@/lib/utils';
 import { DatePickerSheet } from './DatePickerSheet';
 import { TimePickerSheet } from './TimePickerSheet';
 import type { Database } from '@/integrations/supabase/types';
+import { scheduleTaskReminder } from '@/lib/offline/native';
+import { toast } from 'sonner';
+import { PlannerTaskFields, emptyPlannerExtra, type PlannerTaskExtra } from '@/features/planner/PlannerTaskFields';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 type TaskType = Database['public']['Enums']['task_type'];
 type TaskPriority = Database['public']['Enums']['task_priority'];
@@ -18,17 +22,9 @@ type TaskPriority = Database['public']['Enums']['task_priority'];
 interface AddTaskFormProps {
   onClose: () => void;
   defaultType?: string | null;
+  onDirtyChange?: (dirty: boolean) => void;
+  discardSignal?: number;
 }
-
-// Preset colors for tasks
-const TASK_COLORS = [
-  { name: 'Coral', value: '#F97316' },
-  { name: 'Blue', value: '#3B82F6' },
-  { name: 'Green', value: '#22C55E' },
-  { name: 'Purple', value: '#8B5CF6' },
-  { name: 'Pink', value: '#EC4899' },
-  { name: 'Yellow', value: '#EAB308' },
-];
 
 function formatTimeDisplay(time: string): string {
   if (!time) return '';
@@ -38,7 +34,7 @@ function formatTimeDisplay(time: string): string {
   return `${displayHours}:${minutes.toString().padStart(2, '0')} ${period}`;
 }
 
-export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
+export function AddTaskForm({ onClose, defaultType, onDirtyChange, discardSignal = 0 }: AddTaskFormProps) {
   const { data: subjects } = useSubjects();
   const createTask = useCreateTask();
   
@@ -57,22 +53,29 @@ export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
   const [type, setType] = useState<TaskType>(getInitialType());
   const [priority, setPriority] = useState<TaskPriority>('medium');
   const [notes, setNotes] = useState('');
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [recurrenceRule, setRecurrenceRule] = useState<string | null>(null);
+  const [extra, setExtra] = useState<PlannerTaskExtra>(emptyPlannerExtra());
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const dirty = Boolean(title.trim() || subjectId || dueDate || dueTime || notes.trim() || recurrenceRule || type !== getInitialType() || priority !== 'medium' || extra.color || extra.category || extra.durationMinutes || extra.remindMinutes !== null || extra.subtasks.length || extra.attachments.length);
+  const dirtyRef = useRef(false); dirtyRef.current = dirty;
+  useEffect(() => { const guard = (e: BeforeUnloadEvent) => { if (dirtyRef.current) e.preventDefault(); }; window.addEventListener('beforeunload', guard); return () => window.removeEventListener('beforeunload', guard); }, []);
+  const requestClose = () => { if (dirty) setDiscardOpen(true); else onClose(); };
+  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
+  const initialDiscardSignal = useRef(discardSignal);
+  useEffect(() => { if (discardSignal > initialDiscardSignal.current) setDiscardOpen(true); }, [discardSignal]);
   
   // Sheet states
   const [dateSheetOpen, setDateSheetOpen] = useState(false);
   const [showRecurrence, setShowRecurrence] = useState(false);
   const [timeSheetOpen, setTimeSheetOpen] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
-  const [showColorPicker, setShowColorPicker] = useState(false);
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!title.trim() || !dueDate) return;
     
-    await createTask.mutateAsync({
+    const created = await createTask.mutateAsync({
       title: title.trim(),
       subject_id: subjectId && subjectId !== 'none' ? subjectId : null,
       due_date: format(dueDate, 'yyyy-MM-dd'),
@@ -81,11 +84,22 @@ export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
       priority,
       notes: notes.trim() || null,
       is_completed: false,
-      subtasks: [],
-      attachments: [],
+      category: extra.category,
+      duration_minutes: extra.durationMinutes,
+      color: extra.color,
+      remind_minutes: extra.remindMinutes,
+      subtasks: extra.subtasks as unknown as never,
+      attachments: extra.attachments as unknown as never,
       recurrence_rule: recurrenceRule,
     });
     
+    // Stable per-task reminder id (server id, or the offline id
+    // until sync moves it), never the title: two tasks with the
+    // same title must not share or cancel each other's alert.
+    const scheduled = await scheduleTaskReminder({ id: created.id, title: title.trim(), dueDate: format(dueDate, 'yyyy-MM-dd'), dueTime, remindMinutes: extra.remindMinutes }).catch(() => false);
+    if (extra.remindMinutes !== null && !scheduled) {
+      toast.info('Reminder saved, but no alert was scheduled on this device.');
+    }
     onClose();
   };
   
@@ -185,45 +199,6 @@ export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
           <ChevronRight className="w-5 h-5 text-muted-foreground/50" />
         </button>
         
-        {/* Color Picker */}
-        <button
-          type="button"
-          onClick={() => setShowColorPicker(!showColorPicker)}
-          className="w-full flex items-center gap-4 px-1 py-3 rounded-xl transition-colors hover:bg-muted/40"
-        >
-          <div className={cn(
-            'w-10 h-10 rounded-full flex items-center justify-center',
-            selectedColor ? '' : 'bg-muted text-muted-foreground'
-          )} style={selectedColor ? { backgroundColor: selectedColor + '20' } : undefined}>
-            <Palette className="w-5 h-5" style={selectedColor ? { color: selectedColor } : undefined} />
-          </div>
-          <span className={cn('flex-1 text-left', !selectedColor && 'text-muted-foreground')}>
-            {selectedColor ? 'Color selected' : 'Pick a color'}
-          </span>
-          <ChevronRight className="w-5 h-5 text-muted-foreground/50" />
-        </button>
-        
-        {showColorPicker && (
-          <div className="flex gap-2 px-14 py-2">
-            {TASK_COLORS.map((color) => (
-              <button
-                key={color.value}
-                type="button"
-                onClick={() => {
-                  setSelectedColor(color.value);
-                  setShowColorPicker(false);
-                }}
-                className={cn(
-                  'w-8 h-8 rounded-full transition-transform hover:scale-110',
-                  selectedColor === color.value && 'ring-2 ring-offset-2 ring-offset-background ring-primary'
-                )}
-                style={{ backgroundColor: color.value }}
-                title={color.name}
-              />
-            ))}
-          </div>
-        )}
-        
         {/* Subject Selection (for homework/exam) */}
         {(type === 'homework' || type === 'exam' || type === 'assignment') && subjects && subjects.length > 0 && (
           <div className="px-1 py-3">
@@ -300,18 +275,8 @@ export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
           </div>
         )}
         
-        {/* Attachments Placeholder */}
-        <button
-          type="button"
-          className="w-full flex items-center gap-4 px-1 py-3 rounded-xl transition-colors hover:bg-muted/40 text-muted-foreground"
-        >
-          <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-            <Paperclip className="w-5 h-5" />
-          </div>
-          <span className="flex-1 text-left">Add attachments</span>
-          <ChevronRight className="w-5 h-5 text-muted-foreground/50" />
-        </button>
-        
+        <PlannerTaskFields value={extra} onChange={setExtra} />
+
         {/* Notes */}
         <button
           type="button"
@@ -373,7 +338,7 @@ export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
       
       {/* Footer Actions */}
       <div className="flex gap-3 pt-4 border-t border-border/30">
-        <Button type="button" variant="ghost" onClick={onClose} className="flex-1">
+        <Button type="button" variant="ghost" onClick={requestClose} className="flex-1 min-h-11">
           Cancel
         </Button>
         <Button 
@@ -399,6 +364,18 @@ export function AddTaskForm({ onClose, defaultType }: AddTaskFormProps) {
         value={dueTime}
         onSelect={setDueTime}
       />
+      <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard changes?</AlertDialogTitle>
+            <AlertDialogDescription>Your unsaved changes will be lost.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogAction onClick={onClose}>Discard</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }

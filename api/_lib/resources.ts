@@ -5,6 +5,7 @@
 // never trusted from the client. RLS (0002) is the second wall.
 import { sql } from "drizzle-orm";
 import type { UserTx } from "./db.js";
+import { attachmentIssues } from "./validate.js";
 
 type ColType = "s" | "n" | "b" | "j" | "a" | "u";
 export interface ResourceConfig {
@@ -26,7 +27,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
   terms: { owner: "user_id", cols: c("name start_date end_date") },
   subjects: { owner: "user_id", cols: c("name color room icon teacher_id:u") },
   classes: { owner: "user_id", cols: c("subject_id:u day:n start_time end_time room type recurrence notes") },
-  tasks: { owner: "user_id", cols: c("subject_id:u title due_date due_time type priority is_completed:b notes subtasks:j attachments:j recurrence_rule submission_status") },
+  tasks: { owner: "user_id", cols: c("subject_id:u title due_date due_time type priority is_completed:b notes subtasks:j attachments:j recurrence_rule submission_status category duration_minutes:n color remind_minutes:n") },
   attendance: { owner: "user_id", cols: c("subject_id:u class_id:u date status excused:b notes") },
   grades: { owner: "user_id", cols: c("subject_id:u term_id:u date type value:n max_score:n weight:n notes") },
   class_teachers: { owner: "user_id", cols: c("class_id:u teacher_id:u") },
@@ -85,6 +86,22 @@ export function cleanRow(table: string, input: unknown, userId: string): Record<
     if (type === "s" && typeof value !== "string") { out[key] = String(value); continue; }
     if (type === "s" && (value as string).length > 20000) { bad.push(key); continue; }
     out[key] = value;
+  }
+  // Generic route must not be a validation bypass for tasks
+  // (audit B1): same category length, color format and attachment
+  // rules as the task routes.
+  if (table === "tasks") {
+    if ("category" in out && out.category !== null) {
+      const category = String(out.category).trim();
+      if (!category || category.length > 80) bad.push("category");
+      else out.category = category;
+    }
+    if ("color" in out && out.color !== null
+      && !/^#[0-9A-Fa-f]{6}$/.test(String(out.color))) bad.push("color");
+    if ("attachments" in out
+      && (out.attachments === null || attachmentIssues(out.attachments).length)) {
+      bad.push("attachments");
+    }
   }
   if (bad.length) return { error: bad };
   if (cfg.owner) out[cfg.owner] = userId;

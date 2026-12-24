@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useUpdateTask } from '@/hooks/useTasks';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
+import { scheduleTaskReminder } from '@/lib/offline/native';
+import { toast } from 'sonner';
+import { PlannerTaskFields, type PlannerTaskExtra } from '@/features/planner/PlannerTaskFields';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 type Task = Database['public']['Tables']['tasks']['Row'];
 type TaskType = Database['public']['Enums']['task_type'];
@@ -16,9 +20,11 @@ type TaskPriority = Database['public']['Enums']['task_priority'];
 interface EditTaskFormProps {
   task: Task;
   onClose: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
+  discardSignal?: number;
 }
 
-export function EditTaskForm({ task, onClose }: EditTaskFormProps) {
+export function EditTaskForm({ task, onClose, onDirtyChange, discardSignal = 0 }: EditTaskFormProps) {
   const { data: subjects } = useSubjects();
   const updateTask = useUpdateTask();
   
@@ -30,6 +36,21 @@ export function EditTaskForm({ task, onClose }: EditTaskFormProps) {
   const [priority, setPriority] = useState<TaskPriority>(task.priority);
   const [notes, setNotes] = useState(task.notes || '');
   const [recurrenceRule, setRecurrenceRule] = useState<string | null>(task.recurrence_rule || null);
+  const initialExtra: PlannerTaskExtra = {
+    category: task.category ?? null, durationMinutes: task.duration_minutes ?? null,
+    color: task.color ?? null, remindMinutes: task.remind_minutes ?? null,
+    subtasks: Array.isArray(task.subtasks) ? task.subtasks as unknown as PlannerTaskExtra['subtasks'] : [],
+    attachments: Array.isArray(task.attachments) ? task.attachments as unknown as PlannerTaskExtra['attachments'] : [],
+  };
+  const [extra, setExtra] = useState<PlannerTaskExtra>(initialExtra);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const dirty = title !== task.title || subjectId !== (task.subject_id || 'none') || dueDate !== task.due_date || dueTime !== (task.due_time || '') || type !== task.type || priority !== task.priority || notes !== (task.notes || '') || recurrenceRule !== (task.recurrence_rule || null) || JSON.stringify(extra) !== JSON.stringify(initialExtra);
+  const dirtyRef = useRef(false); dirtyRef.current = dirty;
+  useEffect(() => { const guard = (e: BeforeUnloadEvent) => { if (dirtyRef.current) e.preventDefault(); }; window.addEventListener('beforeunload', guard); return () => window.removeEventListener('beforeunload', guard); }, []);
+  const requestClose = () => { if (dirty) setDiscardOpen(true); else onClose(); };
+  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
+  const initialDiscardSignal = useRef(discardSignal);
+  useEffect(() => { if (discardSignal > initialDiscardSignal.current) setDiscardOpen(true); }, [discardSignal]);
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,8 +67,20 @@ export function EditTaskForm({ task, onClose }: EditTaskFormProps) {
       priority,
       notes: notes.trim() || null,
       recurrence_rule: recurrenceRule,
+      category: extra.category,
+      duration_minutes: extra.durationMinutes,
+      color: extra.color,
+      remind_minutes: extra.remindMinutes,
+      subtasks: extra.subtasks as unknown as never,
+      attachments: extra.attachments as unknown as never,
     });
     
+    // Remind off cancels inside scheduleTaskReminder; a web or
+    // permission-denied save schedules nothing and says so.
+    const scheduled = await scheduleTaskReminder({ id: task.id, title: title.trim(), dueDate, dueTime, remindMinutes: extra.remindMinutes }).catch(() => false);
+    if (extra.remindMinutes !== null && !scheduled) {
+      toast.info('Reminder saved, but no alert was scheduled on this device.');
+    }
     onClose();
   };
   
@@ -165,6 +198,7 @@ export function EditTaskForm({ task, onClose }: EditTaskFormProps) {
         </div>
       </div>
       
+      <PlannerTaskFields value={extra} onChange={setExtra} taskId={task.id} />
       <div className="space-y-2">
         <Label htmlFor="notes">Notes (Optional)</Label>
         <Textarea
@@ -177,7 +211,7 @@ export function EditTaskForm({ task, onClose }: EditTaskFormProps) {
       </div>
       
       <div className="flex gap-3 pt-4">
-        <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+        <Button type="button" variant="outline" onClick={requestClose} className="flex-1 min-h-11">
           Cancel
         </Button>
         <Button 
@@ -188,6 +222,18 @@ export function EditTaskForm({ task, onClose }: EditTaskFormProps) {
           {updateTask.isPending ? 'Saving...' : 'Save Changes'}
         </Button>
       </div>
+      <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard changes?</AlertDialogTitle>
+            <AlertDialogDescription>Your unsaved changes will be lost.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogAction onClick={onClose}>Discard</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }

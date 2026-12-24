@@ -1,4 +1,5 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, Loader2, MoreVertical, Pencil, Trash2, Calendar, SlidersHorizontal, MapPin, ArrowRight, CheckSquare, X, Target, Bell, BookOpen, ClipboardList, FileText } from 'lucide-react';
 import { format, isSameDay, isToday, parseISO, startOfDay, addDays, getDay } from 'date-fns';
 import { useSubjects } from '@/hooks/useSubjects';
@@ -42,6 +43,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import type { Database } from '@/integrations/supabase/types';
+import { AGENDA_DATE_FILTERS, agendaFilterForDate, isAgendaDateFilter, matchesAgendaDateFilter, type AgendaDateFilter } from '@/features/planner/planner-logic';
 
 type Task = Database['public']['Tables']['tasks']['Row'];
 type TimetableClass = Database['public']['Tables']['classes']['Row'];
@@ -79,7 +81,12 @@ export function AgendaPage() {
   const bulkDelete = useBulkDeleteTasks();
   const isMobile = useIsMobile();
   
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [searchParams] = useSearchParams();
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const value = searchParams.get('date');
+    const parsed = value ? parseISO(value) : new Date();
+    return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  });
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editTask, setEditTask] = useState<Task | null>(null);
   const [viewTask, setViewTask] = useState<Task | null>(null);
@@ -89,6 +96,27 @@ export function AgendaPage() {
   const [bulkPriorityOpen, setBulkPriorityOpen] = useState(false);
   const [deadlinesMode, setDeadlinesMode] = useState(false);
   const [typeFilter, setTypeFilter] = useState<'all' | 'tasks' | 'exams' | 'reminders'>('all');
+  const [dateFilter, setDateFilter] = useState<AgendaDateFilter>(() => {
+    const filter = searchParams.get('filter');
+    if (isAgendaDateFilter(filter)) return filter;
+    const date = searchParams.get('date');
+    return date ? agendaFilterForDate(date) : 'all';
+  });
+  const deepLinkDate = searchParams.get('date');
+  const deepLinkFilter = searchParams.get('filter');
+  useEffect(() => {
+    if (!deepLinkDate && !deepLinkFilter) return;
+    if (deepLinkDate) {
+      const parsed = parseISO(deepLinkDate);
+      if (!Number.isNaN(parsed.getTime())) setSelectedDate(parsed);
+    }
+    setDateFilter(isAgendaDateFilter(deepLinkFilter)
+      ? deepLinkFilter
+      : deepLinkDate ? agendaFilterForDate(deepLinkDate) : 'all');
+  }, [deepLinkDate, deepLinkFilter]);
+  const [editDirty, setEditDirty] = useState(false);
+  const [editDiscardSignal, setEditDiscardSignal] = useState(0);
+  const requestEditClose = () => { if (editDirty) setEditDiscardSignal((n) => n + 1); else setEditTask(null); };
 
   const matchesTypeFilter = useCallback(
     (task: Task) => {
@@ -154,6 +182,7 @@ export function AgendaPage() {
       // Filter based on settings
       if (task.is_completed && !settings.showCompleted) return;
       if (!matchesTypeFilter(task)) return;
+      if (!matchesAgendaDateFilter(task.due_date?.slice(0,10), dateFilter)) return;
       // Note: showArchived would need an 'archived' field on tasks - skip for now
       
       const dateKey = task.due_date;
@@ -169,7 +198,7 @@ export function AgendaPage() {
     
     // Add class instances if enabled
     if (settings.showUpcomingClasses && typeFilter === 'all') {
-      classInstances.forEach(instance => {
+      classInstances.filter((instance) => matchesAgendaDateFilter(instance.date, dateFilter)).forEach(instance => {
         const dateKey = instance.date;
         if (!groups[dateKey]) {
           groups[dateKey] = [];
@@ -192,7 +221,7 @@ export function AgendaPage() {
     });
     
     return groups;
-  }, [tasks, classInstances, settings.showCompleted, settings.showUpcomingClasses, typeFilter, matchesTypeFilter]);
+  }, [tasks, classInstances, settings.showCompleted, settings.showUpcomingClasses, typeFilter, matchesTypeFilter, dateFilter]);
 
   // Get sorted date keys
   const sortedDates = useMemo(() => {
@@ -366,7 +395,7 @@ export function AgendaPage() {
           >
             <span
               className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-              style={{ backgroundColor: subject?.color || 'hsl(var(--primary))' }}
+              style={{ backgroundColor: task.color || subject?.color || 'hsl(var(--primary))' }}
               aria-hidden="true"
             />
             <span className="min-w-0 [overflow-wrap:anywhere] line-clamp-2">{task.title}</span>
@@ -374,7 +403,7 @@ export function AgendaPage() {
           <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
             <TypeIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">
-              {subject ? `${subject.name} · ` : ''}{typeLabel(task.type)}
+              {subject ? `${subject.name} · ` : ''}{typeLabel(task.type)}{task.category ? ` · ${task.category}` : ''}{task.duration_minutes ? ` · ${task.duration_minutes} min` : ''}
               {task.due_time ? ` · ${formatTime(task.due_time)}` : ''}
             </span>
           </p>
@@ -514,7 +543,16 @@ export function AgendaPage() {
         onDateSelect={setSelectedDate}
       />
 
-      <div className="flex gap-2 overflow-x-auto py-4 scrollbar-hide" role="group" aria-label="Filter agenda">
+      <div className="flex gap-2 overflow-x-auto pt-4 scrollbar-hide" role="group" aria-label="Filter by date">
+        {AGENDA_DATE_FILTERS.map((filter) => (
+          <button key={filter.id} type="button" aria-pressed={dateFilter === filter.id} onClick={() => setDateFilter(filter.id)}
+            className={cn('h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors', dateFilter === filter.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted')}>
+            {filter.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex gap-2 overflow-x-auto py-3 scrollbar-hide" role="group" aria-label="Filter agenda">
         {filters.map((filter) => (
           <button
             key={filter.id}
@@ -751,7 +789,7 @@ export function AgendaPage() {
       
       {/* Edit Form - Desktop Dialog */}
       {!isMobile && (
-        <Dialog open={!!editTask} onOpenChange={() => setEditTask(null)}>
+        <Dialog open={!!editTask} onOpenChange={(open) => !open && requestEditClose()}>
           <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>Edit Task</DialogTitle>
@@ -759,7 +797,7 @@ export function AgendaPage() {
             {editTask && (
               <EditTaskForm 
                 task={editTask} 
-                onClose={() => setEditTask(null)} 
+                onClose={() => { setEditTask(null); setEditDirty(false); }} onDirtyChange={setEditDirty} discardSignal={editDiscardSignal}
               />
             )}
           </DialogContent>
@@ -768,7 +806,7 @@ export function AgendaPage() {
       
       {/* Edit Form - Mobile Sheet */}
       {isMobile && (
-        <Sheet open={!!editTask} onOpenChange={() => setEditTask(null)}>
+        <Sheet open={!!editTask} onOpenChange={(open) => !open && requestEditClose()}>
           <SheetContent side="bottom" className="h-auto max-h-[90vh] rounded-t-2xl overflow-y-auto">
             <SheetHeader>
               <SheetTitle>Edit Task</SheetTitle>
@@ -777,7 +815,7 @@ export function AgendaPage() {
               {editTask && (
                 <EditTaskForm 
                   task={editTask} 
-                  onClose={() => setEditTask(null)} 
+                  onClose={() => { setEditTask(null); setEditDirty(false); }} onDirtyChange={setEditDirty} discardSignal={editDiscardSignal}
                 />
               )}
             </div>

@@ -52,17 +52,40 @@ export class ApiError extends Error {
 export async function apiFetch<T>(path: string, init?: {
   method?: string;
   body?: Record<string, unknown>;
+  headers?: Record<string, string>;
 }): Promise<T> {
-  let response: Response;
   const idToken = await firebaseIdToken();
+  const method = init?.method ?? (init?.body ? 'POST' : 'GET');
+  const headers = {
+    ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+    ...(init?.headers ?? {}),
+  };
+  const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '');
+  // Native Capacitor build: same UI, API on the production origin.
+  // CapacitorHttp avoids WebView CORS; Bearer auth stays required.
+  if (apiBase) {
+    try {
+      const { Capacitor, CapacitorHttp } = await import('@capacitor/core');
+      if (Capacitor.isNativePlatform()) {
+        const native = await CapacitorHttp.request({
+          url: `${apiBase}${path}`, method, headers: { ...headers, Origin: 'https://localhost' }, data: init?.body,
+        });
+        const data = native.data as (T & { error?: string; issues?: unknown; missing?: unknown }) | null;
+        if (native.status < 200 || native.status >= 300) {
+          throw new ApiError(native.status, data?.error ?? 'unknown_error', data?.issues, data?.missing);
+        }
+        return data as T;
+      }
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(0, 'network_unavailable');
+    }
+  }
+  let response: Response;
   try {
     response = await fetch(path, {
-      method: init?.method ?? (init?.body ? 'POST' : 'GET'),
-      credentials: 'same-origin',
-      headers: {
-        ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-        ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
-      },
+      method, credentials: 'same-origin', headers,
       body: init?.body ? JSON.stringify(init.body) : undefined,
     });
   } catch {
@@ -122,6 +145,10 @@ export function mapTask(row: Row): Row {
     due_time: row.dueTime ?? null,
     is_completed: row.isCompleted ?? false,
     recurrence_rule: row.recurrenceRule ?? null,
+    category: row.category ?? null,
+    duration_minutes: row.durationMinutes ?? null,
+    color: row.color ?? null,
+    remind_minutes: row.remindMinutes ?? null,
     created_at: row.createdAt,
     updated_at: row.updatedAt,
   };
@@ -183,8 +210,12 @@ export function taskBody(
         ? null
         : input.notes;
   }
-  if (mode === 'patch' && input.subtasks !== undefined) body.subtasks = input.subtasks;
-  if (mode === 'patch' && input.attachments !== undefined) body.attachments = input.attachments;
+  if (input.subtasks !== undefined) body.subtasks = input.subtasks;
+  if (input.attachments !== undefined) body.attachments = input.attachments;
+  if (input.category !== undefined) body.category = input.category || null;
+  if (input.duration_minutes !== undefined) body.durationMinutes = input.duration_minutes ?? null;
+  if (input.color !== undefined) body.color = input.color ?? null;
+  if (input.remind_minutes !== undefined) body.remindMinutes = input.remind_minutes ?? null;
   if (input.recurrence_rule !== undefined) {
     body.recurrenceRule =
       typeof input.recurrence_rule === 'string' && input.recurrence_rule.trim() !== ''

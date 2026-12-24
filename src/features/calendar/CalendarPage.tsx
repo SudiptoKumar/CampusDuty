@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, addMonths, subMonths, getDay } from 'date-fns';
+import { useSearchParams } from 'react-router-dom';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, addMonths, subMonths, getDay, addDays, startOfDay } from 'date-fns';
 import { motion } from 'framer-motion';
 import { useTasks, useToggleTaskComplete } from '@/hooks/useTasks';
 import { useSubjects } from '@/hooks/useSubjects';
@@ -60,8 +61,15 @@ export function CalendarPage() {
   const { data: subjects } = useSubjects();
   const { data: classes, isLoading: classesLoading } = useClasses();
   const toggleTask = useToggleTaskComplete();
-  const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
+  const [searchParams] = useSearchParams();
+  const initialDate = (() => {
+    const value = searchParams.get('date');
+    const parsed = value ? new Date(`${value}T12:00:00`) : new Date();
+    return Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  })();
+  const [currentMonth, setCurrentMonth] = useState(initialDate);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(initialDate);
+  const [calendarView, setCalendarView] = useState<'month'|'week'>('month');
   const { isCR, isAdmin } = usePermission('cr');
   const canCreateEvent = true; void isCR; void isAdmin;
   const { data: campusEvents } = useCampusEvents(currentMonth);
@@ -186,8 +194,30 @@ export function CalendarPage() {
         </>}
       />
       
+      <div className="mb-3 grid grid-cols-2 gap-2" role="group" aria-label="Calendar view">
+        {(['month','week'] as const).map((view) => (
+          <button key={view} type="button" aria-pressed={calendarView===view} onClick={() => setCalendarView(view)}
+            className={cn('min-h-11 rounded-full border text-sm font-semibold capitalize active:scale-95', calendarView===view ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card')}>
+            {view}
+          </button>
+        ))}
+      </div>
+      {calendarView==='week' && selectedDate && (
+        <div className={`${pageCardClassName} mb-4 grid grid-cols-7 gap-1.5 p-3`} aria-label="Week strip">
+          {Array.from({length:7},(_,i)=>addDays(startOfDay(selectedDate),i-selectedDate.getDay())).map((day)=>(
+            <button key={day.toISOString()} type="button" onClick={()=>{setSelectedDate(day);setCurrentMonth(day);}}
+              aria-label={`${format(day,'EEEE d MMMM')} ${getClassesForDate(day).length} classes`}
+              className={cn('flex min-h-16 flex-col items-center justify-center rounded-2xl active:scale-95', isSameDay(day,selectedDate)?'bg-primary text-primary-foreground':'bg-muted/60')}>
+              <span className="text-[11px] font-semibold uppercase">{format(day,'EEE')}</span>
+              <span className="text-base font-bold">{format(day,'d')}</span>
+              <span className="text-[11px] opacity-80">{getClassesForDate(day).length} class</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Calendar Grid */}
-      <div className={`${pageCardClassName} p-4 sm:p-5`}>
+      {calendarView==='month' && <div className={`${pageCardClassName} p-4 sm:p-5`}>
         {/* Day headers */}
         <div className="grid grid-cols-7 gap-1 mb-2">
           {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, idx) => (
@@ -239,7 +269,7 @@ export function CalendarPage() {
             );
           })}
         </div>
-      </div>
+      </div>}
       
       {/* Selected Date Events */}
       {selectedDate && (

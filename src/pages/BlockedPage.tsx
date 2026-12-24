@@ -1,7 +1,7 @@
 import { Ban, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/features/auth/AuthProvider';
 
 interface BlockedPageProps {
   reason?: string | null;
@@ -9,8 +9,10 @@ interface BlockedPageProps {
 }
 
 export default function BlockedPage({ reason, expiresAt }: BlockedPageProps) {
+  const { signOut } = useAuth();
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    // Real sign-out: also purges this user's offline queue.
+    await signOut();
     window.location.href = '/login';
   };
 

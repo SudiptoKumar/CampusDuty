@@ -32,11 +32,11 @@ const addTaskFormPayload = {
 };
 
 describe("taskBody create/patch allowlists", () => {
-  it("create strips isCompleted and legacy-only fields, passes strict schema", () => {
+  it("create strips isCompleted, keeps planner subtasks/attachments, passes strict schema", () => {
     const body = taskBody(addTaskFormPayload, "create");
     expect(body).not.toHaveProperty("isCompleted");
-    expect(body).not.toHaveProperty("subtasks");
-    expect(body).not.toHaveProperty("attachments");
+    expect(body.subtasks).toEqual([]);
+    expect(body.attachments).toEqual([]);
     expect(body).not.toHaveProperty("recurrence_rule");
     expect(body.title).toBe("Read chapter 4");
     expect(taskCreateSchema.safeParse(body).success).toBe(true);

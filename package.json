@@ -13,9 +13,19 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.api.json --noEmit",
     "design-audit": "node scripts/design-audit/design-audit.mjs",
-    "design-audit:legacy": "node scripts/design-audit/design-audit.mjs --legacy"
+    "design-audit:legacy": "node scripts/design-audit/design-audit.mjs --legacy",
+    "cap:sync": "VITE_API_BASE_URL=https://campusduty.vercel.app npm run build && cap sync android",
+    "cap:android": "cap open android",
+    "android:debug": "VITE_API_BASE_URL=https://campusduty.vercel.app npm run build && cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor-community/sqlite": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/camera": "^9.0.2",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/preferences": "^9.0.3",
     "@hookform/resolvers": "^3.10.0",
     "@neondatabase/serverless": "^1.2.2",
     "@radix-ui/react-accordion": "^1.2.11",
@@ -89,6 +99,7 @@
     "zustand": "^5.0.10"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@eslint/js": "^9.32.0",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/dom": "^10.4.2",

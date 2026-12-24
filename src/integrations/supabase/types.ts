@@ -1139,6 +1139,10 @@ export type Database = {
       tasks: {
         Row: {
           attachments: Json
+          category: string | null
+          color: string | null
+          duration_minutes: number | null
+          remind_minutes: number | null
           created_at: string
           due_date: string
           due_time: string | null
@@ -1159,6 +1163,10 @@ export type Database = {
         }
         Insert: {
           attachments?: Json
+          category?: string | null
+          color?: string | null
+          duration_minutes?: number | null
+          remind_minutes?: number | null
           created_at?: string
           due_date: string
           due_time?: string | null
@@ -1179,6 +1187,10 @@ export type Database = {
         }
         Update: {
           attachments?: Json
+          category?: string | null
+          color?: string | null
+          duration_minutes?: number | null
+          remind_minutes?: number | null
           created_at?: string
           due_date?: string
           due_time?: string | null
