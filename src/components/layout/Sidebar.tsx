@@ -16,7 +16,8 @@ import {
   ClipboardCheck,
   ChartColumn,
   ShoppingBag,
-  Video
+  Video,
+  BarChart3
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -48,6 +49,7 @@ const navItems: NavItem[] = [
   { path: '/teachers', label: 'Teachers', icon: Users },
   { path: '/tools', label: 'Tools', icon: Store },
   { path: '/tools/study-rooms', label: 'Study Rooms', icon: Video },
+  { path: '/tools/quick-poll', label: 'Quick Poll', icon: BarChart3 },
   { path: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
   
   { path: '/profile', label: 'Profile', icon: User },
@@ -114,7 +116,7 @@ export function Sidebar() {
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Primary navigation">
         {filteredNavItems.map((item) => {
           const Icon = item.icon;
-          const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(`${item.path}/`));
+          const isActive = location.pathname === item.path || (item.path !== '/' && item.path !== '/tools' && location.pathname.startsWith(`${item.path}/`));
           const showDot = hasNotificationDot(item);
           return (
             <NavLink

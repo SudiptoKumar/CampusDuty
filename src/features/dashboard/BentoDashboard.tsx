@@ -54,7 +54,9 @@ export function BentoDashboard() {
   const { data: classes } = useClasses();
   const { data: tasks, error: tasksError, refetch: refetchTasks } = useTasks();
   const { data: subjects } = useSubjects();
-  const { data: attendance } = useAttendance();
+  const { data: attendance, isLoading: attendanceLoading, isFetching: attendanceFetching, isError: attendanceError, refetch: refetchAttendance } = useAttendance();
+  // Cached empty list + in-flight refetch is still loading, not 0%.
+  const attendancePending = attendanceLoading || (attendance?.length === 0 && attendanceFetching);
   // 1s tick drives the hero countdown.
   const { timestamp } = useCurrentTimeUpdate(1000);
 
@@ -278,12 +280,23 @@ export function BentoDashboard() {
       <div className="grid grid-cols-2 gap-3">
         <section className="cd-card min-w-0 p-4" aria-label="Attendance">
           <h3 className="text-sm font-semibold text-muted-foreground">Attendance</h3>
-          <p className="font-display mt-1.5 text-3xl font-extrabold tabular-nums">{attendanceRate}%</p>
-          <p className="text-xs text-muted-foreground">
-            {attendanceStats.total > 0
-              ? `${attendanceStats.present} of ${attendanceStats.total} classes present`
-              : 'No attendance recorded yet'}
+          <p className="font-display mt-1.5 text-3xl font-extrabold tabular-nums">
+            {attendancePending || (attendanceError && attendance === undefined) ? '—' : `${attendanceRate}%`}
           </p>
+          <p className="text-xs text-muted-foreground">
+            {attendancePending
+              ? 'Loading attendance…'
+              : attendanceError && attendance === undefined
+                ? 'Could not load attendance'
+                : attendanceStats.total > 0
+                  ? `${attendanceStats.present} of ${attendanceStats.total} classes present`
+                  : 'No attendance recorded yet'}
+          </p>
+          {attendanceError && attendance === undefined && (
+            <button type="button" onClick={() => void refetchAttendance()} className="mt-2 min-h-11 text-xs font-semibold text-primary">
+              Try again
+            </button>
+          )}
           <div className="mt-3 flex h-14 items-end gap-2" aria-hidden="true">
             {last7Days.map((day) => (
               <div

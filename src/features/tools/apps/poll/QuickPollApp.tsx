@@ -43,6 +43,7 @@ export default function QuickPollApp() {
   }, [selectedPoll]);
   // Shared link /tools/quick-poll?poll=CODE opens that poll to vote.
   useEffect(() => {
+    if (searchParams.get('create') === '1') { setActiveTab('create'); return; }
     const code = searchParams.get('poll');
     if (!code) return;
     supabase.from('polls').select('*').eq('share_code', code).maybeSingle().then(({ data }) => {
