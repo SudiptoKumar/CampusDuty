@@ -32,6 +32,8 @@ export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label, var
   const [isOpen, setIsOpen] = useState(false);
   const [activeForm, setActiveForm] = useState<string | null>(null);
   const [selectedTaskType, setSelectedTaskType] = useState<string | null>(null);
+  const [formDirty, setFormDirty] = useState(false);
+  const [discardSignal, setDiscardSignal] = useState(0);
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   
@@ -60,6 +62,11 @@ export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label, var
   const handleClose = () => {
     setActiveForm(null);
     setSelectedTaskType(null);
+    setFormDirty(false);
+  };
+  const requestClose = () => {
+    if (formDirty) setDiscardSignal((n) => n + 1);
+    else handleClose();
   };
   
   const getFormTitle = () => {
@@ -162,23 +169,23 @@ export const FAB = forwardRef<HTMLButtonElement, FABProps>(({ action, label, var
       
       {/* Form Modal/Sheet */}
       {isMobile ? (
-        <Sheet open={!!activeForm} onOpenChange={(open) => !open && handleClose()}>
+        <Sheet open={!!activeForm} onOpenChange={(open) => !open && requestClose()}>
           <SheetContent side="bottom" className="h-[85vh] rounded-t-3xl flex flex-col">
             <SheetHeader className="pb-4 flex-shrink-0">
               <SheetTitle>{getFormTitle()}</SheetTitle>
             </SheetHeader>
             <div className="overflow-y-auto flex-1 min-h-0 pb-6">
-              <AddTaskForm onClose={handleClose} defaultType={selectedTaskType} />
+              <AddTaskForm onClose={handleClose} defaultType={selectedTaskType} onDirtyChange={setFormDirty} discardSignal={discardSignal} />
             </div>
           </SheetContent>
         </Sheet>
       ) : (
-        <Dialog open={!!activeForm} onOpenChange={(open) => !open && handleClose()}>
+        <Dialog open={!!activeForm} onOpenChange={(open) => !open && requestClose()}>
           <DialogContent className="sm:max-w-lg">
             <DialogHeader>
               <DialogTitle>{getFormTitle()}</DialogTitle>
             </DialogHeader>
-            <AddTaskForm onClose={handleClose} defaultType={selectedTaskType} />
+            <AddTaskForm onClose={handleClose} defaultType={selectedTaskType} onDirtyChange={setFormDirty} discardSignal={discardSignal} />
           </DialogContent>
         </Dialog>
       )}

@@ -32,7 +32,13 @@ export function mutationOriginAllowed(
     if (!appOrigin) return false; // misconfigured origin: fail closed
     const header = req.headers.origin ?? req.headers.Origin;
     const origin = parseOrigin(Array.isArray(header) ? header[0] : header);
-    return origin !== null && origin === appOrigin;
+    if (origin !== null && origin === appOrigin) return true;
+    // Capacitor WebView origins are allowed only with a Bearer
+    // token (never cookie-only), so CSRF surface does not widen.
+    const auth = req.headers.authorization ?? req.headers.Authorization;
+    const hasBearer = (Array.isArray(auth) ? auth[0] : auth)?.startsWith('Bearer ');
+    const rawOrigin = Array.isArray(header) ? header[0] : header;
+    return Boolean(hasBearer && (rawOrigin === 'https://localhost' || rawOrigin === 'capacitor://localhost'));
   }
   const appEnv = (env.APP_ENV ?? "").trim().toLowerCase();
   return appEnv === "" || NO_ORIGIN_ENVS.has(appEnv);

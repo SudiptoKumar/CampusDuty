@@ -111,6 +111,21 @@ export function requestSignOut(fetchImpl: typeof fetch = fetch): Promise<Respons
   });
 }
 
+/**
+ * Purge the offline queue for a signing-out / switched-away user:
+ * stop its sync listener and delete its persisted queue (native
+ * SQLite + web) so nothing queued by user A can flush as user B.
+ * Dynamic import keeps Capacitor plugins out of the auth bundle.
+ */
+async function purgeOfflineQueue(ids: (string | null | undefined)[]): Promise<void> {
+  const unique = [...new Set(ids.filter(Boolean) as string[])];
+  if (!unique.length) return;
+  try {
+    const { purgeOfflineForSignOut } = await import('@/lib/offline/sync');
+    await purgeOfflineForSignOut(unique);
+  } catch { /* clearUserState still removes the web queue keys */ }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CampusUser | null>(null);
   const [session, setSession] = useState<CampusSession | null>(null);
@@ -121,7 +136,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const applySession = useCallback(
     (nextUser: CampusUser | null) => {
-      if (lastUserIdRef.current && nextUser && lastUserIdRef.current !== nextUser.id) {
+      if (lastUserIdRef.current && lastUserIdRef.current !== nextUser?.id) {
+        // Sign-out or account switch: purge the previous user's
+        // offline queue and drop its in-memory state.
+        void purgeOfflineQueue([lastUserIdRef.current]);
         void clearUserState();
         queryClient.clear();
       }
@@ -138,10 +156,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const data = await apiFetch<{ state?: string; user?: { id: string; email: string } }>('/api/bootstrap');
       if (data.user?.id) {
+        const previousId = lastUserIdRef.current;
         setUser((prev) => prev && prev.id !== data.user!.id ? { ...prev, id: data.user!.id } : prev);
         setSession((prev) => prev && prev.user.id !== data.user!.id
           ? { user: { ...prev.user, id: data.user!.id } } : prev);
         lastUserIdRef.current = data.user.id;
+        if (previousId && previousId !== data.user.id) {
+          // Same person, new id (Firebase uid -> Neon id): move
+          // any queued changes instead of stranding them.
+          void (async () => {
+            try {
+              const { migrateOfflineQueue } = await import('@/lib/offline/native');
+              await migrateOfflineQueue(previousId, data.user!.id);
+              const { flushOfflineQueue } = await import('@/lib/offline/sync');
+              if (navigator.onLine) await flushOfflineQueue(data.user!.id);
+            } catch { /* queue stays under the old id for sign-out purge */ }
+          })();
+        }
       }
       setAccessState(data.state === 'role_pending' ? 'role_pending' : 'ok');
     } catch (error) {
@@ -342,6 +373,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     const fbAuth = getFirebaseAuth();
+    // Purge first, while the session is still this user's: stop
+    // the sync listener and delete the persisted queue so no
+    // queued change can be sent under the next account.
+    await purgeOfflineQueue([user?.id, lastUserIdRef.current, fbAuth?.currentUser?.uid]);
     if (fbAuth?.currentUser) {
       try {
         await firebaseSignOut(fbAuth);

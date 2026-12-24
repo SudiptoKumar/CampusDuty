@@ -31,6 +31,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { displayNameFromSources, firstName as getFirstName } from '@/lib/display-name';
+import { PlannerOverview } from '@/features/planner/PlannerOverview';
 
 function getGreeting(hour: number) {
   if (hour < 12) return 'Good morning';
@@ -180,6 +181,8 @@ export function BentoDashboard() {
           {pendingTaskCount === 1 ? 'task' : 'tasks'}
         </p>
       </div>
+
+      <PlannerOverview />
 
       {/* Next class hero */}
       <section className="cd-hero p-5" aria-label="Next class">

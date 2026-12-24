@@ -9,6 +9,9 @@ import { OfflineBanner } from '@/components/shared/OfflineBanner';
 import { useAppStore } from '@/store/appStore';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useThemeApplicator } from '@/hooks/useThemeApplicator';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useQueryClient } from '@tanstack/react-query';
+import { startOfflineSync } from '@/lib/offline/sync';
 
 interface AppShellProps {
   children: ReactNode;
@@ -22,6 +25,20 @@ export function AppShell({ children }: AppShellProps) {
   
   // Apply theme and primary color from profile
   useThemeApplicator();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    // Cleanup removes this user's online listener and backoff
+    // timer on sign-out, account switch and unmount, so a queued
+    // change can never flush under the next user's session.
+    return startOfflineSync(userId, (status) => {
+      if (status.pending === 0) {
+        void queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      }
+    });
+  }, [userId, queryClient]);
   
   // Close sidebar on route change (mobile)
   useEffect(() => {

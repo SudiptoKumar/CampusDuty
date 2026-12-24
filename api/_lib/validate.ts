@@ -69,6 +69,85 @@ export const profilePatchSchema = z
     message: "At least one field is required.",
   });
 
+
+/**
+ * Attachment budget (audit B1). The request body cap is 524288
+ * bytes and attachments travel inline as base64 data URLs, which
+ * inflate raw bytes by about 4/3. A 512 KB file therefore never
+ * fit the body it was supposedly capped for. Honest caps: at most
+ * 350 KB of raw attachment bytes in total, and at most 450000
+ * encoded data-URL characters, leaving room for the rest of the
+ * task JSON inside the body cap.
+ */
+export const MAX_ATTACHMENT_TOTAL_BYTES = 350 * 1024;
+export const MAX_ATTACHMENT_ENCODED_CHARS = 450_000;
+export const ATTACHMENT_MIME_TYPES = [
+  "application/pdf", "image/jpeg", "image/png", "image/webp", "image/gif",
+] as const;
+
+/** Decoded byte length of a strict base64 string, or null. */
+export function decodedBase64Bytes(value: string): number | null {
+  if (!value || value.length % 4 !== 0) return null;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(value)) return null;
+  const padding = value.endsWith("==") ? 2 : value.endsWith("=") ? 1 : 0;
+  if (padding && value.slice(0, -padding).includes("=")) return null;
+  return (value.length / 4) * 3 - padding;
+}
+
+/**
+ * Full attachment validation shared by the task routes and the
+ * generic resource route. For data URLs the declared size must
+ * equal the decoded base64 size and the declared type must equal
+ * the data URL mime; a lying size/type is rejected, not stored.
+ * Returns field names only, never values.
+ */
+export function attachmentIssues(attachments: unknown): string[] {
+  if (!Array.isArray(attachments) || attachments.length > 20) return ["attachments"];
+  let totalBytes = 0;
+  let encodedChars = 0;
+  for (const item of attachments) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return ["attachments"];
+    const keys = Object.keys(item as Record<string, unknown>);
+    if (keys.some((k) => !["name", "url", "type", "size"].includes(k))) return ["attachments"];
+    const { name, url, type, size } = item as Record<string, unknown>;
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 240) return ["attachments"];
+    if (typeof type !== "string"
+      || !(ATTACHMENT_MIME_TYPES as readonly string[]).includes(type)) return ["attachments"];
+    if (typeof size !== "number" || !Number.isInteger(size)
+      || size < 0 || size > MAX_ATTACHMENT_TOTAL_BYTES) return ["attachments"];
+    if (typeof url !== "string" || !url || /\s/.test(url)) return ["attachments"];
+    totalBytes += size;
+    if (url.startsWith("data:")) {
+      const match = /^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/.exec(url);
+      if (!match) return ["attachments"];
+      if (match[1] !== type) return ["attachments"];
+      const decoded = decodedBase64Bytes(match[2]);
+      if (decoded === null || decoded !== size) return ["attachments"];
+      encodedChars += url.length;
+    } else if (url.startsWith("https://")) {
+      if (url.length > 2048) return ["attachments"];
+    } else {
+      return ["attachments"];
+    }
+  }
+  if (totalBytes > MAX_ATTACHMENT_TOTAL_BYTES) return ["attachments"];
+  if (encodedChars > MAX_ATTACHMENT_ENCODED_CHARS) return ["attachments"];
+  return [];
+}
+
+const attachmentsSchema = z.array(z.object({
+  name: z.string().trim().min(1).max(240),
+  url: z.string().max(MAX_ATTACHMENT_ENCODED_CHARS + 64)
+    .refine((v) => v.startsWith("https://")
+      || /^data:(application\/pdf|image\/(jpeg|png|webp|gif));base64,/.test(v)),
+  type: z.enum(ATTACHMENT_MIME_TYPES),
+  size: z.number().int().min(0).max(MAX_ATTACHMENT_TOTAL_BYTES),
+}).strict()).max(20).superRefine((attachments, ctx) => {
+  if (attachmentIssues(attachments).length) {
+    ctx.addIssue({ code: "custom", message: "attachments" });
+  }
+});
+
 const taskFields = {
   title: z.string().trim().min(1).max(240),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -82,6 +161,15 @@ const taskFields = {
   // Repeat rule (daily/weekly/monthly from the forms). Shared by
   // create + patch: create lacked it, so Add Task repeat was dropped.
   recurrenceRule: z.string().trim().max(200).nullable().optional(),
+  category: z.string().trim().min(1).max(80).nullable().optional(),
+  durationMinutes: z.number().int().min(1).max(10080).nullable().optional(),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).nullable().optional(),
+  remindMinutes: z.number().int().min(0).max(43200).nullable().optional(),
+  subtasks: z.array(z.object({
+    id: z.string().max(80), title: z.string().trim().min(1).max(240),
+    is_completed: z.boolean().optional(), completed: z.boolean().optional(),
+  }).strict()).max(100).optional(),
+  attachments: attachmentsSchema.optional(),
 };
 
 export const taskCreateSchema = z
@@ -104,11 +192,12 @@ export const taskPatchSchema = z
     type: z.enum(["homework", "exam", "assignment", "reminder"]).optional(),
     priority: z.enum(["low", "medium", "high"]).optional(),
     isCompleted: z.boolean().optional(),
-    subtasks: z.array(z.object({
-      id: z.string().max(80), title: z.string().max(240),
-      is_completed: z.boolean().optional(), completed: z.boolean().optional(),
-    }).passthrough()).max(100).optional(),
-    attachments: z.array(z.unknown()).max(20).optional(),
+    category: taskFields.category,
+    durationMinutes: taskFields.durationMinutes,
+    color: taskFields.color,
+    remindMinutes: taskFields.remindMinutes,
+    subtasks: taskFields.subtasks,
+    attachments: taskFields.attachments,
     recurrenceRule: taskFields.recurrenceRule,
   })
   .strict()
