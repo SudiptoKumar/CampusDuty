@@ -2,11 +2,25 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { apiFetch, mapSubject } from '@/lib/api';
+import {
+  applyOptimistic, beginOptimistic, invalidateLists, patchById,
+  removeById, replaceTempById, rollbackOptimistic, tempId,
+  upsertById, type OptimisticContext,
+} from '@/lib/optimistic';
 import type { Database } from '@/integrations/supabase/types';
 
 type Subject = Database['public']['Tables']['subjects']['Row'];
 type SubjectInsert = Database['public']['Tables']['subjects']['Insert'];
 type SubjectUpdate = Database['public']['Tables']['subjects']['Update'];
+type Ctx = OptimisticContext & { tempId?: string };
+
+// A subject rename/delete also changes class rows (joined subject
+// name) and subject-teacher links, so settle invalidates those
+// lists too instead of leaving them stale until reload.
+const SUBJECT_KEYS = [
+  ['subjects'], ['classes'], ['subject-teachers'], ['all-subject-teachers'],
+  ['grades'],
+];
 
 function subjectBody(input: Record<string, unknown>): Record<string, unknown> {
   const body: Record<string, unknown> = {};
@@ -53,11 +67,39 @@ export function useCreateSubject() {
       });
       return mapSubject(data.subject) as unknown as Subject;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subjects'] });
+    onMutate: async (subject): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, SUBJECT_KEYS);
+      if (!user) return ctx;
+      const id = tempId('subject');
+      const now = new Date().toISOString();
+      applyOptimistic<Subject>(queryClient, ['subjects'], (list) =>
+        upsertById(list, {
+          id,
+          user_id: user.id,
+          name: subject.name,
+          color: subject.color ?? '#15803d',
+          icon: subject.icon ?? null,
+          room: subject.room ?? null,
+          teacher_id: subject.teacher_id ?? null,
+          created_at: now,
+          updated_at: now,
+        }),
+      );
+      return { ...ctx, tempId: id };
+    },
+    onSuccess: (created, _subject, ctx) => {
+      if (ctx?.tempId) {
+        applyOptimistic<Subject>(queryClient, ['subjects'], (list) =>
+          replaceTempById(list, ctx.tempId!, created),
+        );
+      }
       toast.success('Subject created');
     },
-    onError: (error) => toast.error('Failed to create subject: ' + error.message),
+    onError: (error, _subject, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to create subject: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, SUBJECT_KEYS),
   });
 }
 
@@ -70,11 +112,24 @@ export function useUpdateSubject() {
       });
       return mapSubject(data.subject) as unknown as Subject;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subjects'] });
+    onMutate: async ({ id, ...updates }): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, SUBJECT_KEYS, `subject-${id}`);
+      applyOptimistic<Subject>(queryClient, ['subjects'], (list) =>
+        patchById(list, id, updates as Partial<Subject>),
+      );
+      return ctx;
+    },
+    onSuccess: (updated) => {
+      applyOptimistic<Subject>(queryClient, ['subjects'], (list) =>
+        upsertById(list, updated),
+      );
       toast.success('Subject updated');
     },
-    onError: (error) => toast.error('Failed to update subject: ' + error.message),
+    onError: (error, _variables, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to update subject: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, SUBJECT_KEYS),
   });
 }
 
@@ -84,10 +139,16 @@ export function useDeleteSubject() {
     mutationFn: async (id: string) => {
       await apiFetch(`/api/subjects/${id}`, { method: 'DELETE' });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['subjects'] });
-      toast.success('Subject deleted');
+    onMutate: async (id): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, SUBJECT_KEYS, `subject-${id}`);
+      applyOptimistic<Subject>(queryClient, ['subjects'], (list) => removeById(list, id));
+      return ctx;
     },
-    onError: (error) => toast.error('Failed to delete subject: ' + error.message),
+    onSuccess: () => { toast.success('Subject deleted'); },
+    onError: (error, _id, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
+      toast.error('Failed to delete subject: ' + error.message);
+    },
+    onSettled: () => invalidateLists(queryClient, SUBJECT_KEYS),
   });
 }

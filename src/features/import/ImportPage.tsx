@@ -297,7 +297,9 @@ export function ImportPage({ sharedLinkOverride }: ImportPageProps) {
         <motion.div variants={itemVariants} className="text-center">
           <h1 className="text-lg font-bold mb-1">{sharedLink.title}</h1>
           <p className="text-sm text-muted-foreground">
-            Shared on {format(new Date(sharedLink.created_at), 'MMMM d, yyyy')}
+            {Number.isNaN(new Date(sharedLink.created_at).getTime())
+              ? 'Shared with you'
+              : `Shared on ${format(new Date(sharedLink.created_at), 'MMMM d, yyyy')}`}
           </p>
         </motion.div>
 

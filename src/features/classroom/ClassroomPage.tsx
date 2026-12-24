@@ -21,7 +21,7 @@ import { UpcomingDeadlinesWidget } from '@/features/dashboard/components/Upcomin
 type Tab = 'home' | 'search' | 'inbox';
 
 export function ClassroomPage() {
-  const { data: posts, isLoading } = useClassroomPosts();
+  const { data: posts, isLoading, isError, refetch } = useClassroomPosts();
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { isCR, isAdmin } = usePermission('student');
   const [activeTab, setActiveTab] = useState<Tab>('home');
@@ -167,7 +167,7 @@ export function ClassroomPage() {
                   </div>
                 )}
 
-                {isLoading ? (
+                {isLoading || (posts === undefined && !isError) ? (
                   <>
                     {[...Array(3)].map((_, i) => (
                       <div key={i} className={`${pageCardClassName} flex gap-3 p-4 sm:p-5`}>
@@ -180,6 +180,17 @@ export function ClassroomPage() {
                       </div>
                     ))}
                   </>
+                ) : isError && posts === undefined ? (
+                  <div className="py-16 text-center space-y-4">
+                    <EmptyState
+                      icon={<Megaphone className="h-12 w-12 text-muted-foreground" />}
+                      title="Could not load posts"
+                      description="Check your connection and try again."
+                    />
+                    <Button variant="outline" className="min-h-11" onClick={() => void refetch()}>
+                      Try again
+                    </Button>
+                  </div>
                 ) : filteredPosts?.length === 0 ? (
                   <div className="py-16">
                     <EmptyState

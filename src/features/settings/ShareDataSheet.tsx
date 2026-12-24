@@ -83,10 +83,6 @@ export function ShareDataSheet({ open, onOpenChange }: ShareDataSheetProps) {
     }
   };
 
-  const openLink = (token: string) => {
-    window.open(getShareUrl(token), '_blank');
-  };
-
   const hasData = (subjects?.length || 0) > 0 || (teachers?.length || 0) > 0 || (classes?.length || 0) > 0;
 
   const toggleItems = [
@@ -183,9 +179,10 @@ export function ShareDataSheet({ open, onOpenChange }: ShareDataSheetProps) {
                   ))}
                 </div>
 
-                <Button 
-                  onClick={handleCreate} 
-                  className="w-full"
+                <Button
+                  onClick={handleCreate}
+                  className="w-full min-h-11"
+                  aria-busy={createLink.isPending}
                   disabled={createLink.isPending || (!includeSubjects && !includeTeachers && !includeClasses)}
                 >
                   {createLink.isPending ? (
@@ -193,7 +190,7 @@ export function ShareDataSheet({ open, onOpenChange }: ShareDataSheetProps) {
                   ) : (
                     <Link2 className="w-4 h-4 mr-2" />
                   )}
-                  Generate Share Link
+                  {createLink.isPending ? 'Generating...' : 'Generate Share Link'}
                 </Button>
               </>
             )}
@@ -344,13 +341,14 @@ export function ShareDataSheet({ open, onOpenChange }: ShareDataSheetProps) {
 
                         {/* Action Buttons */}
                         <div className="flex gap-3">
-                          <Button
-                            variant="outline"
-                            className="flex-1 gap-2"
-                            onClick={() => openLink(link.token)}
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                            Preview
+                          {/* A real anchor, not window.open: popup
+                              blockers/PWA shells silently swallowed
+                              the scripted open, so Preview did nothing. */}
+                          <Button variant="outline" className="flex-1 gap-2 min-h-11" asChild>
+                            <a href={shareUrl} target="_blank" rel="noopener noreferrer">
+                              <ExternalLink className="w-4 h-4" />
+                              Preview
+                            </a>
                           </Button>
                           <Button
                             className="flex-1 gap-2"

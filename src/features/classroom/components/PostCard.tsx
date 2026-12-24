@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 import { formatDistanceToNow, differenceInSeconds } from 'date-fns';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -102,8 +102,9 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
   const isPrivate = !!post.visibility && post.visibility !== 'everyone';
   const visibilityLabel = isPrivate ? 'Admins only' : 'Everyone';
 
-  // Measure content height for truncation
-  useEffect(() => {
+  // Measure content height for truncation before paint, so the
+  // card never paints full height and then collapses.
+  useLayoutEffect(() => {
     if (contentRef.current) {
       setNeedsTruncation(contentRef.current.scrollHeight > MAX_CONTENT_HEIGHT);
     }
@@ -217,7 +218,7 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 6 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-xl border border-border bg-card overflow-hidden"
     >
@@ -295,7 +296,7 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
               {visibilityLabel}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground truncate leading-tight mt-0.5">
+          <p className="text-xs text-muted-foreground truncate leading-tight mt-0.5 min-h-[15px]">
             {post.author?.headline || roleLabel || ''}
           </p>
         </div>
@@ -310,17 +311,17 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44">
               {canEdit && (
-                <DropdownMenuItem onClick={() => setIsEditing(true)}>
+                <DropdownMenuItem onSelect={() => setIsEditing(true)}>
                   <Edit2 className="h-4 w-4 mr-2" /> Edit
                 </DropdownMenuItem>
               )}
               {canPin && (
-                <DropdownMenuItem onClick={() => togglePin.mutate({ postId: post.id, isPinned: post.is_pinned })}>
+                <DropdownMenuItem onSelect={() => togglePin.mutate({ postId: post.id, isPinned: !post.is_pinned })}>
                   <Pin className="h-4 w-4 mr-2" /> {post.is_pinned ? 'Unpin' : 'Pin'}
                 </DropdownMenuItem>
               )}
               {canDelete && (
-                <DropdownMenuItem onClick={() => deletePost.mutate(post.id)} className="text-destructive focus:text-destructive">
+                <DropdownMenuItem onSelect={() => deletePost.mutate(post.id)} disabled={deletePost.isPending} className="text-destructive focus:text-destructive">
                   <Trash2 className="h-4 w-4 mr-2" /> Delete
                 </DropdownMenuItem>
               )}
@@ -391,7 +392,7 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
               <div className="px-4 pb-2 space-y-2">
                 {imageAtts.map((att, i) => (
                   <div key={i} onClick={() => navigate(`/classroom/post/${post.id}`)} className="block cursor-pointer">
-                    <img src={att.url} alt={att.name} className="w-full rounded-xl object-cover max-h-[400px] border border-border" loading="lazy" />
+                    <img src={att.url} alt={att.name} className="w-full rounded-xl object-cover max-h-[400px] min-h-[180px] bg-muted border border-border" loading="lazy" />
                   </div>
                 ))}
               </div>
@@ -430,9 +431,9 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
         );
       })()}
 
-      {/* ── Stats bar ── */}
-      {(totalReactions > 0 || comments.length > 0) && (
-        <div className="px-4 py-2 flex items-center justify-between text-xs text-muted-foreground">
+      {/* Stats bar: fixed height whether counts have loaded or
+          not, so reactions/comments never shift the action bar. */}
+      <div className="px-4 h-8 flex items-center justify-between text-xs text-muted-foreground tabular-nums" aria-hidden={totalReactions === 0 && comments.length === 0}>
           <div className="flex items-center gap-1.5">
             {Object.entries(reactionGroups).map(([emoji, count]) => (
               <span key={emoji} className="flex items-center gap-0.5">
@@ -446,8 +447,7 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
               {comments.length} comment{comments.length !== 1 ? 's' : ''}
             </button>
           )}
-        </div>
-      )}
+      </div>
 
       {/* ── Action bar ── */}
       <Separator />
@@ -484,29 +484,28 @@ export function PostCard({ post, onTagClick, forceExpanded = false }: PostCardPr
             onClick={handleDefaultLike}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors hover:bg-muted w-full ${reactionButtonColor}`}
+            aria-pressed={!!userReaction}
+            className={`flex h-11 items-center justify-center gap-1.5 text-xs font-medium transition-colors hover:bg-muted w-full ${reactionButtonColor}`}
           >
-            {userReaction ? (
-              <span className="text-base leading-none">{userReaction}</span>
-            ) : (
-              <ThumbsUp className="h-4 w-4" />
-            )}
-            <span className="hidden sm:inline">{userReaction ? 'Liked' : 'Like'}</span>
+            <span className="grid h-5 w-5 shrink-0 place-items-center text-base leading-none" aria-hidden="true">
+              {userReaction ? userReaction : <ThumbsUp className="h-4 w-4" />}
+            </span>
+            <span className="hidden min-w-[34px] text-left sm:inline">{userReaction ? 'Liked' : 'Like'}</span>
           </button>
         </div>
 
         <button onClick={() => navigate(`/classroom/post/${post.id}`)}
-          className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors">
+          className="flex h-11 items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors">
           <MessageSquare className="h-4 w-4" />
           <span className="hidden sm:inline">Comment</span>
         </button>
-        <button onClick={handleBookmark}
-          className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors hover:bg-muted ${isBookmarked ? 'text-primary' : 'text-muted-foreground'}`}>
+        <button onClick={handleBookmark} aria-pressed={isBookmarked}
+          className={`flex h-11 items-center justify-center gap-1.5 text-xs font-medium transition-colors hover:bg-muted ${isBookmarked ? 'text-primary' : 'text-muted-foreground'}`}>
           <Bookmark className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`} />
           <span className="hidden sm:inline">Save</span>
         </button>
         <button onClick={handleShare}
-          className="flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors">
+          className="flex h-11 items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors">
           <Share2 className="h-4 w-4" />
           <span className="hidden sm:inline">Share</span>
         </button>

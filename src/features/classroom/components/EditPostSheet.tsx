@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { format } from 'date-fns';
 import { Clock, Calendar, X, Save } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -36,6 +36,24 @@ export function EditPostSheet({ open, onOpenChange, post }: EditPostSheetProps) 
   const editorRef = useRef<MarkdownTextareaHandle>(null);
   
   const updatePost = useUpdatePost();
+
+  // This sheet stays mounted inside PostCard, so useState(post.*)
+  // only captured the first version: after an edit (or a refetch
+  // with newer content) reopening showed the stale text and
+  // saving would overwrite the newer post with it. Re-sync from
+  // the post every time the sheet opens.
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    const justOpened = open && !wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (!justOpened) return;
+    setContent(post.content);
+    setIsScheduling(!!post.scheduled_at && !post.is_published);
+    setScheduledDate(post.scheduled_at ? new Date(post.scheduled_at) : undefined);
+    setScheduledTime(
+      post.scheduled_at ? format(new Date(post.scheduled_at), 'HH:mm') : '09:00',
+    );
+  }, [open, post.id, post.content, post.scheduled_at, post.is_published]);
 
   const handleSave = () => {
     let scheduledAt: string | undefined;

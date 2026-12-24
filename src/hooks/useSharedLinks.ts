@@ -2,6 +2,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/AuthProvider';
+import {
+  applyOptimistic, beginOptimistic, invalidateLists, removeById,
+  rollbackOptimistic, upsertById, type OptimisticContext,
+} from '@/lib/optimistic';
 
 interface SharedLinkData {
   subjects?: any[];
@@ -24,6 +28,43 @@ export interface SharedLink {
   expires_at: string | null;
   created_at: string;
   view_count: number;
+}
+
+/**
+ * The Neon RPC returns ONE shared-link object (jsonb), while the old
+ * Supabase RPC returned an array of rows. Reading links[0] off the
+ * object always gave undefined, so Preview / code import / import
+ * itself resolved to "not found" (a silent no-op). Accept both
+ * shapes, and fill fields the RPC projection omits (token,
+ * created_at) so callers never format an invalid date.
+ */
+export function normalizeSharedLink(data: unknown, fallbackToken?: string): SharedLink | null {
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || typeof row !== 'object' || !(row as SharedLink).id) return null;
+  const link = row as SharedLink;
+  return {
+    ...link,
+    token: link.token || fallbackToken || '',
+    share_code: link.share_code ?? null,
+    created_at: link.created_at || new Date().toISOString(),
+    view_count: link.view_count ?? 0,
+    data: link.data ?? {},
+  };
+}
+
+/**
+ * Bound a mutation so a hung request cannot leave a spinner running
+ * forever. The underlying request may still land after the timeout,
+ * so the error tells the user to check before retrying.
+ */
+export function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error) => { clearTimeout(timer); reject(error); },
+    );
+  });
 }
 
 interface CreateShareInput {
@@ -63,8 +104,7 @@ export function useSharedLinkByToken(token: string | null) {
       const { data, error } = await supabase
         .rpc('get_shared_link_by_token', { _token: token });
       if (error) throw error;
-      const links = data as SharedLink[] | null;
-      return links && links.length > 0 ? links[0] : null;
+      return normalizeSharedLink(data, token);
     },
     enabled: !!token,
   });
@@ -78,8 +118,7 @@ export function useSharedLinkByCode(code: string | null) {
       const { data, error } = await supabase
         .rpc('get_shared_link_by_code', { _code: code });
       if (error) throw error;
-      const links = data as SharedLink[] | null;
-      return links && links.length > 0 ? links[0] : null;
+      return normalizeSharedLink(data);
     },
     enabled: !!code && code.length === 6,
   });
@@ -112,83 +151,81 @@ export function useCreateSharedLink() {
     mutationFn: async (input: CreateShareInput) => {
       if (!user) throw new Error('Not authenticated');
 
-      // Fetch the user's profile to embed owner_name
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('name, faculty, semester')
-        .eq('user_id', user.id)
-        .maybeSingle();
+      // Gather everything in parallel and surface fetch errors.
+      // Sequential awaits with ignored errors meant one hung request
+      // left the Generate spinner running forever, and a failed fetch
+      // silently produced an empty share link. The whole mutation is
+      // time-bounded so the spinner always resolves.
+      const run = async (): Promise<SharedLink> => {
+        const fetchRows = async (table: string, cols: string) => {
+          const { data, error } = await supabase.from(table).select(cols).eq('user_id', user.id);
+          if (error) throw new Error(`Could not load ${table}: ${error.message}`);
+          return data || [];
+        };
 
-      // Gather data to share - include IDs for proper mapping during import
-      const shareData: SharedLinkData & { owner_name?: string } = {};
-      if (profile?.name) {
-        shareData.owner_name = profile.name;
-      }
+        const [profileResult, subjects, subjectTeachers, teachers, classes, classTeachers] =
+          await Promise.all([
+            supabase.from('profiles').select('name, faculty, semester').eq('user_id', user.id).maybeSingle(),
+            input.includeSubjects ? fetchRows('subjects', 'id, name, color, icon, room') : Promise.resolve([]),
+            input.includeSubjects ? fetchRows('subject_teachers', 'subject_id, teacher_id') : Promise.resolve([]),
+            input.includeTeachers ? fetchRows('teachers', 'id, first_name, last_name, email, phone, address, office_hours, website') : Promise.resolve([]),
+            input.includeClasses ? fetchRows('classes', 'id, day, start_time, end_time, room, type, recurrence, notes, subject_id') : Promise.resolve([]),
+            input.includeClasses ? fetchRows('class_teachers', 'class_id, teacher_id') : Promise.resolve([]),
+          ]);
 
-      // Always fetch subjects with IDs for proper class->subject mapping
-      if (input.includeSubjects) {
-        const { data: subjects } = await supabase
-          .from('subjects')
-          .select('id, name, color, icon, room')
-          .eq('user_id', user.id);
-        shareData.subjects = subjects || [];
+        const shareData: SharedLinkData & { owner_name?: string } = {};
+        if (profileResult.data?.name) shareData.owner_name = profileResult.data.name;
+        if (input.includeSubjects) {
+          shareData.subjects = subjects;
+          shareData.subject_teachers = subjectTeachers;
+        }
+        if (input.includeTeachers) shareData.teachers = teachers;
+        if (input.includeClasses) {
+          shareData.classes = classes;
+          shareData.class_teachers = classTeachers;
+        }
 
-        // Also get subject-teacher relationships
-        const { data: subjectTeachers } = await supabase
-          .from('subject_teachers')
-          .select('subject_id, teacher_id')
-          .eq('user_id', user.id);
-        shareData.subject_teachers = subjectTeachers || [];
-      }
+        const { data, error } = await supabase
+          .from('shared_links')
+          .insert([{
+            user_id: user.id,
+            title: input.title,
+            include_subjects: input.includeSubjects,
+            include_teachers: input.includeTeachers,
+            include_classes: input.includeClasses,
+            data: shareData as any,
+            expires_at: input.expiresAt?.toISOString() || null,
+          }])
+          .select()
+          .single();
 
-      // Always fetch teachers with IDs for proper relationship mapping
-      if (input.includeTeachers) {
-        const { data: teachers } = await supabase
-          .from('teachers')
-          .select('id, first_name, last_name, email, phone, address, office_hours, website')
-          .eq('user_id', user.id);
-        shareData.teachers = teachers || [];
-      }
+        if (error) throw error;
+        return data as SharedLink;
+      };
 
-      if (input.includeClasses) {
-        const { data: classes } = await supabase
-          .from('classes')
-          .select('id, day, start_time, end_time, room, type, recurrence, notes, subject_id')
-          .eq('user_id', user.id);
-        shareData.classes = classes || [];
-
-        // Also get class-teacher relationships
-        const { data: classTeachers } = await supabase
-          .from('class_teachers')
-          .select('class_id, teacher_id')
-          .eq('user_id', user.id);
-        shareData.class_teachers = classTeachers || [];
-      }
-
-      const { data, error } = await supabase
-        .from('shared_links')
-        .insert([{
-          user_id: user.id,
-          title: input.title,
-          include_subjects: input.includeSubjects,
-          include_teachers: input.includeTeachers,
-          include_classes: input.includeClasses,
-          data: shareData as any,
-          expires_at: input.expiresAt?.toISOString() || null,
-        }])
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data as SharedLink;
+      return withTimeout(
+        run(),
+        20000,
+        'Creating the link timed out. Check Your Links below before trying again - it may still have been created.',
+      );
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['shared-links'] });
+    onSuccess: (created) => {
+      // No optimistic temp row for shares: a row without its real
+      // token/code would render broken copy buttons. The returned
+      // row goes into the cache at once instead of waiting for
+      // the refetch, then settle invalidation reconciles.
+      applyOptimistic<SharedLink>(queryClient, ['shared-links'], (list) =>
+        upsertById(list, created),
+      );
       toast.success('Share link created!');
     },
     onError: (error) => {
       toast.error('Failed to create share link: ' + error.message);
     },
+    // A timeout may still have created the link server-side;
+    // settle invalidation refreshes the list either way so the
+    // user can see it instead of retrying.
+    onSettled: () => invalidateLists(queryClient, [['shared-links']]),
   });
 }
 
@@ -197,20 +234,32 @@ export function useDeleteSharedLink() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { data, error, count } = await supabase
         .from('shared_links')
         .delete()
         .eq('id', id);
 
       if (error) throw error;
+      const rows = Array.isArray(data) ? data.length : data ? 1 : 0;
+      if (rows === 0 && (count === undefined || count === 0)) {
+        throw new Error('Share link was not deleted. It may already be gone.');
+      }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['shared-links'] });
-      toast.success('Share link deleted');
+    onMutate: async (id): Promise<OptimisticContext> => {
+      const ctx = await beginOptimistic(
+        queryClient, [['shared-links']], `shared-link-${id}`,
+      );
+      applyOptimistic<SharedLink>(queryClient, ['shared-links'], (list) =>
+        removeById(list, id),
+      );
+      return ctx;
     },
-    onError: (error) => {
+    onSuccess: () => { toast.success('Share link deleted'); },
+    onError: (error, _id, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
       toast.error('Failed to delete: ' + error.message);
     },
+    onSettled: () => invalidateLists(queryClient, [['shared-links']]),
   });
 }
 
@@ -237,7 +286,7 @@ export function useImportSharedData() {
         .rpc('get_shared_link_by_token', { _token: token });
 
       if (fetchError) throw new Error('Share link not found');
-      const sharedLink = (sharedLinks as SharedLink[] | null)?.[0];
+      const sharedLink = normalizeSharedLink(sharedLinks, token);
       if (!sharedLink) throw new Error('Share link not found or expired');
 
       const data = sharedLink.data as SharedLinkData;
@@ -453,13 +502,16 @@ export function useImportSharedData() {
       };
     },
     onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: ['subjects'] });
-      queryClient.invalidateQueries({ queryKey: ['teachers'] });
-      queryClient.invalidateQueries({ queryKey: ['classes'] });
-      queryClient.invalidateQueries({ queryKey: ['subject-teachers'] });
-      queryClient.invalidateQueries({ queryKey: ['all-subject-teachers'] });
-      queryClient.invalidateQueries({ queryKey: ['class-teachers'] });
       toast.success(`Imported ${result.imported.subjects} subjects, ${result.imported.teachers} teachers, ${result.imported.classes} classes!`);
+      // Real keys are class_teachers / class_teachers_by_subject;
+      // the old 'class-teachers' invalidation matched nothing, so
+      // imported class teachers stayed stale until reload.
+      return invalidateLists(queryClient, [
+        ['subjects'], ['teachers'], ['classes'],
+        ['subject-teachers'], ['all-subject-teachers'],
+        ['class_teachers'], ['class_teachers_by_subject'],
+        ['shared-links'], ['import-history'],
+      ]);
     },
     onError: (error) => {
       toast.error('Failed to import: ' + error.message);

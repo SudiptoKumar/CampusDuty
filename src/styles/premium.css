@@ -18,6 +18,15 @@ button,a{-webkit-tap-highlight-color:transparent}
 .dark .cd-loading__track span{background:var(--cd-signal)}
 @keyframes cd-loading-slide{from{transform:translateX(0)}to{transform:translateX(88px)}}
 @media (prefers-reduced-motion:reduce){.cd-loading__track span{animation:none;width:100%}}
+.cd-loading__skeleton{width:min(92vw,560px);margin-top:32px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.cd-loading__row{display:flex;gap:12px;padding:16px;border:1px solid var(--cd-line);border-radius:16px;background:var(--cd-surface)}
+.cd-loading__avatar{width:44px;height:44px;border-radius:50%;background:var(--cd-line);flex-shrink:0;animation:cd-skeleton-pulse 1.4s ease-in-out infinite}
+.cd-loading__lines{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cd-loading__line{display:block;height:14px;border-radius:6px;background:var(--cd-line);animation:cd-skeleton-pulse 1.4s ease-in-out infinite}
+.cd-loading__line--short{width:112px}
+.cd-loading__line--mid{width:75%}
+@keyframes cd-skeleton-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.cd-loading__avatar,.cd-loading__line{animation:none}}
 
 /* Premium app polish pass: existing features only, small details.
    Quiet chrome, one green signal, symmetrical rhythm, app feel. */

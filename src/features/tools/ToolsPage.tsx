@@ -23,6 +23,7 @@ interface AppItem {
   path?: string;
   isExternal?: boolean;
   requiresCR?: boolean;
+  keywords?: string;
 }
 
 const apps: AppItem[] = [
@@ -32,8 +33,8 @@ const apps: AppItem[] = [
   { id: 'unit-converter', label: 'Unit Converter', tagline: 'Convert any unit', icon: Ruler, color: 'hsl(200, 80%, 50%)', category: 'utilities', hasComponent: true },
   { id: 'qr-code', label: 'QR Generator', tagline: 'Text to QR code', icon: QrCode, color: 'hsl(0, 0%, 20%)', category: 'utilities', hasComponent: true },
   { id: 'habit-tracker', label: 'Habit Tracker', tagline: 'Build daily streaks', icon: CheckSquare, color: 'hsl(35, 90%, 55%)', category: 'productivity', hasComponent: true },
-  { id: 'quick-poll', label: 'Quick Poll', tagline: 'Create instant polls', icon: BarChart3, color: 'hsl(280, 70%, 55%)', category: 'utilities', hasComponent: true },
-  { id: 'tts', label: 'Text to Speech', tagline: 'Listen to your notes', icon: Volume2, color: 'hsl(170, 70%, 45%)', category: 'study', hasComponent: true },
+  { id: 'quick-poll', label: 'Quick Poll', tagline: 'Create instant polls', keywords: 'poll vote voting create poll', icon: BarChart3, color: 'hsl(280, 70%, 55%)', category: 'utilities', hasComponent: true },
+  { id: 'tts', label: 'Text to Speech', tagline: 'Listen to your notes', keywords: 'tts read aloud voice listen', icon: Volume2, color: 'hsl(170, 70%, 45%)', category: 'study', hasComponent: true },
   { id: 'dice-coin', label: 'Dice & Coin', tagline: 'Random decisions', icon: Dices, color: 'hsl(340, 80%, 55%)', category: 'fun', hasComponent: true },
   { id: 'meeting-cost', label: 'Meeting Cost', tagline: 'Track meeting costs', icon: DollarSign, color: 'hsl(45, 90%, 50%)', category: 'productivity', hasComponent: true },
   { id: 'snake', label: 'Snake', tagline: 'Classic snake game', icon: Gamepad2, color: 'hsl(142, 71%, 45%)', category: 'games', hasComponent: true },
@@ -41,7 +42,7 @@ const apps: AppItem[] = [
   { id: '2048', label: '2048', tagline: 'Slide & merge tiles', icon: Gamepad2, color: 'hsl(35, 95%, 45%)', category: 'games', hasComponent: true },
   { id: 'group-maker', label: 'Group Maker', tagline: 'Random team splits', icon: GraduationCap, color: 'hsl(280, 70%, 55%)', category: 'utilities', hasComponent: true },
   { id: 'tutor-match', label: 'Tutor Match', tagline: 'Find peer tutors', icon: Users, color: 'hsl(200, 80%, 50%)', category: 'study', hasComponent: true },
-  { id: 'study-rooms', label: 'Study Rooms', tagline: 'Collaborate with peers', icon: Video, color: 'hsl(170, 70%, 45%)', category: 'productivity', hasComponent: true },
+  { id: 'study-rooms', label: 'Study Rooms', tagline: 'Collaborate with peers', keywords: 'study room group video classroom peers', icon: Video, color: 'hsl(170, 70%, 45%)', category: 'productivity', hasComponent: true },
   { id: 'expense-tracker', label: 'Expenses', tagline: 'Track your spending', icon: Wallet, color: 'hsl(15, 80%, 55%)', category: 'productivity', hasComponent: true },
   { id: 'exam-mode', label: 'Exam Mode', tagline: 'Focus for exams', icon: GraduationCap, color: 'hsl(var(--primary))', category: 'study', path: '/exam-mode' },
   { id: 'docflow', label: 'DocFlow', tagline: 'Document workflow', icon: FileText, color: 'hsl(220, 80%, 55%)', category: 'utilities', path: 'https://aidocflow.lovable.app/', isExternal: true },
@@ -75,7 +76,7 @@ export default function ToolsPage() {
   const filteredApps = apps.filter(app => {
     if (app.requiresCR && !isCR) return false;
     if (category !== 'all' && app.category !== category) return false;
-    if (search && !app.label.toLowerCase().includes(search.toLowerCase()) && !app.tagline.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !`${app.label} ${app.tagline} ${app.keywords ?? ''}`.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
   });
 
@@ -83,7 +84,7 @@ export default function ToolsPage() {
     <div className="p-4 md:p-6 max-w-3xl mx-auto">
       <div className="flex items-center gap-2 mb-4">
         <Store className="w-6 h-6 text-primary" />
-        <h1 className="text-2xl font-bold text-foreground">Mini Store</h1>
+        <h1 className="text-2xl font-bold text-foreground">Tools</h1>
       </div>
 
       {/* Search */}

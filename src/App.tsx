@@ -2,7 +2,8 @@ import { Suspense, lazy } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/features/auth";
 import { AppShell } from "@/components/layout/AppShell";
@@ -60,9 +61,8 @@ const PublicPostPage = lazy(() => import("@/features/classroom/PublicPostPage"))
 const PostDetailPage = lazy(() => import("@/features/classroom/PostDetailPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
-
-// Minimal loading fallback for lazy routes
+// Skeleton fallback for lazy routes: reloads and route changes
+// show layout-shaped placeholders, never a blank splash.
 function PageLoader() {
   return <DashboardSkeleton />;
 }
