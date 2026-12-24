@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export function DashboardSkeleton() {
   return (
     <div
-      className="mx-auto w-full max-w-[600px] space-y-4 p-3 sm:p-4"
+      className="mx-auto w-full max-w-3xl space-y-4 px-5 py-6 md:px-8 md:py-8" data-skeleton-width="768"
       role="status"
       aria-label="Loading"
       data-testid="dashboard-skeleton"

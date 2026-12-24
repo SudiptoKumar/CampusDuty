@@ -88,32 +88,10 @@ describe("clearable faculty/semester/blood selects", () => {
   });
 });
 
-describe("TTS switch", () => {
-  it("flips on tap and persists to localStorage", () => {
-    render(
-      <MemoryRouter>
-        <SettingsPage />
-      </MemoryRouter>,
-    );
-    const tts = screen.getByRole("switch", { name: "Text-to-Speech" });
-    expect(tts).toHaveAttribute("aria-checked", "true");
-    fireEvent.click(tts);
-    expect(tts).toHaveAttribute("aria-checked", "false");
-    expect(localStorage.getItem("campus-duty-tts-enabled")).toBe("false");
-    fireEvent.click(tts);
-    expect(tts).toHaveAttribute("aria-checked", "true");
-    expect(localStorage.getItem("campus-duty-tts-enabled")).toBe("true");
-  });
-
-  it("starts off when localStorage says disabled", () => {
-    localStorage.setItem("campus-duty-tts-enabled", "false");
-    render(
-      <MemoryRouter>
-        <SettingsPage />
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole("switch", { name: "Text-to-Speech" }))
-      .toHaveAttribute("aria-checked", "false");
+describe("voice feature removed", () => {
+  it("settings has no text-to-speech switch", () => {
+    render(<MemoryRouter><SettingsPage /></MemoryRouter>);
+    expect(screen.queryByRole("switch", { name: "Text-to-Speech" })).toBeNull();
   });
 });
 

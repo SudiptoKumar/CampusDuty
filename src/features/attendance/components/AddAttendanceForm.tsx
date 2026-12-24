@@ -22,7 +22,7 @@ export function AddAttendanceForm({ onClose }: AddAttendanceFormProps) {
   
   const [subjectId, setSubjectId] = useState('');
   const [classId, setClassId] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; });
   const [status, setStatus] = useState<AttendanceStatus>('present');
   const [excused, setExcused] = useState(false);
   
@@ -36,7 +36,7 @@ export function AddAttendanceForm({ onClose }: AddAttendanceFormProps) {
     
     await createAttendance.mutateAsync({
       subject_id: subjectId,
-      class_id: classId || null,
+      class_id: classId && classId !== 'none' ? classId : null,
       date,
       status,
       excused,

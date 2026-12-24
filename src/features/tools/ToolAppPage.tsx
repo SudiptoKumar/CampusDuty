@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { DashboardSkeleton } from '@/components/shared/DashboardSkeleton';
 import {
   Timer, Calculator, Layers, Ruler, QrCode, CheckSquare,
-  BarChart3, Volume2, Dices, DollarSign, Gamepad2, Users, Video, Wallet
+  BarChart3, Dices, DollarSign, Gamepad2, Users, Video, Wallet
 } from 'lucide-react';
 
 const PomodoroTimer = lazy(() => import('./apps/PomodoroTimer'));
@@ -16,7 +16,6 @@ const UnitConverter = lazy(() => import('./apps/UnitConverter'));
 const QRCodeGenerator = lazy(() => import('./apps/QRCodeGenerator'));
 const HabitTracker = lazy(() => import('./apps/HabitTracker'));
 const QuickPollApp = lazy(() => import('./apps/QuickPollApp'));
-const TextToSpeech = lazy(() => import('./apps/TextToSpeech'));
 const DiceCoinFlip = lazy(() => import('./apps/DiceCoinFlip'));
 const MeetingCostCalc = lazy(() => import('./apps/MeetingCostCalc'));
 const SnakeGame = lazy(() => import('./apps/SnakeGame'));
@@ -43,7 +42,6 @@ const appRegistry: Record<string, AppMeta> = {
   'qr-code': { label: 'QR Generator', tagline: 'Text to QR code', icon: QrCode, color: 'hsl(0, 0%, 20%)', component: QRCodeGenerator },
   'habit-tracker': { label: 'Habit Tracker', tagline: 'Build daily streaks', icon: CheckSquare, color: 'hsl(35, 90%, 55%)', component: HabitTracker },
   'quick-poll': { label: 'Quick Poll', tagline: 'Create instant polls', icon: BarChart3, color: 'hsl(280, 70%, 55%)', component: QuickPollApp },
-  tts: { label: 'Text to Speech', tagline: 'Listen to your notes', icon: Volume2, color: 'hsl(170, 70%, 45%)', component: TextToSpeech },
   'dice-coin': { label: 'Dice & Coin', tagline: 'Random decisions', icon: Dices, color: 'hsl(340, 80%, 55%)', component: DiceCoinFlip },
   'meeting-cost': { label: 'Meeting Cost', tagline: 'Track meeting costs', icon: DollarSign, color: 'hsl(45, 90%, 50%)', component: MeetingCostCalc },
   snake: { label: 'Snake', tagline: 'Classic snake game', icon: Gamepad2, color: 'hsl(142, 71%, 45%)', component: SnakeGame },

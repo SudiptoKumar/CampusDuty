@@ -20,7 +20,7 @@ interface Props {
 }
 
 export default function PollLiveView({ poll, onDone }: Props) {
-  const shareUrl = `${window.location.origin}/tools?poll=${poll.share_code}`;
+  const shareUrl = `${window.location.origin}/tools/quick-poll?poll=${poll.share_code}`;
 
   const copyLink = () => {
     navigator.clipboard.writeText(shareUrl);

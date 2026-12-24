@@ -106,7 +106,6 @@ export interface AppSettings {
   showWeekends: boolean;
   classAlertMinutes: number;
   userName: string;
-  ttsEnabled: boolean;
 }
 
 // Navigation Item

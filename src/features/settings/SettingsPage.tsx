@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PRIMARY_COLORS } from '@/lib/mockData';
-import { Check, Moon, Sun, Monitor, Loader2, Bell, Share2, FileJson, KeyRound, WifiOff, Volume2, Settings as SettingsIcon } from 'lucide-react';
+import { Check, Moon, Sun, Monitor, Loader2, Bell, Share2, FileJson, KeyRound, WifiOff, Settings as SettingsIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { applyThemeClass } from '@/lib/theme';
 import { NotificationToggle, PageHeader, pageCardClassName } from '@/components/shared';
@@ -23,12 +23,6 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [exportImportSheetOpen, setExportImportSheetOpen] = useState(false);
-  // TTS is a client-side preference in localStorage (TaskDetailSheet
-  // listens for 'tts-toggle'). It must be local state: binding the
-  // switch to profile data meant it never flipped on tap.
-  const [ttsEnabled, setTtsEnabled] = useState(
-    () => localStorage.getItem('campus-duty-tts-enabled') !== 'false',
-  );
   
   if (isLoading) {
     return (
@@ -216,37 +210,6 @@ export function SettingsPage() {
           </div>
         </section>
 
-        {/* Voice Feedback */}
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold tracking-tight">Voice Feedback</h2>
-          <div className={`${pageCardClassName} space-y-4 p-4 sm:p-5`}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <Label className="flex items-center gap-2">
-                  <Volume2 className="w-4 h-4" />
-                  Text-to-Speech
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  Enable "Read Task" button to hear tasks read aloud
-                </p>
-              </div>
-              <Switch
-                aria-label="Text-to-Speech"
-                checked={ttsEnabled}
-                onCheckedChange={(checked) => {
-                  setTtsEnabled(checked);
-                  localStorage.setItem('campus-duty-tts-enabled', checked ? 'true' : 'false');
-                  window.dispatchEvent(new Event('tts-toggle'));
-                }}
-              />
-            </div>
-            {!('speechSynthesis' in window) && (
-              <p className="text-xs text-destructive">
-                Your browser does not support Text-to-Speech.
-              </p>
-            )}
-          </div>
-        </section>
         
         {/* Data Management */}
         <section className="space-y-3">

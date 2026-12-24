@@ -194,3 +194,54 @@ export function enqueueSerial<T>(key: string, work: () => Promise<T>): Promise<T
   run.then(done, done);
   return run;
 }
+
+/**
+ * Coalescing desired-state queue for rapid toggles. Serial queue
+ * sent every intermediate tap to the server (select+delete/insert
+ * each), so 10 fast taps took 10 round trips and the final state
+ * landed seconds late, sometimes inconsistent. Here only the
+ * latest desired value per key is sent; taps arriving while a
+ * send is in flight replace the pending value, and the worker
+ * loops until desired == sent.
+ */
+const coalesced = new Map<string, {
+  desired: unknown;
+  sent: unknown;
+  running: boolean;
+  waiters: { resolve: () => void; reject: (e: unknown) => void }[];
+}>();
+
+export function enqueueDesired<T>(
+  key: string,
+  desired: T,
+  send: (value: T) => Promise<void>,
+): Promise<void> {
+  let slot = coalesced.get(key);
+  if (!slot) {
+    slot = { desired, sent: Symbol('unset'), running: false, waiters: [] };
+    coalesced.set(key, slot);
+  }
+  slot.desired = desired;
+  const promise = new Promise<void>((resolve, reject) => {
+    slot!.waiters.push({ resolve, reject });
+  });
+  if (!slot.running) {
+    slot.running = true;
+    void (async () => {
+      const s = slot!;
+      try {
+        while (s.desired !== s.sent) {
+          const value = s.desired as T;
+          await send(value);
+          s.sent = value;
+        }
+        s.waiters.forEach((w) => w.resolve());
+      } catch (error) {
+        s.waiters.forEach((w) => w.reject(error));
+      } finally {
+        coalesced.delete(key);
+      }
+    })();
+  }
+  return promise;
+}

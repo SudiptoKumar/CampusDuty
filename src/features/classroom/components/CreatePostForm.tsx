@@ -141,23 +141,35 @@ export function CreatePostForm() {
     if (!md.trim()) { toast.error('Write something first'); return; }
     if (!profile?.faculty || !profile?.semester) { toast.error('Set your faculty & semester first'); return; }
 
+    // Clear the composer immediately: the post is optimistic in the
+    // feed, so retaining text + spinner until the server replied
+    // read as a stuck duplicate. Snapshot for restore on error.
+    const snapshot = { content: md, tags, attachments, scheduledAt, visibility };
+    setContent('');
+    setTags([]);
+    setTagInput('');
+    setAttachments([]);
+    setScheduledAt('');
+    setVisibility('everyone');
+    setExpanded(false);
+    editorRef.current?.setMarkdown('');
     createPost.mutate({
       content: md,
       faculty: profile.faculty,
       semester: profile.semester,
-      attachments: attachments.length > 0 ? attachments : undefined,
-      visibility,
-      tags,
-      scheduledAt: scheduledAt || undefined,
+      attachments: snapshot.attachments.length > 0 ? snapshot.attachments : undefined,
+      visibility: snapshot.visibility,
+      tags: snapshot.tags,
+      scheduledAt: snapshot.scheduledAt || undefined,
     }, {
-      onSuccess: () => {
-        setContent('');
-        setTags([]);
-        setAttachments([]);
-        setScheduledAt('');
-        setVisibility('everyone');
-        setExpanded(false);
-        editorRef.current?.setMarkdown('');
+      onError: () => {
+        setContent(snapshot.content);
+        setTags(snapshot.tags);
+        setAttachments(snapshot.attachments);
+        setScheduledAt(snapshot.scheduledAt);
+        setVisibility(snapshot.visibility);
+        setExpanded(true);
+        editorRef.current?.setMarkdown(snapshot.content);
       }
     });
   }, [content, profile, attachments, visibility, tags, scheduledAt, createPost]);
@@ -331,10 +343,10 @@ export function CreatePostForm() {
           <Button
             size="sm"
             onClick={handleSubmit}
-            disabled={createPost.isPending || !hasContent}
+            disabled={!hasContent}
             className="ml-auto gap-1.5 rounded-full px-4 h-8 text-xs font-semibold"
           >
-            {createPost.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+            <Send className="w-3.5 h-3.5" />
             {scheduledAt ? 'Schedule' : 'Post'}
           </Button>
         </div>

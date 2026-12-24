@@ -31,7 +31,6 @@ const defaultSettings: AppSettings = {
   showWeekends: false,
   classAlertMinutes: 5,
   userName: 'Student',
-  ttsEnabled: true,
 };
 
 interface AppState {

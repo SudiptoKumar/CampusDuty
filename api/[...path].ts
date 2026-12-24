@@ -58,8 +58,11 @@ async function rpc(tx: Parameters<Parameters<typeof withUserDb>[1]>[0],
       const r = rowsOf(await tx.execute(sql`SELECT cd_private.shared_link_by_token(${String(args._token ?? "")}) AS v`));
       return r[0]?.v ?? null;
     }
+    case "poll_vote_counts": {
+      return rowsOf(await tx.execute(sql`SELECT option_index, votes::int AS votes FROM cd_private.poll_vote_counts(${String(args._poll_id ?? "")}::uuid)`));
+    }
     case "increment_shared_link_view_count": {
-      await tx.execute(sql`UPDATE public.shared_links SET view_count = view_count + 1 WHERE token = ${String(args._token ?? "")}`);
+      await tx.execute(sql`SELECT cd_private.increment_shared_link_import(${String(args._token ?? "")})`);
       return null;
     }
     case "is_user_blocked": {
@@ -190,8 +193,11 @@ async function inner(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (!result) return notConfigured(res, missingDbEnv());
   if (result.ok === false) return accessDenied(res, result.decision);
   const data = result.value.data;
+  // RPC results always wrapped {data: result}: a shared-link object
+  // has its own `data` payload field, and sending it bare made the
+  // client shim unwrap the payload and lose id/title (Link Not Found).
   send(res, result.value.status,
-    (data && typeof data === "object" && !Array.isArray(data) ? data : { data }) as Record<string, unknown>);
+    (isRpc ? { data } : data && typeof data === "object" && !Array.isArray(data) ? data : { data }) as Record<string, unknown>);
 }
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   try { await inner(req, res); } catch (e) {
