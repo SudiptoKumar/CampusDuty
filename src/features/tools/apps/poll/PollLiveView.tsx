@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Copy, Share2, QrCode } from 'lucide-react';
+import { CheckCircle2, Copy, Share2, QrCode, Vote } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
@@ -16,10 +16,11 @@ interface Poll {
 
 interface Props {
   poll: Poll;
+  onVote: () => void;
   onDone: () => void;
 }
 
-export default function PollLiveView({ poll, onDone }: Props) {
+export default function PollLiveView({ poll, onVote, onDone }: Props) {
   const shareUrl = `${window.location.origin}/tools/quick-poll?poll=${poll.share_code}`;
 
   const copyLink = () => {
@@ -72,7 +73,10 @@ export default function PollLiveView({ poll, onDone }: Props) {
         </Button>
       </div>
 
-      <Button variant="ghost" size="sm" onClick={onDone} className="mt-2 text-muted-foreground">
+      <Button className="min-h-11 w-full max-w-xs gap-2" onClick={onVote}>
+        <Vote className="h-4 w-4" /> Vote now
+      </Button>
+      <Button variant="ghost" size="sm" onClick={onDone} className="mt-2 min-h-11 text-muted-foreground">
         Back to My Polls
       </Button>
     </div>
