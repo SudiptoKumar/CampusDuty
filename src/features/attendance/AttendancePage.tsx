@@ -50,7 +50,7 @@ export function AttendancePage() {
   const isMobile = useIsMobile();
   
   const [view, setView] = useState<'stats' | 'records'>('stats');
-  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Attendance | null>(null);
   const [editRecord, setEditRecord] = useState<Attendance | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   
@@ -78,10 +78,17 @@ export function AttendancePage() {
   }).filter((s) => s.total > 0);
   
   const handleDelete = async () => {
-    if (deleteId) {
-      await deleteAttendance.mutateAsync(deleteId);
-      setDeleteId(null);
+    if (!deleteTarget || deleteAttendance.isPending) return;
+    // Target guard: record must still exist unchanged.
+    const current = attendance?.find((a) => a.id === deleteTarget.id);
+    if (!current || current.date !== deleteTarget.date || current.status !== deleteTarget.status) {
+      setDeleteTarget(null);
+      return;
     }
+    try {
+      await deleteAttendance.mutateAsync(deleteTarget.id);
+      setDeleteTarget(null);
+    } catch { /* toast in hook; dialog stays open */ }
   };
   
   const getStatusColor = (status: string) => {
@@ -156,7 +163,7 @@ export function AttendancePage() {
               </DropdownMenuItem>
               <DropdownMenuItem 
                 className="text-destructive focus:text-destructive"
-                onClick={() => setDeleteId(record.id)}
+                onClick={() => setDeleteTarget(record)}
               >
                 <Trash2 className="w-4 h-4 mr-2" />
                 Delete
@@ -285,22 +292,22 @@ export function AttendancePage() {
           </DialogContent>
         </Dialog>
       )}
-      <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !deleteAttendance.isPending) setDeleteTarget(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Record?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. The attendance record will be permanently deleted.
+              Delete {deleteTarget ? (getSubject(deleteTarget.subject_id)?.name || 'subject') : ''} attendance for {deleteTarget?.date} ({deleteTarget?.status})? This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction 
-              onClick={handleDelete} 
+              onClick={(e) => { e.preventDefault(); void handleDelete(); }} 
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={deleteAttendance.isPending}
             >
-              {deleteAttendance.isPending ? 'Deleting...' : 'Delete'}
+              {deleteAttendance.isPending ? 'Deleting...' : 'Delete record'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

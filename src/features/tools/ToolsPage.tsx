@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { 
   GraduationCap, FileText, ExternalLink, Megaphone, Timer,
   Calculator, Layers, Ruler, QrCode, CheckSquare, BarChart3,
-  Volume2, Dices, DollarSign, Search, X, Store, Gamepad2, Users,
+  Dices, DollarSign, Search, X, Store, Gamepad2, Users,
   Video, Wallet
 } from 'lucide-react';
 import { usePermission } from '@/hooks/usePermission';
@@ -34,7 +34,6 @@ const apps: AppItem[] = [
   { id: 'qr-code', label: 'QR Generator', tagline: 'Text to QR code', icon: QrCode, color: 'hsl(0, 0%, 20%)', category: 'utilities', hasComponent: true },
   { id: 'habit-tracker', label: 'Habit Tracker', tagline: 'Build daily streaks', icon: CheckSquare, color: 'hsl(35, 90%, 55%)', category: 'productivity', hasComponent: true },
   { id: 'quick-poll', label: 'Quick Poll', tagline: 'Create instant polls', keywords: 'poll vote voting create poll', icon: BarChart3, color: 'hsl(280, 70%, 55%)', category: 'utilities', hasComponent: true },
-  { id: 'tts', label: 'Text to Speech', tagline: 'Listen to your notes', keywords: 'tts read aloud voice listen', icon: Volume2, color: 'hsl(170, 70%, 45%)', category: 'study', hasComponent: true },
   { id: 'dice-coin', label: 'Dice & Coin', tagline: 'Random decisions', icon: Dices, color: 'hsl(340, 80%, 55%)', category: 'fun', hasComponent: true },
   { id: 'meeting-cost', label: 'Meeting Cost', tagline: 'Track meeting costs', icon: DollarSign, color: 'hsl(45, 90%, 50%)', category: 'productivity', hasComponent: true },
   { id: 'snake', label: 'Snake', tagline: 'Classic snake game', icon: Gamepad2, color: 'hsl(142, 71%, 45%)', category: 'games', hasComponent: true },

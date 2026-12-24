@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 import { AnimatePresence, motion } from 'framer-motion';
 import { LayoutDashboard, PlusCircle, Vote, BarChart3 } from 'lucide-react';
 import MyPollsView from './MyPollsView';
@@ -26,10 +28,27 @@ const TABS: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
 ];
 
 export default function QuickPollApp() {
-  const [activeTab, setActiveTab] = useState<Tab>('my-polls');
-  const [selectedPoll, setSelectedPoll] = useState<Poll | null>(null);
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<Tab>(() =>
+    (sessionStorage.getItem('quick-poll-tab') as Tab) || 'my-polls');
+  const [selectedPoll, setSelectedPoll] = useState<Poll | null>(() => {
+    try { return JSON.parse(sessionStorage.getItem('quick-poll-selected') || 'null'); } catch { return null; }
+  });
   const [livePoll, setLivePoll] = useState<Poll | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  useEffect(() => { sessionStorage.setItem('quick-poll-tab', activeTab); }, [activeTab]);
+  useEffect(() => {
+    if (selectedPoll) sessionStorage.setItem('quick-poll-selected', JSON.stringify(selectedPoll));
+    else sessionStorage.removeItem('quick-poll-selected');
+  }, [selectedPoll]);
+  // Shared link /tools/quick-poll?poll=CODE opens that poll to vote.
+  useEffect(() => {
+    const code = searchParams.get('poll');
+    if (!code) return;
+    supabase.from('polls').select('*').eq('share_code', code).maybeSingle().then(({ data }) => {
+      if (data) { setSelectedPoll({ ...data, options: data.options as any }); setActiveTab('vote'); }
+    });
+  }, [searchParams]);
 
   const handlePollCreated = (poll: Poll) => {
     setLivePoll(poll);
@@ -63,7 +82,7 @@ export default function QuickPollApp() {
         return <CreatePollView onCreated={handlePollCreated} />;
       case 'vote':
         return selectedPoll
-          ? <VotingView poll={selectedPoll} onViewResults={() => handleViewResults(selectedPoll)} onBack={() => { setSelectedPoll(null); setActiveTab('my-polls'); }} />
+          ? <VotingView poll={selectedPoll} onVoted={() => setRefreshKey(k => k + 1)} onViewResults={() => handleViewResults(selectedPoll)} onBack={() => { setSelectedPoll(null); setActiveTab('my-polls'); }} />
           : <MyPollsView refreshKey={refreshKey} onViewResults={handleViewResults} onVote={handleVote} onShare={handleShare} onCreate={() => setActiveTab('create')} />;
       case 'results':
         return selectedPoll
@@ -77,7 +96,7 @@ export default function QuickPollApp() {
       <div className="flex-1 px-1">
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeTab + (selectedPoll?.id || '') + (livePoll?.id || '')}
+            key={activeTab}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
@@ -96,11 +115,7 @@ export default function QuickPollApp() {
             return (
               <button
                 key={tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  if (tab.id !== 'results') setSelectedPoll(null);
-                  if (tab.id !== 'vote') setLivePoll(null);
-                }}
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg transition-colors ${
                   isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 }`}

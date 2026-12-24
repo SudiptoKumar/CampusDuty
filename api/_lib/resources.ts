@@ -53,7 +53,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
 // member list returns every member; RLS (0012) still scopes rows
 // to members of that room / its creator.
   study_room_members: { owner: "user_id", publicRead: true, cols: c("room_id:u") },
-  shared_links: { owner: "user_id", cols: c("title data:j include_subjects:b include_teachers:b include_classes:b expires_at share_code") },
+  shared_links: { owner: "user_id", cols: c("title data:j include_subjects:b include_teachers:b include_classes:b expires_at") },
   import_history: { owner: "user_id", cols: c("shared_link_id:u") },
   user_roles: { owner: "user_id", readOnly: true, cols: c("role") },
   system_settings: { owner: null, publicRead: true, readOnly: true, cols: c("key value:j") },
@@ -255,6 +255,18 @@ export async function resourceUpdate(tx: UserTx, table: string, userId: string,
 }
 export async function resourceDelete(tx: UserTx, table: string, userId: string, filters: Filter[]) {
   const cfg = RESOURCES[table];
+  if (table === "polls") {
+    // Transactional owner-checked delete: votes have no client
+    // delete policy, so the old two-step client delete orphaned
+    // every vote. Verify ownership first, then votes, then poll.
+    const idFilter = filters.find((f) => f.col === "id" && f.op === "eq");
+    if (!idFilter) return [];
+    const owned = rowsOf(await tx.execute(sql`SELECT id FROM public.polls WHERE id = ${String(idFilter.val)}::uuid AND user_id = ${userId}::uuid`));
+    if (!owned.length) return [];
+    // poll_votes has no DELETE grant/policy for cd_app; FK
+    // fk_poll_votes_poll_id ON DELETE CASCADE removes votes.
+    return rowsOf(await tx.execute(sql`DELETE FROM public.polls WHERE id = ${String(idFilter.val)}::uuid AND user_id = ${userId}::uuid RETURNING id`));
+  }
   const all = [...filters];
   if (cfg.owner && table !== "direct_messages") all.push({ col: cfg.owner, op: "eq", val: userId });
   if (!all.length) return [];

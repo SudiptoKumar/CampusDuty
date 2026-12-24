@@ -8,8 +8,8 @@ h1,h2,h3,.font-display{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-s
 .cd-hero{background:var(--cd-deep);color:#fff;border-radius:24px;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);background-size:18px 18px}
 button,a{-webkit-tap-highlight-color:transparent}
 
-.cd-loading{min-height:100dvh;display:grid;place-items:center;background:var(--cd-bg);color:var(--cd-ink);padding:24px}
-.cd-loading__center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.cd-loading{min-height:100dvh;background:var(--cd-bg);color:var(--cd-ink);box-sizing:border-box}@media(min-width:769px){.cd-loading{padding-left:256px}}
+.cd-loading__center{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;max-width:768px;margin:0 auto;padding:24px 20px;box-sizing:border-box}@media(min-width:769px){.cd-loading__center{padding:32px}}
 .cd-loading__logo{width:88px;height:88px;border-radius:22%;box-shadow:0 16px 40px rgba(11,61,36,.18)}
 .cd-loading__name{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:20px 0 0}
 .cd-loading__sub{font-size:14px;color:var(--cd-muted);margin:6px 0 0}
@@ -18,7 +18,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .dark .cd-loading__track span{background:var(--cd-signal)}
 @keyframes cd-loading-slide{from{transform:translateX(0)}to{transform:translateX(88px)}}
 @media (prefers-reduced-motion:reduce){.cd-loading__track span{animation:none;width:100%}}
-.cd-loading__skeleton{width:min(92vw,560px);margin-top:32px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.cd-loading__skeleton{width:100%;margin-top:32px;display:flex;flex-direction:column;gap:12px;text-align:left}
 .cd-loading__row{display:flex;gap:12px;padding:16px;border:1px solid var(--cd-line);border-radius:16px;background:var(--cd-surface)}
 .cd-loading__avatar{width:44px;height:44px;border-radius:50%;background:var(--cd-line);flex-shrink:0;animation:cd-skeleton-pulse 1.4s ease-in-out infinite}
 .cd-loading__lines{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}

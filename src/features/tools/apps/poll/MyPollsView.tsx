@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -7,6 +7,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
+import { fetchPollTotal } from './pollCounts';
+import {
+  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 interface Poll {
   id: string;
@@ -30,23 +35,24 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
   const [polls, setPolls] = useState<Poll[]>([]);
   const [voteCounts, setVoteCounts] = useState<Record<string, number>>({});
 
+  const [deleteTarget, setDeleteTarget] = useState<Poll | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const fetchSeq = useRef(0);
+
   useEffect(() => {
     if (!user) return;
+    const seq = ++fetchSeq.current;
     supabase.from('polls').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
-      .then(({ data }) => {
-        if (data) {
-          const parsed = data.map(d => ({ ...d, options: d.options as any })) as Poll[];
-          setPolls(parsed);
-          // Fetch vote counts
-          Promise.all(parsed.map(p =>
-            supabase.from('poll_votes').select('id', { count: 'exact', head: true }).eq('poll_id', p.id)
-              .then(r => ({ id: p.id, count: r.count || 0 }))
-          )).then(counts => {
-            const map: Record<string, number> = {};
-            counts.forEach(c => { map[c.id] = c.count; });
-            setVoteCounts(map);
-          });
-        }
+      .then(async ({ data, error }) => {
+        if (seq !== fetchSeq.current) return; // stale fetch must not resurrect
+        if (error) { toast.error('Could not load polls'); return; }
+        const parsed = (data || []).map(d => ({ ...d, options: d.options as any })) as Poll[];
+        setPolls(parsed);
+        const counts = await Promise.all(parsed.map(async poll => ({ id: poll.id, count: await fetchPollTotal(poll.id) })));
+        if (seq !== fetchSeq.current) return;
+        const map: Record<string, number> = {};
+        counts.forEach(c => { map[c.id] = c.count; });
+        setVoteCounts(map);
       });
   }, [user, refreshKey]);
 
@@ -55,14 +61,33 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
 
   const copyShareLink = (code: string | null) => {
     if (!code) return;
-    navigator.clipboard.writeText(`${window.location.origin}/tools?poll=${code}`);
+    navigator.clipboard.writeText(`${window.location.origin}/tools/quick-poll?poll=${code}`);
     toast.success('Share link copied!');
   };
 
-  const deletePoll = async (id: string) => {
-    await supabase.from('poll_votes').delete().eq('poll_id', id);
-    await supabase.from('polls').delete().eq('id', id);
-    setPolls(polls.filter(p => p.id !== id));
+  const confirmDelete = async () => {
+    const target = deleteTarget;
+    if (!target || deleting) return;
+    // Target guard: list may have re-sorted/refetched under the
+    // dialog (Mango collateral). Only delete the exact poll named.
+    const current = polls.find(p => p.id === target.id);
+    if (!current || current.question !== target.question) {
+      toast.error('List changed - check the poll and try again');
+      setDeleteTarget(null);
+      return;
+    }
+    setDeleting(true);
+    const { data, error, count } = await supabase.from('polls').delete().eq('id', target.id);
+    setDeleting(false);
+    const rows = Array.isArray(data) ? data.length : data ? 1 : 0;
+    if (error || (rows === 0 && (count === undefined || count === 0))) {
+      toast.error('Poll was not deleted. It may already be gone.');
+      return;
+    }
+    fetchSeq.current++;
+    setPolls(prev => prev.filter(p => p.id !== target.id));
+    setVoteCounts(prev => { const next = { ...prev }; delete next[target.id]; return next; });
+    setDeleteTarget(null);
     toast.success('Poll deleted');
   };
 
@@ -137,7 +162,7 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
                       <Button variant="ghost" size="icon" aria-label="Copy poll share link" title="Copy share link" className="h-11 w-11" onClick={e => { e.stopPropagation(); copyShareLink(poll.share_code); }}>
                         <Copy className="w-3 h-3" />
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label="Delete poll" title="Delete poll" className="h-11 w-11" onClick={e => { e.stopPropagation(); deletePoll(poll.id); }}>
+                      <Button variant="ghost" size="icon" aria-label={`Delete poll: ${poll.question}`} title="Delete poll" className="h-11 w-11" onClick={e => { e.stopPropagation(); setDeleteTarget(poll); }}>
                         <Trash2 className="w-3 h-3 text-destructive" />
                       </Button>
                     </div>
@@ -148,6 +173,24 @@ export default function MyPollsView({ refreshKey, onViewResults, onVote, onShare
           ))}
         </div>
       )}
-    </div>
+    
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this poll?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <span className="block break-words font-medium text-foreground">{deleteTarget?.question}</span>
+              {(voteCounts[deleteTarget?.id || ''] || 0)} votes will be permanently deleted. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <Button variant="destructive" disabled={deleting} onClick={confirmDelete}>
+              {deleting ? 'Deleting...' : 'Delete poll'}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+</div>
   );
 }

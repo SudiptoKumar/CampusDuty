@@ -139,15 +139,10 @@ describe("discoverability", () => {
   });
 });
 
-describe("TTS unsupported message", () => {
-  it("empty voice list never declares the browser unsupported or blocks play", () => {
-    const reader = read("src/features/tools/apps/tts/ReaderView.tsx");
-    expect(reader).not.toContain("No voices available. Try a different browser");
-    expect(reader).not.toContain("campusduty.lovable.app");
-    expect(reader).toContain("e.error === 'canceled'");
-    expect(reader).toContain("default voice");
-    expect(read("src/features/tools/apps/tts/VoiceSettingsView.tsx"))
-      .toContain("Preview default voice");
+describe("voice feature removed", () => {
+  it("no tts tool entry", () => {
+    expect(read("src/features/tools/ToolsPage.tsx")).not.toContain("Text to Speech");
+    expect(read("src/features/tools/ToolAppPage.tsx")).not.toContain("TextToSpeech");
   });
 });
 

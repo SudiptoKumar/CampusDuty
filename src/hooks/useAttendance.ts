@@ -3,6 +3,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/AuthProvider';
 import type { Database } from '@/integrations/supabase/types';
+import {
+  applyOptimistic, beginOptimistic, invalidateLists, patchById,
+  removeById, replaceTempById, rollbackOptimistic, tempId, upsertById,
+  type OptimisticContext,
+} from '@/lib/optimistic';
+type Ctx = OptimisticContext & { tempId?: string };
+const KEY = ['attendance'];
 
 type Attendance = Database['public']['Tables']['attendance']['Row'];
 type AttendanceInsert = Database['public']['Tables']['attendance']['Insert'];
@@ -51,13 +58,22 @@ export function useCreateAttendance() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['attendance'] });
+    onMutate: async (record): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, [KEY]);
+      const id = tempId('attendance');
+      applyOptimistic<Attendance>(queryClient, KEY, (list) =>
+        upsertById(list, { ...record, id, user_id: user?.id, created_at: new Date().toISOString() } as Attendance));
+      return { ...ctx, tempId: id };
+    },
+    onSuccess: (data, _record, ctx) => {
+      if (ctx?.tempId && data) applyOptimistic<Attendance>(queryClient, KEY, (list) => replaceTempById(list, ctx.tempId!, data as Attendance));
       toast.success('Attendance recorded');
     },
-    onError: (error) => {
+    onError: (error, _record, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
       toast.error('Failed to record attendance: ' + error.message);
     },
+    onSettled: () => invalidateLists(queryClient, [KEY]),
   });
 }
 
@@ -76,13 +92,17 @@ export function useUpdateAttendance() {
       if (error) throw error;
       return data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['attendance'] });
-      toast.success('Attendance updated');
+    onMutate: async ({ id, ...updates }): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, [KEY], `attendance-${id}`);
+      applyOptimistic<Attendance>(queryClient, KEY, (list) => patchById(list, id, updates as Partial<Attendance>));
+      return ctx;
     },
-    onError: (error) => {
+    onSuccess: () => { toast.success('Attendance updated'); },
+    onError: (error, _vars, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
       toast.error('Failed to update attendance: ' + error.message);
     },
+    onSettled: () => invalidateLists(queryClient, [KEY]),
   });
 }
 
@@ -91,20 +111,27 @@ export function useDeleteAttendance() {
   
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      const { data, error, count } = await supabase
         .from('attendance')
         .delete()
         .eq('id', id);
-      
       if (error) throw error;
+      const rows = Array.isArray(data) ? data.length : data ? 1 : 0;
+      if (rows === 0 && (count === undefined || count === 0)) {
+        throw new Error('Attendance record was not deleted. It may already be gone.');
+      }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['attendance'] });
-      toast.success('Attendance record deleted');
+    onMutate: async (id): Promise<Ctx> => {
+      const ctx = await beginOptimistic(queryClient, [KEY], `attendance-${id}`);
+      applyOptimistic<Attendance>(queryClient, KEY, (list) => removeById(list, id));
+      return ctx;
     },
-    onError: (error) => {
+    onSuccess: () => { toast.success('Attendance record deleted'); },
+    onError: (error, _id, ctx) => {
+      rollbackOptimistic(queryClient, ctx);
       toast.error('Failed to delete attendance: ' + error.message);
     },
+    onSettled: () => invalidateLists(queryClient, [KEY]),
   });
 }
 

@@ -4,7 +4,6 @@ import {
   X, Calendar, Bell, Circle, CheckCircle2, Trash2, 
   Share2, Copy, Link as LinkIcon, Plus, Paperclip,
   GraduationCap, BookOpen, ClipboardCheck, AlertTriangle,
-  Volume2, VolumeX, Pause
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
@@ -15,7 +14,6 @@ import { useSubjects } from '@/hooks/useSubjects';
 import { useToggleTaskComplete, useDeleteTask, useUpdateTask } from '@/hooks/useTasks';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 import { cn } from '@/lib/utils';
 import { copyText, shareText } from '@/lib/share';
 import type { Database } from '@/integrations/supabase/types';
@@ -59,20 +57,6 @@ export function TaskDetailSheet({ task, open, onOpenChange, onEdit }: TaskDetail
   const deleteTask = useDeleteTask();
   const updateTask = useUpdateTask();
   const [newSubtask, setNewSubtask] = useState('');
-  const { speak, pause, resume, stop, isSpeaking, isPaused, isSupported } = useTextToSpeech();
-  const [ttsEnabled, setTtsEnabled] = useState(() => localStorage.getItem('campus-duty-tts-enabled') !== 'false');
-
-  // Listen for TTS toggle changes from Settings
-  useEffect(() => {
-    const handler = () => setTtsEnabled(localStorage.getItem('campus-duty-tts-enabled') !== 'false');
-    window.addEventListener('tts-toggle', handler);
-    return () => window.removeEventListener('tts-toggle', handler);
-  }, []);
-
-  // Stop speech when sheet closes
-  useEffect(() => {
-    if (!open) stop();
-  }, [open, stop]);
   
   if (!task) return null;
   
@@ -337,29 +321,6 @@ export function TaskDetailSheet({ task, open, onOpenChange, onEdit }: TaskDetail
                 <Share2 className="w-5 h-5" />
               </Button>
             </div>
-            {ttsEnabled && isSupported && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className={cn(
-                  "text-muted-foreground",
-                  isSpeaking && "text-primary"
-                )}
-                onClick={() => {
-                  if (isSpeaking && !isPaused) {
-                    pause();
-                  } else if (isPaused) {
-                    resume();
-                  } else {
-                    const text = [task.title, task.notes].filter(Boolean).join('. ');
-                    speak(text);
-                  }
-                }}
-                title={isSpeaking ? (isPaused ? 'Resume' : 'Pause') : 'Read task aloud'}
-              >
-                {isSpeaking ? (isPaused ? <Volume2 className="w-5 h-5" /> : <Pause className="w-5 h-5" />) : <Volume2 className="w-5 h-5" />}
-              </Button>
-            )}
           </motion.div>
         </motion.div>
       </SheetContent>

@@ -201,7 +201,7 @@ export const supabase = {
   rpc: async (name: string, args?: Row): Promise<{ data: any; error: any }> => {
     try {
       const data = await apiFetch<Row>(`/api/rpc?name=${encodeURIComponent(name)}`, { body: args ?? {} });
-      return { data: (data as Row).data ?? data, error: null };
+      return { data: data && typeof data === 'object' && 'data' in data ? (data as Row).data : data, error: null };
     } catch (e) {
       return { data: null, error: e as Error };
     }

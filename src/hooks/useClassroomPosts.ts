@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth';
 import {
   applyOptimistic,
   beginOptimistic,
-  enqueueSerial,
+  enqueueSerial, enqueueDesired,
   invalidateLists,
   isLatestSeq,
   patchById,
@@ -74,6 +74,8 @@ export interface PostBookmark {
 }
 
 type Ctx = OptimisticContext & { tempId?: string };
+const desiredReaction = new Map<string, string | null>();
+const desiredBookmark = new Map<string, boolean>();
 
 const POST_KEYS = [['classroom-posts'], ['scheduled-posts'], ['public-post']];
 
@@ -471,25 +473,26 @@ export function useToggleReaction() {
   return useMutation({
     mutationFn: async ({ postId, emoji }: { postId: string; emoji: string }) => {
       if (!user) throw new Error('Not authenticated');
-      return enqueueSerial(`reaction-${postId}`, async () => {
+      const desired = desiredReaction.has(postId) ? desiredReaction.get(postId)! : emoji;
+      await enqueueDesired(`reaction-${postId}`, desired, async (value) => {
         const { data: existing, error: readError } = await supabase
           .from('post_reactions').select('id, emoji')
           .eq('post_id', postId).eq('user_id', user.id);
         if (readError) throw readError;
         const mine = (existing ?? []) as { id: string; emoji: string }[];
-        const same = mine.find((reaction) => reaction.emoji === emoji);
         for (const reaction of mine) {
+          if (reaction.emoji === value) continue;
           const { error } = await supabase
             .from('post_reactions').delete().eq('id', reaction.id);
           if (error) throw error;
         }
-        if (!same) {
+        if (value && !mine.some((r) => r.emoji === value)) {
           const { error } = await supabase
-            .from('post_reactions').insert({ post_id: postId, user_id: user.id, emoji });
+            .from('post_reactions').insert({ post_id: postId, user_id: user.id, emoji: value });
           if (error) throw error;
         }
-        return { action: same ? ('removed' as const) : ('added' as const) };
       });
+      return { action: desired ? ('added' as const) : ('removed' as const) };
     },
     onMutate: async ({ postId, emoji }): Promise<Ctx> => {
       const key = ['post-reactions', postId];
@@ -500,6 +503,7 @@ export function useToggleReaction() {
             (reaction) => reaction.user_id === user.id && reaction.emoji === emoji,
           );
           const others = list.filter((reaction) => reaction.user_id !== user.id);
+          desiredReaction.set(postId, same ? null : emoji);
           return same
             ? others
             : [...others, {
@@ -667,41 +671,38 @@ export function useToggleBookmark() {
   return useMutation({
     mutationFn: async (postId: string) => {
       if (!user) throw new Error('Not authenticated');
-      return enqueueSerial(`bookmark-${postId}`, async () => {
+      const desired = desiredBookmark.has(postId) ? desiredBookmark.get(postId)! : true;
+      await enqueueDesired(`bookmark-${postId}`, desired, async (value) => {
         const { data: existing, error: readError } = await supabase
-          .from('post_bookmarks')
-          .select('id')
-          .eq('post_id', postId)
-          .eq('user_id', user.id)
-          .maybeSingle();
+          .from('post_bookmarks').select('id')
+          .eq('post_id', postId).eq('user_id', user.id).maybeSingle();
         if (readError) throw readError;
-        if (existing) {
-          const { error } = await supabase
-            .from('post_bookmarks').delete().eq('id', existing.id);
+        if (value && !existing) {
+          const { error } = await supabase.from('post_bookmarks').insert({ post_id: postId, user_id: user.id });
           if (error) throw error;
-          return { action: 'removed' as const };
+        } else if (!value && existing) {
+          const { error } = await supabase.from('post_bookmarks').delete().eq('id', existing.id);
+          if (error) throw error;
         }
-        const { error } = await supabase
-          .from('post_bookmarks').insert({ post_id: postId, user_id: user.id });
-        if (error) throw error;
-        return { action: 'added' as const };
       });
+      return { action: desired ? ('added' as const) : ('removed' as const) };
     },
     onMutate: async (postId): Promise<Ctx> => {
       const ctx = await beginOptimistic(
         queryClient, [['post-bookmarks']], `bookmark-${postId}`,
       );
       if (user) {
-        applyOptimistic<PostBookmark>(queryClient, ['post-bookmarks'], (list) =>
-          list.some((bookmark) => bookmark.post_id === postId)
+        applyOptimistic<PostBookmark>(queryClient, ['post-bookmarks'], (list) => {
+          desiredBookmark.set(postId, !list.some((bookmark) => bookmark.post_id === postId));
+          return list.some((bookmark) => bookmark.post_id === postId)
             ? list.filter((bookmark) => bookmark.post_id !== postId)
             : [{
                 id: tempId('bookmark'),
                 user_id: user.id,
                 post_id: postId,
                 created_at: new Date().toISOString(),
-              }, ...list],
-        );
+              }, ...list];
+        });
       }
       return ctx;
     },

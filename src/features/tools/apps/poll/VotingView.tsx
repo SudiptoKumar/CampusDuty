@@ -5,6 +5,7 @@ import { ChevronLeft, Users, Check } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { toast } from 'sonner';
+import { fetchPollTotal } from './pollCounts';
 import { motion } from 'framer-motion';
 
 interface Poll {
@@ -19,10 +20,11 @@ interface Poll {
 interface Props {
   poll: Poll;
   onViewResults: () => void;
+  onVoted?: () => void;
   onBack: () => void;
 }
 
-export default function VotingView({ poll, onViewResults, onBack }: Props) {
+export default function VotingView({ poll, onViewResults, onBack, onVoted }: Props) {
   const { user } = useAuth();
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [userVote, setUserVote] = useState<number | null>(null);
@@ -36,9 +38,7 @@ export default function VotingView({ poll, onViewResults, onBack }: Props) {
       .then(({ data }) => {
         if (data) setUserVote((data as any).option_index);
       });
-    // Get total votes
-    supabase.from('poll_votes').select('id', { count: 'exact', head: true }).eq('poll_id', poll.id)
-      .then(({ count }) => setTotalVotes(count || 0));
+    fetchPollTotal(poll.id).then(setTotalVotes);
   }, [poll.id, user]);
 
   const submitVote = async () => {
@@ -57,6 +57,7 @@ export default function VotingView({ poll, onViewResults, onBack }: Props) {
     setUserVote(selectedOption);
     setTotalVotes(t => t + 1);
     toast.success('Vote recorded!');
+    onVoted?.();
   };
 
   const hasVoted = userVote !== null;

@@ -64,7 +64,11 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 // Skeleton fallback for lazy routes: reloads and route changes
 // show layout-shaped placeholders, never a blank splash.
 function PageLoader() {
-  return <DashboardSkeleton />;
+  return (
+    <div className="min-[769px]:pl-64">
+      <DashboardSkeleton />
+    </div>
+  );
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {

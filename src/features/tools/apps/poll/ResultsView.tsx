@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ChevronLeft, Users, TrendingUp } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
+import { fetchPollCounts } from './pollCounts';
 
 interface Poll {
   id: string;
@@ -22,15 +23,7 @@ interface Props {
 export default function ResultsView({ poll, onBack }: Props) {
   const [votes, setVotes] = useState<Record<number, number>>({});
 
-  useEffect(() => {
-    supabase.from('poll_votes').select('option_index').eq('poll_id', poll.id)
-      .then(({ data }) => {
-        if (!data) return;
-        const counts: Record<number, number> = {};
-        data.forEach((v: any) => { counts[v.option_index] = (counts[v.option_index] || 0) + 1; });
-        setVotes(counts);
-      });
-  }, [poll.id]);
+  useEffect(() => { fetchPollCounts(poll.id).then(setVotes); }, [poll.id]);
 
   const totalVotes = Object.values(votes).reduce((s, c) => s + c, 0);
   const maxVotes = Math.max(...Object.values(votes), 1);

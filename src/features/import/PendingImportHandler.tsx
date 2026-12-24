@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { useImportSharedData } from '@/hooks/useSharedLinks';
+import { useImportSharedData, normalizeSharedLink } from '@/hooks/useSharedLinks';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useProfile } from '@/hooks/useProfile';
@@ -35,12 +35,13 @@ export function PendingImportHandler() {
         // If we have a code, resolve it to a token first
         if (!token && pendingCode) {
           const { data, error } = await supabase.rpc('get_shared_link_by_code', { _code: pendingCode });
-          if (error || !data || (data as any[]).length === 0) {
+          const link = normalizeSharedLink(data);
+          if (error || !link) {
             console.warn('[PendingImport] Invalid or expired code, clearing');
             localStorage.removeItem(PENDING_CODE_KEY);
             return;
           }
-          token = (data as any[])[0].token;
+          token = link.token;
         }
 
         if (!token) {
