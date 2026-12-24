@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -64,6 +64,30 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 // Skeleton fallback for lazy routes: reloads and route changes
 // show layout-shaped placeholders, never a blank splash.
 function PageLoader() {
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setStuck(true), 10000);
+    return () => clearTimeout(timer);
+  }, []);
+  if (stuck) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center p-6">
+        <div className="w-full max-w-md text-left">
+          <h1 className="text-xl font-semibold">This page is taking too long</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Check your connection, then try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-6 min-h-[44px] rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="min-[769px]:pl-64">
       <DashboardSkeleton />
@@ -72,7 +96,7 @@ function PageLoader() {
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user, isLoading, accessState, signOut } = useAuth();
+  const { user, isLoading, bootError, retryBoot, accessState, signOut } = useAuth();
   const { isAdmin } = usePermission('admin');
   const { data: blockData } = useIsUserBlocked(user?.id);
   const { data: maintenanceMode } = useMaintenanceMode();
@@ -80,11 +104,39 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   // Initialize notifications for logged-in users
   useNotifications();
   
-  // Show content-first skeleton instead of blank spinner
-  if (isLoading) {
+  // Skeleton only while boot runs and no cached user exists.
+  // Cached user goes straight home; boot has a hard deadline in
+  // AuthProvider, so this can never spin forever.
+  if (isLoading && !user) {
     return <AuthLoadingScreen />;
   }
-  
+
+  if (!user && bootError) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center p-6">
+        <div className="w-full max-w-md text-left">
+          <h1 className="text-xl font-semibold">Could not check your account</h1>
+          <p className="mt-3 text-sm text-muted-foreground">{bootError}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={retryBoot}
+              className="min-h-[44px] rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground"
+            >
+              Try again
+            </button>
+            <a
+              href="/login"
+              className="inline-flex min-h-[44px] items-center rounded-md border px-5 text-sm font-medium"
+            >
+              Go to sign in
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!user) {
     return <Navigate to="/login" replace />;
   }

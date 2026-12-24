@@ -25,11 +25,11 @@ export function AppShell({ children }: AppShellProps) {
   
   // Apply theme and primary color from profile
   useThemeApplicator();
-  const { user } = useAuth();
+  const { user, authVerified } = useAuth();
   const queryClient = useQueryClient();
   const userId = user?.id;
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !authVerified) return;
     // Cleanup removes this user's online listener and backoff
     // timer on sign-out, account switch and unmount, so a queued
     // change can never flush under the next user's session.
@@ -38,7 +38,7 @@ export function AppShell({ children }: AppShellProps) {
         void queryClient.invalidateQueries({ queryKey: ['tasks'] });
       }
     });
-  }, [userId, queryClient]);
+  }, [userId, authVerified, queryClient]);
   
   // Close sidebar on route change (mobile)
   useEffect(() => {

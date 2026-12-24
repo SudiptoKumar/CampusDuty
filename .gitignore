@@ -25,3 +25,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Pinned debug signer lives in CI cache, never in repo
+android/debug.keystore
