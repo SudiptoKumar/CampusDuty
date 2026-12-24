@@ -52,7 +52,11 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 async function authFetch(path: string, body?: Record<string, unknown>): Promise<Response> {
-  return fetch(path, {
+  // Native APK: relative /api would hit capacitor://localhost and
+  // never reach the server, leaving sign-in stuck. Use API base.
+  const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '');
+  const url = apiBase && !window.location.origin.startsWith(apiBase) ? `${apiBase}${path}` : path;
+  return fetch(url, {
     method: body === undefined ? 'GET' : 'POST',
     credentials: 'same-origin',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },

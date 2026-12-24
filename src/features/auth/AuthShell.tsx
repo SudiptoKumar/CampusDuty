@@ -23,8 +23,8 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[45%_55%]">
-      <section className="cd-hero px-5 pb-8 pt-7 !rounded-t-none !rounded-b-[32px] lg:flex lg:min-h-dvh lg:flex-col lg:p-12 lg:!rounded-none">
+    <div className="cd-hero min-h-dvh !rounded-none lg:grid lg:grid-cols-[45%_55%]">
+      <section className="px-5 pb-8 pt-7 lg:flex lg:min-h-dvh lg:flex-col lg:p-12">
         <div className="mx-auto flex w-full max-w-md items-center gap-3 lg:mx-0 lg:max-w-none">
           <img
             src="/logo.svg"
@@ -60,8 +60,8 @@ export function AuthShell({
         </div>
       </section>
 
-      <main className="flex justify-center px-5 py-7 lg:items-center lg:p-12">
-        <div className="w-full max-w-md">{children}</div>
+      <main className="flex justify-center px-5 pb-10 pt-2 lg:items-center lg:p-12">
+        <div className="w-full max-w-md rounded-[28px] bg-card p-6 text-card-foreground shadow-xl sm:p-8">{children}</div>
       </main>
     </div>
   );
