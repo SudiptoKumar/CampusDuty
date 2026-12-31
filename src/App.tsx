@@ -220,10 +220,13 @@ function AppRoutes() {
         <Route path="/auth/action" element={<AuthActionPage />} />
         
         {/* Protected routes */}
-        <Route path="/" element={<ProtectedRoute><AppShell><BentoDashboard /></AppShell></ProtectedRoute>} />
-        <Route path="/classroom" element={<ProtectedRoute><AppShell><ClassroomPage /></AppShell></ProtectedRoute>} />
+        <Route path="/" element={<ProtectedRoute><TwinApp section="upcoming" /></ProtectedRoute>} />
+        <Route path="/legacy/overview" element={<ProtectedRoute><AppShell><BentoDashboard /></AppShell></ProtectedRoute>} />
+        <Route path="/classroom" element={<Navigate to="/legacy/classroom" replace />} />
+        <Route path="/legacy/classroom" element={<ProtectedRoute><AppShell><ClassroomPage /></AppShell></ProtectedRoute>} />
         <Route path="/classroom/post/:id" element={<ProtectedRoute><PostDetailPage /></ProtectedRoute>} />
-        <Route path="/agenda" element={<ProtectedRoute><AppShell><AgendaPage /></AppShell></ProtectedRoute>} />
+        <Route path="/agenda" element={<Navigate to="/calendar?view=agenda" replace />} />
+        <Route path="/legacy/agenda" element={<ProtectedRoute><AppShell><AgendaPage /></AppShell></ProtectedRoute>} />
         <Route path="/upcoming" element={<ProtectedRoute><TwinApp section="upcoming" /></ProtectedRoute>} />
         <Route path="/calendar" element={<ProtectedRoute><TwinApp section="calendar" /></ProtectedRoute>} />
         <Route path="/legacy/calendar" element={<ProtectedRoute><AppShell><CalendarPage /></AppShell></ProtectedRoute>} />

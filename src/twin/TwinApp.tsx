@@ -102,7 +102,7 @@ const IcClipV = ({ size = 18 }: { size?: number }) => <Thin size={size} stroke="
 const IcSignIn = ({ size = 17 }: { size?: number }) => <Thin size={size} stroke="1.7" d={<><path d="M3 3l18 18" /><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c5 0 8.6 4.4 9.7 7a12.6 12.6 0 0 1-2.9 3.7M6.6 6.9A12.4 12.4 0 0 0 2.3 12c1.1 2.6 4.7 7 9.7 7 1.5 0 2.9-.4 4.1-1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>} />;
 const IcCheckSq = ({ size = 16 }: { size?: number }) => <Thin size={size} stroke="1.85" d={<><rect x="4" y="4" width="16" height="16" rx="3.4" /><path d="m8.2 12.4 2.6 2.6 5-5.4" /></>} />;
 
-function useTwinData(sample: boolean, anchor: Date, phone: boolean) {
+function useTwinData(sample: boolean, anchor: Date, phone: boolean, section: TwinSection) {
   const tasksQ = useTasks(); const classesQ = useClasses(); const subjectsQ = useSubjects(); const holidaysQ = useHolidays();
   const items = useMemo<Item[]>(() => {
     if (sample && phone) return sampleItems(anchor, 45);
@@ -133,9 +133,31 @@ function useTwinData(sample: boolean, anchor: Date, phone: boolean) {
     return out.filter((i) => i.kind !== "class" || !onHoliday(i.date))
       .sort((a, b) => a.date.getTime() - b.date.getTime() || a.start - b.start);
   }, [sample, phone, anchor, tasksQ.data, classesQ.data, subjectsQ.data, holidaysQ.data]);
-  return { items, subjects: sample ? BROWSE_SUBJECTS.map(([name, color], i) => ({ id: String(i), name, color })) : (subjectsQ.data ?? []),
-    loading: !sample && (tasksQ.isLoading || classesQ.isLoading || subjectsQ.isLoading || holidaysQ.isLoading),
-    error: !sample && (tasksQ.error || classesQ.error || subjectsQ.error || holidaysQ.error) };
+  // Fast first paint: only block on data this section needs, never on
+  // holidays/teachers; repeat visits paint cached items instantly.
+  const needTasks = section !== "timetable";
+  const needClasses = section !== "browse";
+  const requiredLoading = (needTasks && tasksQ.isLoading && !tasksQ.data) ||
+    (needClasses && classesQ.isLoading && !classesQ.data) ||
+    (subjectsQ.isLoading && !subjectsQ.data);
+  const cached = useMemo<Item[]>(() => {
+    if (sample) return [];
+    try { const raw = localStorage.getItem("cd-twin-items-cache");
+      if (!raw) return [];
+      return (JSON.parse(raw) as Item[]).map((i) => ({ ...i, date: new Date(i.date) }));
+    } catch { return []; }
+  }, [sample]);
+  useEffect(() => {
+    if (sample || requiredLoading || items.length === 0) return;
+    try { localStorage.setItem("cd-twin-items-cache",
+      JSON.stringify(items.map(({ raw, ...rest }) => rest))); } catch { /* quota */ }
+  }, [items, sample, requiredLoading]);
+  const shown = requiredLoading && cached.length > 0 ? cached : items;
+  return { items: shown, subjects: sample ? BROWSE_SUBJECTS.map(([name, color], i) => ({ id: String(i), name, color })) : (subjectsQ.data ?? []),
+    loading: !sample && requiredLoading && cached.length === 0,
+    error: !sample && ((needTasks && tasksQ.error && !tasksQ.data) ||
+      (needClasses && classesQ.error && !classesQ.data) ||
+      (subjectsQ.error && !subjectsQ.data)) };
 }
 const onDay = (items: Item[], d: Date) => items.filter((i) => format(i.date, "yyyy-MM-dd") === format(d, "yyyy-MM-dd"));
 
@@ -455,7 +477,7 @@ function WeekGrid({ phone, items, anchor, cursor, notify, sample, allDay, onEdit
               <Box key={d.toISOString()} sx={{ textAlign: "center", py: phone ? "4px" : "2px", display: "flex", gap: "6px",
                 alignItems: "center", justifyContent: phone ? "flex-start" : "center", pl: phone ? "12px" : 0 }}>
                 <Typography sx={{ fontSize: phone ? 15 : 12, color: phone ? "var(--tw-text5)" : "var(--tw-text4)", fontWeight: 600 }}>{format(d, "EEE")}</Typography>
-                <Typography sx={{ fontSize: phone ? 16.5 : 12.5, fontWeight: phone ? 700 : 700, color: isToday && !phone ? "#fff" : phone ? "#111111" : "var(--tw-text)", display: "inline-block",
+                <Typography sx={{ fontSize: phone ? 16.5 : 12.5, fontWeight: phone ? 700 : 700, color: isToday && !phone ? "#fff" : "var(--tw-text)", display: "inline-block",
                   minWidth: isToday && !phone ? 27 : undefined, px: isToday && !phone ? "6px" : 0,
                   py: isToday && !phone ? "1px" : 0, borderRadius: "999px",
                   backgroundColor: isToday && !phone ? "#1E88E5" : "transparent",
@@ -484,7 +506,7 @@ function WeekGrid({ phone, items, anchor, cursor, notify, sample, allDay, onEdit
             ); })}
           </Box>
         )}
-        <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: gridCols, borderTop: "1px solid #E9E9E9",
+        <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: gridCols, borderTop: "1px solid var(--tw-border)",
           backgroundImage: !phone && allDay ? `linear-gradient(to bottom, #F0F0F0 0, #F0F0F0 10px, transparent 10px, transparent ${hourH * 11}px, #EDEDED ${hourH * 11}px, #EDEDED 100%)` : undefined }}>
           <Box>{hours.map((h) =>
             <Typography key={h} sx={{ height: hourH, fontSize: phone ? 12.5 : 11, color: phone ? "var(--tw-muted)" : "var(--tw-muted)", fontWeight: phone ? 550 : 600,
@@ -492,8 +514,8 @@ function WeekGrid({ phone, items, anchor, cursor, notify, sample, allDay, onEdit
               {fmtTime(h * 60).replace(":00", "")}</Typography>)}</Box>
           {days.map((d) => (
             <Box key={d.toISOString()} sx={{ position: "relative", height: hourH * hours.length,
-              borderLeft: phone ? "1px solid #ECECEC" : "1px solid var(--tw-border)",
-              backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${hourH - 1}px, ${phone ? "#ECECEC" : "#E8E8E8"} ${hourH - 1}px, ${phone ? "#ECECEC" : "#E8E8E8"} ${hourH}px)` }}>
+              borderLeft: "1px solid var(--tw-border)",
+              backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${hourH - 1}px, var(--tw-border) ${hourH - 1}px, var(--tw-border) ${hourH}px)` }}>
               {onDay(items, d).filter((i) => i.kind === "class" && i.start >= 420 && i.start < 420 + hours.length * 60).map((i) => (
                 <Box key={i.id} component="button" onClick={() => onEdit(i)}
                   sx={{ position: "absolute", left: 2, right: phone ? 10 : 2, top: (i.start - 420) / 60 * hourH + 1,
@@ -793,7 +815,7 @@ export default function TwinApp({ section, sample = false }: { section: TwinSect
   const phone = useMediaQuery(theme.breakpoints.down("md"));
   const navigate = useNavigate(); const location = useLocation();
   const anchor = useMemo(() => sample ? ANCHOR : new Date(), [sample]);
-  const { items, subjects, loading, error } = useTwinData(sample, anchor, phone);
+  const { items, subjects, loading, error } = useTwinData(sample, anchor, phone, section);
   const [snack, setSnack] = useState("");
   const [form, setForm] = useState<TwinFormRequest | null>(() => {
     const fp = new URLSearchParams(window.location.search).get("form");
@@ -859,7 +881,11 @@ export default function TwinApp({ section, sample = false }: { section: TwinSect
     ["Attendance", <IcAttend key="i" size={17} />, "/attendance"], ["Holidays", <IcPalm key="i" size={17} />, "/holidays"],
     ["Teachers", <IcPeople key="i" size={17} />, "/teachers"], ["Attachments", <IcClipV key="i" size={17} />, "/attachments"],
   ];
-  const content = loading ? (
+  const [skeletonExpired, setSkeletonExpired] = useState(false);
+  useEffect(() => { if (!loading) { setSkeletonExpired(false); return; }
+    const t = setTimeout(() => setSkeletonExpired(true), 900);
+    return () => clearTimeout(t); }, [loading]);
+  const content = loading && !skeletonExpired ? (
     <Box sx={{ maxWidth: 745, mx: "auto", pt: "32px", display: "grid", gap: "14px" }} aria-busy="true" aria-label="Loading">
       <TwinSkeleton variant="rounded" height={36} width="40%" /><TwinSkeleton variant="rounded" height={90} />
       <TwinSkeleton variant="rounded" height={90} /><TwinSkeleton variant="rounded" height={90} width="70%" />
@@ -905,17 +931,17 @@ export default function TwinApp({ section, sample = false }: { section: TwinSect
         sx={{ minHeight: "100dvh", backgroundColor: c.shell, color: c.text, fontFamily: FONT }}>
         {phone ? (<>
           <Box sx={{ height: twinTokens.layout.phoneTopbar, display: "flex", alignItems: "center", gap: "8px", px: "16px", pr: "13px",
-            position: "sticky", top: 0, zIndex: 10, backgroundColor: c.shell }}>
+            position: "sticky", top: 0, zIndex: 40, backgroundColor: c.shell, borderBottom: `1px solid ${c.divider}`, boxShadow: "0 1px 0 rgba(0,0,0,0.04)" }}>
             <School sx={{ color: "#15803d", fontSize: 27 }} />
             <Typography sx={{ fontSize: 17.5, fontWeight: 650, color: "var(--tw-text)", flex: 1 }}>Campus Duty</Typography>
             <TwinIconButton aria-label="Search" onClick={() => setQuickOpen(true)} sx={{ color: "var(--tw-muted)" }}><IcSearch size={22} /></TwinIconButton>
             <TwinIconButton aria-label="Settings" onClick={() => go("/settings")} sx={{ color: "var(--tw-muted)" }}><IcGear size={20} /></TwinIconButton>
           </Box>
-          <Box sx={{ mx: "5px", mb: "64px", px: "13px", pt: "10px", backgroundColor: c.panel, border: `1px solid ${c.divider}`,
+          <Box sx={{ position: "relative", zIndex: 0, mx: "5px", mb: "64px", px: "13px", pt: "10px", backgroundColor: c.panel, border: `1px solid ${c.divider}`,
             minHeight: "calc(100dvh - 116px)" }}>{content}</Box>
           <TwinBottomNavigation value={navIdx} showLabels
             onChange={(_, v) => go(["/upcoming", "/calendar", "/timetable", "/browse"][v])}
-            sx={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 10, "& .MuiBottomNavigationAction-root": { color: "var(--tw-text5)" }, "& .MuiBottomNavigationAction-root.Mui-selected": { color: "#1E88E5" }, "& .MuiBottomNavigationAction-label": { fontSize: 13.5, fontWeight: 600, color: "var(--tw-text4)" }, "& .MuiBottomNavigationAction-label.Mui-selected": { fontSize: 13.5, color: "#1E88E5" } }}>
+            sx={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 40, backgroundColor: c.shell, borderTop: `1px solid ${c.divider}`, "& .MuiBottomNavigationAction-root": { color: "var(--tw-text5)" }, "& .MuiBottomNavigationAction-root.Mui-selected": { color: "#1E88E5" }, "& .MuiBottomNavigationAction-label": { fontSize: 13.5, fontWeight: 600, color: "var(--tw-text4)" }, "& .MuiBottomNavigationAction-label.Mui-selected": { fontSize: 13.5, color: "#1E88E5" } }}>
             <TwinBottomAction label="Upcoming" icon={<IcHome size={28} />} />
             <TwinBottomAction label="Calendar" icon={<IcCal size={27} />} />
             <TwinBottomAction label="Timetable" icon={<IcGridCells size={27} />} />
