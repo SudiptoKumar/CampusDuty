@@ -37,12 +37,11 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { path: '/', label: 'Overview', icon: LayoutDashboard },
-  { path: '/classroom', label: 'Classroom', icon: Users, showDot: 'classroom' },
-  { path: '/agenda', label: 'Agenda', icon: CalendarDays },
-  { path: '/notes', label: 'Notes', icon: StickyNote },
+  { path: '/upcoming', label: 'Upcoming', icon: LayoutDashboard },
   { path: '/calendar', label: 'Calendar', icon: Calendar },
   { path: '/timetable', label: 'Timetable', icon: Clock },
+  { path: '/browse', label: 'Browse', icon: LayoutDashboard },
+  { path: '/notes', label: 'Notes', icon: StickyNote },
   { path: '/subjects', label: 'Subjects', icon: BookOpen },
   { path: '/attendance', label: 'Attendance', icon: ClipboardCheck },
   { path: '/grades', label: 'Grades', icon: ChartColumn },
@@ -52,6 +51,9 @@ const navItems: NavItem[] = [
   { path: '/tools/quick-poll', label: 'Quick Poll', icon: BarChart3 },
   { path: '/marketplace', label: 'Marketplace', icon: ShoppingBag },
   
+  { path: '/legacy/overview', label: 'Overview (legacy)', icon: LayoutDashboard },
+  { path: '/legacy/agenda', label: 'Agenda (legacy)', icon: CalendarDays },
+  { path: '/legacy/classroom', label: 'Classroom (legacy)', icon: Users, showDot: 'classroom' },
   { path: '/profile', label: 'Profile', icon: User },
   { path: '/whats-new', label: "What's New", icon: Bell, showDot: 'whats-new' },
   { path: '/admin', label: 'Admin Panel', icon: Shield, requiresAdmin: true },

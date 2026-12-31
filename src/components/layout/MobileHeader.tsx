@@ -8,8 +8,12 @@ import { useProfile } from '@/hooks/useProfile';
 import { displayNameFromSources, firstName, nameInitials } from '@/lib/display-name';
 
 const pageTitles: Record<string, string> = {
-  '/': 'Overview',
-  '/agenda': 'Agenda',
+  '/': 'Upcoming',
+  '/upcoming': 'Upcoming',
+  '/browse': 'Browse',
+  '/legacy/overview': 'Overview',
+  '/legacy/agenda': 'Agenda',
+  '/legacy/classroom': 'Classroom',
   '/calendar': 'Calendar',
   '/timetable': 'Timetable',
   '/grades': 'Grades',

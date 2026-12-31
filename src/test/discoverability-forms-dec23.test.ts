@@ -132,7 +132,7 @@ describe("discoverability", () => {
       const nav = read(file);
       expect(nav).toContain("{ path: '/tools', label: 'Tools'");
       expect(nav).toContain("{ path: '/tools/study-rooms', label: 'Study Rooms'");
-      expect(nav).toContain("{ path: '/classroom', label: 'Classroom'");
+      expect(nav).toContain("{ path: '/legacy/classroom', label: 'Classroom (legacy)'");
       expect(nav).not.toContain("Mini Store");
     }
     expect(read("src/features/tools/ToolsPage.tsx")).toContain(">Tools</h1>");
