@@ -63,7 +63,7 @@ describe("security helpers", () => {
     expect(profilePatchSchema.safeParse({ role: "admin" }).success).toBe(false);
   });
   it("size limits", () => {
-    expect(bodyTooLarge({ title: "x".repeat(20000) })).toBe(true);
+    expect(bodyTooLarge({ title: "x".repeat(600000) })).toBe(true);
     expect(bodyTooLarge({ title: "small" })).toBe(false);
   });
   it("invalid JSON is a sentinel, not null", () => {

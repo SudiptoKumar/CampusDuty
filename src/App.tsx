@@ -60,6 +60,7 @@ const MaintenancePage = lazy(() => import("@/pages/MaintenancePage"));
 const PublicPostPage = lazy(() => import("@/features/classroom/PublicPostPage"));
 const PostDetailPage = lazy(() => import("@/features/classroom/PostDetailPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const TwinApp = lazy(() => import("@/twin/TwinApp"));
 
 // Skeleton fallback for lazy routes: reloads and route changes
 // show layout-shaped placeholders, never a blank splash.
@@ -223,26 +224,37 @@ function AppRoutes() {
         <Route path="/classroom" element={<ProtectedRoute><AppShell><ClassroomPage /></AppShell></ProtectedRoute>} />
         <Route path="/classroom/post/:id" element={<ProtectedRoute><PostDetailPage /></ProtectedRoute>} />
         <Route path="/agenda" element={<ProtectedRoute><AppShell><AgendaPage /></AppShell></ProtectedRoute>} />
-        <Route path="/calendar" element={<ProtectedRoute><AppShell><CalendarPage /></AppShell></ProtectedRoute>} />
-        <Route path="/timetable" element={<ProtectedRoute><AppShell><TimetablePage /></AppShell></ProtectedRoute>} />
+        <Route path="/upcoming" element={<ProtectedRoute><TwinApp section="upcoming" /></ProtectedRoute>} />
+        <Route path="/calendar" element={<ProtectedRoute><TwinApp section="calendar" /></ProtectedRoute>} />
+        <Route path="/legacy/calendar" element={<ProtectedRoute><AppShell><CalendarPage /></AppShell></ProtectedRoute>} />
+        <Route path="/timetable" element={<ProtectedRoute><TwinApp section="timetable" /></ProtectedRoute>} />
+        <Route path="/legacy/timetable" element={<ProtectedRoute><AppShell><TimetablePage /></AppShell></ProtectedRoute>} />
+        <Route path="/browse" element={<ProtectedRoute><TwinApp section="browse" /></ProtectedRoute>} />
+        <Route path="/holidays" element={<ProtectedRoute><TwinApp section="holidays" /></ProtectedRoute>} />
+        <Route path="/attachments" element={<ProtectedRoute><TwinApp section="attachments" /></ProtectedRoute>} />
         <Route path="/timetable/add" element={<ProtectedRoute><AddClassPage /></ProtectedRoute>} />
         <Route path="/timetable/edit/:id" element={<ProtectedRoute><EditClassPage /></ProtectedRoute>} />
         <Route path="/timetable/occurrences" element={<ProtectedRoute><OccurrencesPage /></ProtectedRoute>} />
-        <Route path="/attendance" element={<ProtectedRoute><AppShell><AttendancePage /></AppShell></ProtectedRoute>} />
-        <Route path="/grades" element={<ProtectedRoute><AppShell><GradesPage /></AppShell></ProtectedRoute>} />
-        <Route path="/subjects" element={<ProtectedRoute><AppShell><SubjectsPage /></AppShell></ProtectedRoute>} />
+        <Route path="/attendance" element={<ProtectedRoute><TwinApp section="attendance" /></ProtectedRoute>} />
+        <Route path="/legacy/attendance" element={<ProtectedRoute><AppShell><AttendancePage /></AppShell></ProtectedRoute>} />
+        <Route path="/grades" element={<ProtectedRoute><TwinApp section="grades" /></ProtectedRoute>} />
+        <Route path="/legacy/grades" element={<ProtectedRoute><AppShell><GradesPage /></AppShell></ProtectedRoute>} />
+        <Route path="/subjects" element={<ProtectedRoute><TwinApp section="subjects" /></ProtectedRoute>} />
+        <Route path="/legacy/subjects" element={<ProtectedRoute><AppShell><SubjectsPage /></AppShell></ProtectedRoute>} />
         <Route path="/subjects/add" element={<ProtectedRoute><AddSubjectPage /></ProtectedRoute>} />
         <Route path="/subjects/:id" element={<ProtectedRoute><SubjectDetailPage /></ProtectedRoute>} />
         <Route path="/subjects/:id/edit" element={<ProtectedRoute><EditSubjectPage /></ProtectedRoute>} />
         <Route path="/announcements" element={<ProtectedRoute><AppShell><AnnouncementsPage /></AppShell></ProtectedRoute>} />
-        <Route path="/teachers" element={<ProtectedRoute><AppShell><TeachersPage /></AppShell></ProtectedRoute>} />
+        <Route path="/teachers" element={<ProtectedRoute><TwinApp section="teachers" /></ProtectedRoute>} />
+        <Route path="/legacy/teachers" element={<ProtectedRoute><AppShell><TeachersPage /></AppShell></ProtectedRoute>} />
         <Route path="/teachers/add" element={<ProtectedRoute><AddTeacherPage /></ProtectedRoute>} />
         <Route path="/teachers/:id" element={<ProtectedRoute><TeacherDetailPage /></ProtectedRoute>} />
         
         
         <Route path="/profile" element={<ProtectedRoute><AppShell><ProfilePage /></AppShell></ProtectedRoute>} />
         <Route path="/id-card" element={<ProtectedRoute><AppShell><IdCardPage /></AppShell></ProtectedRoute>} />
-        <Route path="/settings" element={<ProtectedRoute><AppShell><SettingsPage /></AppShell></ProtectedRoute>} />
+        <Route path="/settings" element={<ProtectedRoute><TwinApp section="settings" /></ProtectedRoute>} />
+        <Route path="/legacy/settings" element={<ProtectedRoute><AppShell><SettingsPage /></AppShell></ProtectedRoute>} />
         <Route path="/whats-new" element={<ProtectedRoute><AppShell><WhatsNewPage /></AppShell></ProtectedRoute>} />
         <Route path="/admin" element={<ProtectedRoute><AppShell><AdminPage /></AppShell></ProtectedRoute>} />
         <Route path="/notes" element={<ProtectedRoute><AppShell><NotesPage /></AppShell></ProtectedRoute>} />

@@ -13,8 +13,8 @@ afterEach(() => {
 });
 
 describe("resolve_firebase_user migration has no ambiguous user_id", () => {
+  // 0009 is applied history; 0010 is the corrective migration.
   for (const file of [
-    "db/migrations/0009_firebase_display_name.sql",
     "db/migrations/0010_firebase_resolve_ambiguous_user_id.sql",
   ]) {
     it(file, () => {
