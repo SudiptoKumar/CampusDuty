@@ -25,6 +25,7 @@ const c = (spec: string): Record<string, ColType> => {
 export const RESOURCES: Record<string, ResourceConfig> = {
   teachers: { owner: "user_id", cols: c("first_name last_name email phone address office_hours website") },
   terms: { owner: "user_id", cols: c("name start_date end_date") },
+  holidays: { owner: "user_id", cols: c("name start_date end_date push_schedule:b notes") },
   subjects: { owner: "user_id", cols: c("name color room icon teacher_id:u") },
   classes: { owner: "user_id", cols: c("subject_id:u day:n start_time end_time room type recurrence notes") },
   tasks: { owner: "user_id", cols: c("subject_id:u title due_date due_time type priority is_completed:b notes subtasks:j attachments:j recurrence_rule submission_status category duration_minutes:n color remind_minutes:n") },
